@@ -258,6 +258,44 @@ def test_db_failure_503_with_class_reason(seeded_db):
         assert ":" not in body["reason"]
 
 
+class _TimeoutConn:
+    """A connection that bounds reads: SET succeeds, the read is cancelled."""
+
+    def __init__(self):
+        self.calls = []
+
+    def execute(self, sql, *args, **kwargs):
+        self.calls.append(sql)
+        if sql.startswith("SET statement_timeout"):
+            return self
+        from psycopg import errors as pg_errors
+
+        raise pg_errors.QueryCanceled("canceling statement due to statement timeout")
+
+    def fetchall(self):
+        return []
+
+    def commit(self, *a, **k):
+        pass
+
+    def close(self):
+        pass
+
+
+def test_overview_bounds_statement_timeout_and_fails_fast(seeded_db):
+    """The overview sets a statement_timeout before reading, so a replica
+    restore/lock surfaces as a fast 503 (reason=QueryCanceled) instead of a
+    multi-second hang that also starves the restore."""
+    conn = _TimeoutConn()
+    app = create_public_app()
+    app.dependency_overrides[get_db] = lambda: conn
+    with TestClient(app) as client:
+        r = client.get(OVERVIEW_PATH)
+    assert r.status_code == 503
+    assert r.json()["reason"] == "QueryCanceled"
+    assert any("statement_timeout" in c for c in conn.calls)
+
+
 # --- rate limiting (public pod posture: enabled) ------------------------------- #
 
 

@@ -64,6 +64,14 @@ OVERVIEW_PATH = "/api/public/overview"
 # still counted — added honestly to the dict rather than dropped).
 _TIERS = ("gold", "silver", "bronze")
 
+# Bound each read. The public pod reads a read-replica that is re-dumped in
+# place every 15 min (pg_dump --clean); during that restore the DDL waits on
+# relation locks held by readers, and a reader that hangs both sees a multi-
+# second stall AND starves the restore. A statement timeout turns a lock-wait
+# into a fast, honest 503 (ontology) / assets_error (assets) and shortens the
+# read-side lock hold, so the restore drains instead of deadlocking.
+_STATEMENT_TIMEOUT_MS = 3000
+
 # Latest publication per domain. DISTINCT ON pins one row per domain at the
 # highest version; the join resolves the publication's domain_id to its public
 # domain key (workspaces owns the domains table).
@@ -277,6 +285,13 @@ def _build_overview(rows: list, asset_rows: Optional[list] = None) -> dict:
 @router.get("/overview")
 def public_overview(db: DbConn = Depends(get_db)) -> JSONResponse:
     """Anonymous platform overview (see module docstring for the contract)."""
+    # Bound every read below (see _STATEMENT_TIMEOUT_MS). A failed SET is not
+    # fatal — the queries then run unbounded as before, exactly the pre-change
+    # behavior, so this can only improve liveness.
+    try:
+        db.execute(f"SET statement_timeout = {_STATEMENT_TIMEOUT_MS}")
+    except Exception:  # noqa: BLE001 - a missing bound must not 503 the route
+        pass
     try:
         rows = list(db.execute(_LATEST_SQL).fetchall())
     except Exception as exc:  # noqa: BLE001 - degrade honestly, never fake freshness
