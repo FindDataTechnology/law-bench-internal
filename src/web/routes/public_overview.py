@@ -15,6 +15,14 @@ published-ontology state:
   ``src.bench.distribution`` (same digest values the distribution pull API
   serves — the overview is not a second publication surface).
 - ``totals``: platform-level sums over those latest snapshots.
+- ``assets``: the LATEST published version per (domain, asset-kind) for the
+  typed non-ontology assets (rulers, gold sets, …): ``domain_key``/``kind``/
+  ``label``/``version``/``digest``/``published_at``/``shape_version``/
+  ``entry_count``/``status``. Identity and size only — the manifest's entry
+  ``name``/``summary`` (summary is content, it enters the digest) is counted,
+  never emitted. A digest that no longer matches the frozen manifest is marked
+  ``missing`` rather than served as healthy. Read from ``asset_publications``
+  directly, so no domain-pack import is needed on the public pod.
 
 What deliberately does NOT leave the building: the manifest itself (it carries
 every unit's ``body`` — corpus content), the changelog, ``published_by``, and
@@ -41,7 +49,10 @@ from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import JSONResponse
+from fd_ontology_kernel import manifest as kernel_manifest
 
+from ...bench import publication_kinds
+from .. import i18n
 from ..deps import DbConn, get_db
 
 router = APIRouter(prefix="/api/public")
@@ -66,12 +77,107 @@ _LATEST_SQL = (
 
 _ROW_FIELDS = ("domain_key", "version", "digest", "published_at", "manifest")
 
+# Latest typed asset publication per (domain, kind). Unlike ontology, the set of
+# kinds is deployment-registered and CANNOT be trusted to be loaded in this
+# process (the public app does not import the domain packs), so we read what was
+# actually published from the table rather than iterating a registry. No
+# registry dependence is what keeps the projection honest: a published row is
+# the truth, registered-or-not.
+_LATEST_ASSET_SQL = (
+    "SELECT DISTINCT ON (p.domain_id, p.asset_kind) "
+    "d.key AS domain_key, p.asset_kind, p.version, p.digest, "
+    "p.shape_version, p.published_at, p.manifest "
+    "FROM asset_publications p "
+    "JOIN domains d ON d.id = p.domain_id "
+    "ORDER BY p.domain_id, p.asset_kind, p.version DESC"
+)
+
+_ASSET_ROW_FIELDS = (
+    "domain_key",
+    "asset_kind",
+    "version",
+    "digest",
+    "shape_version",
+    "published_at",
+    "manifest",
+)
+
 
 def _row_values(row: Any) -> tuple:
     """Normalize a driver row (dict-row or tuple) to the projected field order."""
     if isinstance(row, dict):
         return tuple(row.get(k) for k in _ROW_FIELDS)
     return tuple(row)
+
+
+def _asset_row_values(row: Any) -> tuple:
+    """Normalize an asset-publication row to the projected field order."""
+    if isinstance(row, dict):
+        return tuple(row.get(k) for k in _ASSET_ROW_FIELDS)
+    return tuple(row)
+
+
+def _kind_label(kind: str) -> str:
+    """Display label for an asset kind in the default locale, never raising.
+
+    Prefer the registered provider's ``label_key``; if this process has no pack
+    loaded (the public pod does not import domain packs), fall back to the
+    stable ``bench_catalog.kind.<kind>`` convention the packs use. An unknown
+    kind degrades to its raw id — never blank, never invented.
+    """
+    try:
+        key = publication_kinds.resolve(kind)["label_key"]
+    except Exception:  # noqa: BLE001 - no pack loaded is a normal public-pod state
+        key = f"bench_catalog.kind.{kind}"
+    return i18n._walk(i18n.LOCALES.get(i18n.DEFAULT, {}), key) or kind
+
+
+def _build_assets(rows: list) -> list[dict]:
+    """Project latest asset-publication rows into identity-only entries.
+
+    Only identity + size leave the building: ``manifest.entries`` carries each
+    asset's ``name``/``summary`` (summary is content and enters the digest) — it
+    is counted, never copied. A digest that no longer matches the frozen
+    manifest is a tampered/corrupt row: it is marked ``missing`` rather than
+    served as healthy.
+    """
+    out: list[dict] = []
+    for row in rows:
+        (
+            domain_key,
+            kind,
+            version,
+            digest,
+            shape_version,
+            published_at,
+            manifest,
+        ) = _asset_row_values(row)
+        decoded = _decode_manifest(manifest)
+        entries = decoded.get("entries") or []
+        item: dict[str, Any] = {
+            "domain_key": domain_key,
+            "kind": kind,
+            "label": _kind_label(kind),
+            "version": version,
+            "digest": digest,
+            "published_at": _iso(published_at),
+            "shape_version": shape_version,
+            "entry_count": len(entries) if isinstance(entries, list) else 0,
+            "status": "ok",
+        }
+        if not isinstance(digest, str) or not digest:
+            item["status"] = "missing"
+            item["reason"] = "digest-missing"
+        else:
+            try:
+                recomputed = kernel_manifest.digest_of(decoded)
+            except Exception:  # noqa: BLE001 - undecodable manifest cannot be verified
+                recomputed = None
+            if recomputed != digest:
+                item["status"] = "missing"
+                item["reason"] = "digest-mismatch"
+        out.append(item)
+    return out
 
 
 def _decode_manifest(raw: Any) -> dict:
@@ -122,7 +228,7 @@ def _iso(val: Any) -> Optional[str]:
     return val.isoformat() if hasattr(val, "isoformat") else str(val)
 
 
-def _build_overview(rows: list) -> dict:
+def _build_overview(rows: list, asset_rows: Optional[list] = None) -> dict:
     """Project publication rows into the public payload (pure, no I/O)."""
     versions: list[dict] = []
     totals = {"domains": 0, "entities": 0, "relations": 0, "by_tier": {t: 0 for t in _TIERS}}
@@ -149,11 +255,21 @@ def _build_overview(rows: list) -> dict:
         if key is not None and (newest_key is None or key > newest_key):
             newest_key = key
             newest_raw = published_at
+    assets = _build_assets(asset_rows or [])
+    # The asset publishes are part of the same freshness window: a newer
+    # ruler/gold release makes the overview fresher, exactly as a newer
+    # ontology snapshot does.
+    for asset_row in asset_rows or []:
+        key = _ts_key(_asset_row_values(asset_row)[5])
+        if key is not None and (newest_key is None or key > newest_key):
+            newest_key = key
+            newest_raw = _asset_row_values(asset_row)[5]
     # as_of is the DATA's timestamp (newest publish), never the query clock —
     # an overview of untouched data must not look fresh.
     return {
         "as_of": _iso(newest_raw),
         "ontology_versions": versions,
+        "assets": assets,
         "totals": totals,
     }
 
@@ -170,7 +286,20 @@ def public_overview(db: DbConn = Depends(get_db)) -> JSONResponse:
             status_code=503,
             content={"error": "overview unavailable", "reason": type(exc).__name__},
         )
-    return JSONResponse(_build_overview(rows))
+    # Assets degrade independently: a replica without the asset_publications
+    # table (or without the pack that writes it) must not take the ontology
+    # overview down with it — report the absence instead of failing the whole
+    # payload.
+    asset_rows: list = []
+    assets_error: Optional[str] = None
+    try:
+        asset_rows = list(db.execute(_LATEST_ASSET_SQL).fetchall())
+    except Exception as exc:  # noqa: BLE001 - asset absence is reported, not raised
+        assets_error = type(exc).__name__
+    payload = _build_overview(rows, asset_rows)
+    if assets_error is not None:
+        payload["assets_error"] = assets_error
+    return JSONResponse(payload)
 
 
 @router.api_route("/{rest:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])

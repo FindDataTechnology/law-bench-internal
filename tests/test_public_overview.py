@@ -287,3 +287,80 @@ def test_keyed_overview_rate_limited(seeded_db):
         again = client.get(OVERVIEW_PATH, headers=headers)
         assert again.status_code == 429
         assert "Retry-After" in again.headers
+
+
+# --- typed asset projection (bench-asset-listing) ---------------------------- #
+
+
+def _seed_asset_publication(conn, domain_key: str, kind: str, entries: list[dict], *, digest=None):
+    """Insert one asset-publication row directly (no pack/registry needed).
+
+    Proves the overview reads the published row itself, not a process registry
+    the public pod may not have loaded.
+    """
+    from psycopg.rows import dict_row  # noqa: F401
+
+    domain = conn.execute(
+        "SELECT id FROM domains WHERE key = %s", (domain_key,)
+    ).fetchone()
+    domain_id = domain["id"] if isinstance(domain, dict) else domain[0]
+    manifest = {"asset_kind": kind, "entries": entries}
+    stored_digest = digest if digest is not None else distribution.canonical_digest(manifest)
+    import json as _json
+
+    conn.execute(
+        "INSERT INTO asset_publications "
+        "(domain_id, asset_kind, version, digest, shape_version, manifest, changelog, published_by) "
+        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+        (domain_id, kind, 1, stored_digest, 1, _json.dumps(manifest), _json.dumps({}), "lead-1"),
+    )
+    conn.commit()
+    return stored_digest
+
+
+def test_overview_assets_identity_only(public_client: TestClient, seeded_db):
+    """A published asset appears as identity+size; entry name/summary never leave."""
+    _seed_published_domain(seeded_db, "legal")
+    digest = _seed_asset_publication(
+        seeded_db,
+        "legal",
+        "rubric",
+        [{"asset_key": "k1", "name": "劳动合同尺子", "summary": "secret-body"}],
+    )
+
+    body = public_client.get(OVERVIEW_PATH).json()
+    assets = body["assets"]
+    assert len(assets) == 1
+    a = assets[0]
+    assert a["domain_key"] == "legal"
+    assert a["kind"] == "rubric"
+    assert a["version"] == 1
+    assert a["digest"] == digest
+    assert a["shape_version"] == 1
+    assert a["entry_count"] == 1
+    assert a["status"] == "ok"
+    # identity projection only: entry name/summary are counted, never emitted
+    assert "劳动合同尺子" not in public_client.get(OVERVIEW_PATH).text
+    assert "secret-body" not in public_client.get(OVERVIEW_PATH).text
+    assert a["label"]  # some display label is present
+
+
+def test_overview_asset_tampered_digest_is_missing(public_client: TestClient, seeded_db):
+    """A digest that no longer matches its frozen manifest is missing, not ok."""
+    _seed_published_domain(seeded_db, "legal")
+    _seed_asset_publication(
+        seeded_db, "legal", "sample",
+        [{"asset_key": "k1", "name": "n", "summary": "s"}],
+        digest="deadbeef-tampered",
+    )
+    assets = public_client.get(OVERVIEW_PATH).json()["assets"]
+    assert len(assets) == 1
+    assert assets[0]["status"] == "missing"
+    assert assets[0]["reason"] == "digest-mismatch"
+
+
+def test_overview_assets_empty_without_publications(public_client: TestClient):
+    """No asset publications -> assets is [] (not an error)."""
+    body = public_client.get(OVERVIEW_PATH).json()
+    assert body["assets"] == []
+
