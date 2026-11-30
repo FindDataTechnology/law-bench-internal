@@ -1,0 +1,124 @@
+{
+ "_provenance": {
+  "source_url": "https://github.com/SEMICeu/CPSV-AP",
+  "publisher": "SEMICeu",
+  "edition": "3.2.0",
+  "license": "CC BY 4.0"
+ },
+ "standard": "EU-Core-Public-Service",
+ "namespace": "http://data.europa.eu/m8g/",
+ "classes": [
+  {
+   "id": "cpsv_PublicService",
+   "label": "Public Service",
+   "comment": "A Public Service is a mandatory or discretionary set of activities performed, or able to be performed, by or on behalf of a public organisation, publicly funded and arise from public policy."
+  },
+  {
+   "id": "cpsv_Rule",
+   "label": "Rule",
+   "comment": "The Rule class represents a document that sets out the specific rules, guidelines or procedures that the Public Service follows."
+  },
+  {
+   "id": "ontology_LegalResource",
+   "label": "Legal Resource",
+   "comment": "This class represents the legislation, policy or policies that lie behind the Rules that govern the service."
+  },
+  {
+   "id": "ontology_ConcessionContract",
+   "label": "Concession Contract",
+   "comment": "A contract between one or more buyers and one or more economic operators giving the right to the economic operators to exploit the rights foreseen in the contract which may include the receipt of payments."
+  },
+  {
+   "id": "locn_Address",
+   "label": "Address",
+   "comment": "A spatial object that in a human-readable way identifies a fixed location."
+  },
+  {
+   "id": "time_TemporalEntity",
+   "label": "Temporal Entity",
+   "comment": "A temporal interval or instant."
+  }
+ ],
+ "properties": [
+  {
+   "id": "cpsv_follows",
+   "label": "follows",
+   "comment": "It links a Public Service to the Rule(s) under which it operates."
+  },
+  {
+   "id": "cpsv_hasInput",
+   "label": "has input",
+   "comment": "It links a Public Service to one or more instances of the Evidence class."
+  },
+  {
+   "id": "cpsv_produces",
+   "label": "produces",
+   "comment": "It links a Public Service to one or more instances of the Output class, describing the actual result of executing a given Public Service."
+  },
+  {
+   "id": "cpsv_implements",
+   "label": "implements",
+   "comment": ""
+  },
+  {
+   "id": "locn_address",
+   "label": "address",
+   "comment": "An Address related to an Agent. Asserting the address relationship implies that the Agent has an Address."
+  },
+  {
+   "id": "locn_addressArea",
+   "label": "address area",
+   "comment": "The name of a geographic area that groups Addresses."
+  },
+  {
+   "id": "locn_addressId",
+   "label": "address ID",
+   "comment": "A globally unique identifier for each instance of an Address."
+  },
+  {
+   "id": "locn_adminUnitL1",
+   "label": "administrative unit level 1",
+   "comment": "The name of the uppermost level of the address, almost always a country."
+  },
+  {
+   "id": "locn_adminUnitL2",
+   "label": "administrative unit level 2",
+   "comment": "The name of a secondary level/region of the address, usually a county, state or other such area that typically encompasses several localities."
+  },
+  {
+   "id": "locn_fullAddress",
+   "label": "full address",
+   "comment": "The complete address written as a string."
+  },
+  {
+   "id": "locn_locatorDesignator",
+   "label": "locator designator",
+   "comment": "A number or sequence of characters that uniquely identifies the locator within the relevant scope."
+  },
+  {
+   "id": "locn_locatorName",
+   "label": "locator name",
+   "comment": "Proper noun(s) applied to the real world entity identified by the locator."
+  },
+  {
+   "id": "locn_poBox",
+   "label": "post office box",
+   "comment": "A location designator for a postal delivery point at a post office, usually a number."
+  },
+  {
+   "id": "locn_postCode",
+   "label": "post code",
+   "comment": "The code created and maintained for postal purposes to identify a subdivision of addresses and postal delivery points."
+  },
+  {
+   "id": "locn_postName",
+   "label": "post name",
+   "comment": "A name created and maintained for postal purposes to identify a subdivision of addresses and postal delivery points."
+  },
+  {
+   "id": "locn_thoroughfare",
+   "label": "thoroughfare",
+   "comment": "The name of a passage or way through from one location to another."
+  }
+ ]
+}

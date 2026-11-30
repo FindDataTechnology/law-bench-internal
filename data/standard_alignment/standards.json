@@ -95,6 +95,22 @@
       "verified_at": "2026-11-30T11:00:00Z"
     },
     {
+      "id": "ISO-20022",
+      "label": "ISO 20022 Payments/Reporting messages",
+      "edition": "pain.001.001.09 / pacs.008.001.08 / camt.053.001.08",
+      "source_uri": "https://www.iso20022.org",
+      "license": "ISO 20022 (free to use; structure only)",
+      "verified_at": "2026-12-01T00:30:00Z"
+    },
+    {
+      "id": "EU-Core-Public-Service",
+      "label": "EU Core Public Service Vocabulary",
+      "edition": "3.2.0",
+      "source_uri": "https://github.com/SEMICeu/CPSV-AP",
+      "license": "CC BY 4.0",
+      "verified_at": "2026-12-01T00:30:00Z"
+    },
+    {
       "id": "EU-Core-Person",
       "label": "EU Core Person Vocabulary",
       "edition": "2.1.2",
@@ -144,6 +160,14 @@
       "license": "platform-built",
       "verified_at": "2026-11-30T11:20:00Z",
       "authority": "platform"
+    },
+    {
+      "id": "FD-Glossary",
+      "label": "寻数知验台术语表(自建)",
+      "edition": "2026-12-01",
+      "source_uri": "platform-built",
+      "license": "platform-built",
+      "verified_at": "2026-12-01T00:40:00Z"
     }
   ],
   "alignments": []

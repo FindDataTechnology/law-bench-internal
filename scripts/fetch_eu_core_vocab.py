@@ -32,7 +32,9 @@ def _clean(text: str) -> str:
 
 
 def _term_id(subject: str, namespace: str) -> str:
-    return subject[len(namespace):] if subject.startswith(namespace) else subject.rsplit("/", 1)[-1]
+    """Local id, sanitized: alignment keys join with '#'/':' so ids cannot carry them."""
+    raw = subject[len(namespace):] if subject.startswith(namespace) else subject.rsplit("/", 1)[-1]
+    return re.sub(r"[^A-Za-z0-9_.-]", "_", raw)
 
 
 def _prefixed(match) -> str:

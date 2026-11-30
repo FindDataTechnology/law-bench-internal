@@ -18,6 +18,9 @@
 | EU Core Person | 2.1.2 | CC BY 4.0 | SEMICeu/Core-Person-Vocabulary | 3 classes + 9 properties |
 | EU Core Location | 2.1.1 | CC BY 4.0 | SEMICeu/Core-Location-Vocabulary | 1 class + 8 properties |
 | EU Core Public Organisation | 2.1.2 | CC BY 4.0 | SEMICeu/CPOV | 4 classes + 5 properties |
+| EU Core Public Service | 3.2.0 | CC BY 4.0 | SEMICeu/CPSV-AP | 6 classes + 16 properties |
+| ISO 20022 | pain.001.001.09 / pacs.008.001.08 / camt.053.001.08 | ISO 20022 免费使用（只存结构） | iso20022.org XSD | 3 报文（结构：根元素+一级子元素名） |
+| FD-Glossary（自建） | 2026-12-01 | platform-built | 本仓 `glossary.json` | 40 术语（12 家族 + 28 类型，中英标签） |
 | ISO 3166-1 | — | 公开数据 | lukes/ISO-3166-Countries | 249 国家 |
 | GB/T 2260 | 2017 | WTFPL | ramwin/china-public-data | 31 省（键加 `p` 前缀防撞） |
 | GB/T 4754 | 2017 | 公开分类数据 | ramwin/china-public-data | 1699 行业（含 1358 part_of） |
@@ -33,7 +36,7 @@
 ### 受限/未取（只允许 crosswalk 或声明 deliberate）
 
 - **UNSPSC / GS1**：正文付费授权，不 embed；我们的 `item`/`account` 若对其映射，只建映射行。
-- **ISO 20022**：官方报文模型不开放许可；本轮**未取**。申报「对齐 ISO 20022」在取得可用模型前一律视为未落地。
+- **ISO 20022**：官方 XSD 可免费下载（`iso20022.org`）；我们只存结构（报文 id/根元素/一级元素名），不 embed schema 正文。已登记并可对齐（`payment~pacs.008`、`invoice~pain.001`、`account~camt.053`，relation=`related`）。
 
 ## 对齐方式
 
@@ -59,3 +62,14 @@ python -c "..."  # distribution.publish_domain(domain_key='standards')
 `bench_estate_ledger.py --coverage legal,gov,erp`：legal 91/5119、gov 20/23、erp 18/45。
 `standards` 域 `standard-alignment` 6044 条，`standard` 16 个。分母口径：模板
 `entity_types` 里的单元总数；分子：state=`aligned` 的实体数。
+
+## 金融域真实实例（2026-12-01）
+
+`data/finance/instruments.json` 是从 canonical `entities`（guangzhou-xinru `fd_open_data`）导出的快照：
+stock 8993 / fund 1049 / index 19（共 10061）。`scripts/seed_finance_instruments.py` 幂等灌入
+finance 域（kind=`instrument`，键 `<type>:<code>`——143 个代码在 stock 与 fund 间重名，必须带类型前缀），
+按类型对齐 FIBO：stock→EquityInstrument、fund→PackagedFinancialProduct；指数有意不对齐。
+发布 finance v1 digest `7b601a89f6`。持仓/position 无数据源，未建。
+
+重建：`export_sql` 见 `instruments.json` 的 `_provenance`；然后
+`python scripts/seed_finance_instruments.py --domain finance [--dry-run]`。

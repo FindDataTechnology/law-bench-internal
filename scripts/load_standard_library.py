@@ -37,6 +37,7 @@ def _j(name):
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--domain", default="standards")
+    ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
 
     import psycopg
@@ -46,6 +47,28 @@ def main(argv=None) -> int:
     from src.bench.promotion import SENSITIVITY_LEVELS
     from src.bench.tiers import TIERS
 
+    iso, gb26, gb47 = _j("iso3166_countries.json"), _j("gbt2260_provinces.json"), _j("gbt4754_industries.json")
+    schemaorg, fibo, lkif, akoma = _j("schemaorg_alignment.json"), _j("fibo_instruments.json"), _j("lkif_classes.json"), _j("akoma_ntoso.json")
+    sg_types = _j("schemaorg_types.json")
+    actus = _j("actus_dictionary.json")
+    ubl = _j("ubl_entities.json")
+    eucb = _j("eu_core_business.json")
+    euperson = _j("eu_core_person.json")
+    euloc = _j("eu_core_location.json")
+    eupo = _j("eu_core_public_organisation.json")
+    eups = _j("eu_core_public_service.json")
+    iso22 = _j("iso20022_messages.json")
+    gloss = _j("glossary.json")
+
+    if args.dry_run:
+        planned = {
+            "countries": len(iso["countries"]), "provinces": len(gb26["provinces"]),
+            "industries": len(gb47["industries"]),
+            "glossary_terms": len(gloss.get("terms", [])),
+            "iso20022_messages": len(iso22.get("messages", [])),
+        }
+        print(f"domain={args.domain} dry_run=True planned={planned}")
+        return 0
     ensure_schema()
     conn = psycopg.connect(edb._dsn(), row_factory=psycopg.rows.dict_row)
 
@@ -65,15 +88,6 @@ def main(argv=None) -> int:
             template_name="standards-observer", template_version=tver, created_by="import:standards")
         conn.commit()
 
-    iso, gb26, gb47 = _j("iso3166_countries.json"), _j("gbt2260_provinces.json"), _j("gbt4754_industries.json")
-    schemaorg, fibo, lkif, akoma = _j("schemaorg_alignment.json"), _j("fibo_instruments.json"), _j("lkif_classes.json"), _j("akoma_ntoso.json")
-    sg_types = _j("schemaorg_types.json")
-    actus = _j("actus_dictionary.json")
-    ubl = _j("ubl_entities.json")
-    eucb = _j("eu_core_business.json")
-    euperson = _j("eu_core_person.json")
-    euloc = _j("eu_core_location.json")
-    eupo = _j("eu_core_public_organisation.json")
     china = _j("china_local_vocab.json")
     std = {e["id"]: e for e in _j("standards.json")["standards"]}
 
@@ -130,7 +144,7 @@ def main(argv=None) -> int:
 
     # 3. register standards
     for sid in ("ISO-3166-1", "GB-T-2260", "GB-T-4754", "schema.org", "FIBO", "LKIF-Core", "Akoma-Ntoso", "ACTUS", "UBL", "EU-Core-Business", "EU-Core-Person", "EU-Core-Location",
-                    "EU-Core-Public-Organisation", "GB-32100", "GB-T-19488", "JR-T"):
+                    "EU-Core-Public-Organisation", "EU-Core-Public-Service", "ISO-20022", "FD-Glossary", "GB-32100", "GB-T-19488", "JR-T"):
         if sid in std:
             authoring.authoring_create_standard(conn, domain_key=args.domain, standard_id=sid,
                 body=std[sid].get("label", sid), operator="import:standards", attrs=std[sid])
@@ -167,9 +181,21 @@ def main(argv=None) -> int:
         align("concept", "agency", "schema.org", "GovernmentOrganization", "close", "agency~schema:GovernmentOrganization")
     if any(c["id"] == "AccountingDocument" for c in eucb.get("classes", [])):
         align("concept", "invoice", "EU-Core-Business", "AccountingDocument", "close", "invoice~m8g:AccountingDocument")
-    if any(c["id"] == "PublicOrganisation" for c in eupo.get("classes", [])):
+    if any(c["id"] == "PublicOrganisation" for c in eupo.get("classes", [])) \
+            and "concept:agency" in ents:
         align("concept", "agency", "EU-Core-Public-Organisation", "PublicOrganisation", "close",
               "agency~m8g:PublicOrganisation")
+    if any(c["id"] == "ontology_LegalResource" for c in eups.get("classes", [])) \
+            and "concept:document" in ents:
+        align("concept", "document", "EU-Core-Public-Service", "ontology_LegalResource", "close",
+              "document~cpsv:LegalResource")
+    # ISO 20022 messages are message families, not entity classes: `related`, not `close`.
+    iso_by_id = {m["id"]: m for m in iso22.get("messages", [])}
+    for ot, mid in (("payment", "pacs.008.001.08"), ("invoice", "pain.001.001.09"),
+                    ("account", "camt.053.001.08")):
+        if mid in iso_by_id and f"concept:{ot}" in ents:
+            align("concept", ot, "ISO-20022", mid, "related",
+                  f"{ot}~ISO 20022 {mid} ({iso_by_id[mid].get('message')})")
     conn.commit()
 
     # 5. full term tables
@@ -187,6 +213,8 @@ def main(argv=None) -> int:
         ("EU-Core-Person", "eucp_", euperson.get("classes", []), lambda c: (c["id"], c["label"], "m8g:" + c["id"])),
         ("EU-Core-Location", "eucl_", euloc.get("classes", []), lambda c: (c["id"], c["label"], "m8g:" + c["id"])),
         ("EU-Core-Public-Organisation", "eupo_", eupo.get("classes", []), lambda c: (c["id"], c["label"], "m8g:" + c["id"])),
+        ("EU-Core-Public-Service", "eups_", eups.get("classes", []), lambda c: (c["id"], c["label"], "m8g:" + c["id"])),
+        ("ISO-20022", "iso22_", iso22.get("messages", []), lambda m: (m["id"], m.get("message") or m["id"], "iso20022:" + m["id"])),
     ]
     for sid, prefix, items, ex in term_sets:
         for it in items:
@@ -200,6 +228,20 @@ def main(argv=None) -> int:
                 attrs={"standard": sid, "term": str(name), "relation": "exact", "confidence": 1.0,
                        "evidence": {"source": sid, "quote": str(iri)}})
         conn.commit()
+
+    # Platform glossary (authority=platform): our own controlled terms.
+    gl = gloss.get("standard") or {}
+    authoring.authoring_create_standard(conn, domain_key=args.domain, standard_id="FD-Glossary",
+        body=gl.get("label", "FD-Glossary"), operator="import:glossary",
+        attrs={"id": "FD-Glossary", "label": gl.get("label", ""), "authority": "platform",
+               "license": "platform-built", "verified_at": gl.get("verified_at", "2026-12-01T00:40:00Z")})
+    for t in gloss.get("terms", []):
+        ck = "gloss_" + str(t["id"])
+        authoring.authoring_create_unit(conn, domain_key=args.domain, kind="concept", external_key=ck,
+            body=f"{t.get('name_zh','')} ({t.get('name_en','')})", operator="import:glossary",
+            provenance={"source": "FD-Glossary", "source_version": "platform-built", "locator": str(t["id"])})
+        align("concept", ck, "FD-Glossary", str(t["id"]), "exact", f"glossary term {t['id']}")
+    conn.commit()
 
     # China-specific local vocab (platform-built structure, not official catalog text)
     for de in china.get("data_elements", []):

@@ -1,0 +1,252 @@
+{
+ "_note": "平台自建术语表（FD-Glossary）：把我们在知验台使用的概念家族与实体类型固定成带中英标签的受控词表。不是任何外部标准的正文，authority=platform。",
+ "standard": {
+  "id": "FD-Glossary",
+  "label": "寻数知验台术语表(自建)",
+  "authority": "platform",
+  "license": "platform-built",
+  "verified_at": "2026-12-01T00:40:00Z"
+ },
+ "terms": [
+  {
+   "id": "family.agriculture_food",
+   "name_en": "Agriculture & Food",
+   "name_zh": "农业与食品",
+   "kind": "concept_family"
+  },
+  {
+   "id": "family.climate_environment",
+   "name_en": "Climate & Environment",
+   "name_zh": "气候与环境",
+   "kind": "concept_family"
+  },
+  {
+   "id": "family.commodities_energy",
+   "name_en": "Commodities & Energy",
+   "name_zh": "大宗与能源",
+   "kind": "concept_family"
+  },
+  {
+   "id": "family.finance",
+   "name_en": "Finance",
+   "name_zh": "金融",
+   "kind": "concept_family"
+  },
+  {
+   "id": "family.industry_assets",
+   "name_en": "Industry & Assets",
+   "name_zh": "行业与资产",
+   "kind": "concept_family"
+  },
+  {
+   "id": "family.macro_economy",
+   "name_en": "Macro Economy",
+   "name_zh": "宏观经济",
+   "kind": "concept_family"
+  },
+  {
+   "id": "family.market_price",
+   "name_en": "Market & Price",
+   "name_zh": "市场与价格",
+   "kind": "concept_family"
+  },
+  {
+   "id": "family.media_entertainment",
+   "name_en": "Media & Entertainment",
+   "name_zh": "文娱",
+   "kind": "concept_family"
+  },
+  {
+   "id": "family.organization_document",
+   "name_en": "Organization & Document",
+   "name_zh": "组织与文档",
+   "kind": "concept_family"
+  },
+  {
+   "id": "family.research",
+   "name_en": "Research",
+   "name_zh": "研究",
+   "kind": "concept_family"
+  },
+  {
+   "id": "family.restaurant",
+   "name_en": "Restaurant",
+   "name_zh": "餐饮",
+   "kind": "concept_family"
+  },
+  {
+   "id": "family.trade_logistics",
+   "name_en": "Trade & Logistics",
+   "name_zh": "贸易与物流",
+   "kind": "concept_family"
+  },
+  {
+   "id": "type.account",
+   "name_en": "account",
+   "name_zh": "会计科目",
+   "kind": "entity_type"
+  },
+  {
+   "id": "type.agency",
+   "name_en": "government agency",
+   "name_zh": "政府机构",
+   "kind": "entity_type"
+  },
+  {
+   "id": "type.agreement",
+   "name_en": "agreement",
+   "name_zh": "合同/协议",
+   "kind": "entity_type"
+  },
+  {
+   "id": "type.clause",
+   "name_en": "contract clause",
+   "name_zh": "合同条款",
+   "kind": "entity_type"
+  },
+  {
+   "id": "type.country",
+   "name_en": "country",
+   "name_zh": "国家",
+   "kind": "entity_type"
+  },
+  {
+   "id": "type.document",
+   "name_en": "document",
+   "name_zh": "单据/记录",
+   "kind": "entity_type"
+  },
+  {
+   "id": "type.event",
+   "name_en": "event",
+   "name_zh": "事件",
+   "kind": "entity_type"
+  },
+  {
+   "id": "type.fund",
+   "name_en": "fund",
+   "name_zh": "基金",
+   "kind": "entity_type"
+  },
+  {
+   "id": "type.index",
+   "name_en": "market index",
+   "name_zh": "市场指数",
+   "kind": "entity_type"
+  },
+  {
+   "id": "type.indicator",
+   "name_en": "indicator",
+   "name_zh": "指标",
+   "kind": "entity_type"
+  },
+  {
+   "id": "type.industry",
+   "name_en": "industry",
+   "name_zh": "行业",
+   "kind": "entity_type"
+  },
+  {
+   "id": "type.instrument",
+   "name_en": "financial instrument",
+   "name_zh": "金融工具",
+   "kind": "entity_type"
+  },
+  {
+   "id": "type.invoice",
+   "name_en": "invoice",
+   "name_zh": "发票",
+   "kind": "entity_type"
+  },
+  {
+   "id": "type.item",
+   "name_en": "item",
+   "name_zh": "商品/物料",
+   "kind": "entity_type"
+  },
+  {
+   "id": "type.journal_entry",
+   "name_en": "journal entry",
+   "name_zh": "记账凭证",
+   "kind": "entity_type"
+  },
+  {
+   "id": "type.law",
+   "name_en": "statute",
+   "name_zh": "法律法规",
+   "kind": "entity_type"
+  },
+  {
+   "id": "type.measurement",
+   "name_en": "measurement",
+   "name_zh": "度量",
+   "kind": "entity_type"
+  },
+  {
+   "id": "type.organization",
+   "name_en": "organization",
+   "name_zh": "组织",
+   "kind": "entity_type"
+  },
+  {
+   "id": "type.payment",
+   "name_en": "payment",
+   "name_zh": "付款",
+   "kind": "entity_type"
+  },
+  {
+   "id": "type.person",
+   "name_en": "person",
+   "name_zh": "主体人",
+   "kind": "entity_type"
+  },
+  {
+   "id": "type.place",
+   "name_en": "place",
+   "name_zh": "地点",
+   "kind": "entity_type"
+  },
+  {
+   "id": "type.policy",
+   "name_en": "policy",
+   "name_zh": "政策",
+   "kind": "entity_type"
+  },
+  {
+   "id": "type.position",
+   "name_en": "position",
+   "name_zh": "持仓",
+   "kind": "entity_type"
+  },
+  {
+   "id": "type.province",
+   "name_en": "province",
+   "name_zh": "省份",
+   "kind": "entity_type"
+  },
+  {
+   "id": "type.purchase_order",
+   "name_en": "purchase order",
+   "name_zh": "采购订单",
+   "kind": "entity_type"
+  },
+  {
+   "id": "type.quote",
+   "name_en": "quote",
+   "name_zh": "报价",
+   "kind": "entity_type"
+  },
+  {
+   "id": "type.stock",
+   "name_en": "stock",
+   "name_zh": "股票",
+   "kind": "entity_type"
+  },
+  {
+   "id": "type.warehouse",
+   "name_en": "warehouse",
+   "name_zh": "仓库",
+   "kind": "entity_type"
+  }
+ ]
+}

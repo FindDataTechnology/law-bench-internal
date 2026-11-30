@@ -1,0 +1,43 @@
+{
+ "_provenance": {
+  "publisher": "ISO 20022 (iso20022.org)",
+  "license_note": "ISO 20022 message schemas are published free of charge for use; this file stores structure (ids, element names) only, not schema text.",
+  "fetched_at": "2026-12-01"
+ },
+ "standard": "ISO-20022",
+ "messages": [
+  {
+   "id": "pain.001.001.09",
+   "root": "Document",
+   "message": "CstmrCdtTrfInitn",
+   "top_level_elements": [
+    "GrpHdr",
+    "PmtInf",
+    "SplmtryData"
+   ],
+   "source_url": "https://www.iso20022.org/sites/default/files/documents/messages/pain/schemas/pain.001.001.09.xsd"
+  },
+  {
+   "id": "pacs.008.001.08",
+   "root": "Document",
+   "message": "FIToFICstmrCdtTrf",
+   "top_level_elements": [
+    "GrpHdr",
+    "CdtTrfTxInf",
+    "SplmtryData"
+   ],
+   "source_url": "https://www.iso20022.org/sites/default/files/documents/messages/pacs/schemas/pacs.008.001.08.xsd"
+  },
+  {
+   "id": "camt.053.001.08",
+   "root": "Document",
+   "message": "BkToCstmrStmt",
+   "top_level_elements": [
+    "GrpHdr",
+    "Stmt",
+    "SplmtryData"
+   ],
+   "source_url": "https://www.iso20022.org/sites/default/files/documents/messages/camt/schemas/camt.053.001.08.xsd"
+  }
+ ]
+}
