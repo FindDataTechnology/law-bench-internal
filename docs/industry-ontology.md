@@ -57,6 +57,26 @@ python /app/scripts/load_standard_library.py --domain standards
 python -c "..."  # distribution.publish_domain(domain_key='standards')
 ```
 
+## finance 业务图（change deepen-finance-graph，2026-12-01）
+
+finance 域的 6433 条关系来自 canonical `entity_relationships`（真数据，端点全部可解析）：
+
+| 边 | 数量 | 端点 |
+|---|---|---|
+| stock -belongs_to-> industry | 5202 | industry 32（GICS/申万，`industry:<code>`） |
+| fund -managed_by-> person | 696 | 基金经理 463（`person:<code>`） |
+| fund -issued_by-> organization | 384 | 发行人 87（`org:<code>`） |
+| fund -tracks-> index | 143 | 复用 `index:<code>` instrument |
+| stock -traded_on-> exchange | 8 | `venue:<code>` |
+
+- 模板：finance-market **v4**（entity_types += industry/exchange；relationship_kinds +=
+  belongs_to/managed_by/tracks/traded_on），域用 `scripts/reanchor_domain_template.py` 显式再锚定
+  （前进 + superset + actor 必填）。
+- 端点 person/organization 物化时对齐 schema.org（Person/Organization）；industry/exchange 无公开本体，
+  按 kind 记 deliberate。覆盖率分母 6666→7216（+550 有本体端点），比值维持 ~99.7%。
+- 重跑：`python scripts/seed_finance_relations.py --domain finance [--dry-run]`（幂等；缺端点跳过并报告）。
+- 发布 finance v3 `d6e45122ce`，manifest 0.15→0.34MB。
+
 ## 覆盖率唯一口径（change bench-truthful-coverage）
 
 覆盖率只有一个出口函数：`src/bench/coverage_view.py::domain_coverage`。
