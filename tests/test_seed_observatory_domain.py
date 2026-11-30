@@ -29,6 +29,9 @@ def test_fd_observatory_dry_run_then_idempotent(empty_db, mod, monkeypatch):
     from src.eval.db import close_shared_conn
     plan = str(_ROOT / "data" / "observatory" / "fd_observatory.json")
 
+    from src.eval.store import ensure_schema
+    ensure_schema(db_path=empty_db)
+
     mod.main([plan, "--dry-run"])
     assert empty_db.execute("SELECT count(*) c FROM domains").fetchone()["c"] == 0
 

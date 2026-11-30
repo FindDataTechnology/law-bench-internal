@@ -69,7 +69,7 @@ def test_orphan_namespace_reported(mod):
     assert findings[0]["namespace"] == "wire"
 
 
-def test_build_estate_is_read_only(empty_db):
+def test_build_estate_is_read_only(empty_db, mod):
     """Build on a fresh DB: no domains, no findings, and no rows created."""
     from src.eval.store import ensure_schema
     ensure_schema(db_path=empty_db)
