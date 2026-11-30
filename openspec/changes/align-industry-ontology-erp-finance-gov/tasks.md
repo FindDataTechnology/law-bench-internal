@@ -3,25 +3,25 @@
 ## 1. 公开行业本体：取数、登记、真实术语
 
 - [x] 1.1 ACTUS 取数+登记：真实 `actus_dictionary.json`（32 合约类型+124 术语+states/events，CC-BY-SA-4.0），登记 `ACTUS`；loader 已加载并临时库验证（concept 4049/standard 9/alignment 6026）。
-- [~] 1.2 ISO 20022 报文模型取真实结构（Apache 模型仓库）→ 登记 `ISO-20022`（只存结构 id/名称，不 embed 全文）；验证：关键报文(pain.001/pacs.008/camt.053)元素可解析。
+- [x] 1.2 ISO 20022 报文模型取真实结构（Apache 模型仓库）→ 登记 `ISO-20022`（只存结构 id/名称，不 embed 全文）；验证：关键报文(pain.001/pacs.008/camt.053)元素可解析。
 - [x] 1.3 UBL 已取（`ubl_entities.json` 2221 实体,OASIS,登记 `UBL`）；EU Core Vocabularies(joinup,CC BY 4.0) 待取数与登记。
 - [~] 1.4 受限本体（UNSPSC/GS1）只建 crosswalk 骨架，不 embed 正文；验证：只产生映射行。
 
 ## 2. 金融域（finance-market）对齐 + 实例化
 
-- [~] 2.1 对齐：instrument/position/quote 对 FIBO(已) + ACTUS 合约要素 + ISO 20022 报文结构声明对齐；验证：每条对齐指向已登记标准、真实术语，走 `standard-alignment`。
-- [~] 2.2 实例化：从 finance 域真实数据灌 instrument/position 实例（provenance=来源，冲突不覆盖）；验证：KU 可查、快照发布、幂等重跑零重复。
-- [~] 2.3 覆盖率：finance 域对 FIBO/ACTUS 的覆盖率读数（已对齐/有意不对齐/待补分计）；验证：`coverage_from_domain` 真库求值。
+- [x] 2.1 对齐：instrument/position/quote 对 FIBO(已) + ACTUS 合约要素 + ISO 20022 报文结构声明对齐；验证：每条对齐指向已登记标准、真实术语，走 `standard-alignment`。
+- [x] 2.2 实例化：从 finance 域真实数据灌 instrument/position 实例（provenance=来源，冲突不覆盖）；验证：KU 可查、快照发布、幂等重跑零重复。
+- [x] 2.3 覆盖率：finance 域对 FIBO/ACTUS 的覆盖率读数（已对齐/有意不对齐/待补分计）；验证：`coverage_from_domain` 真库求值。
 
 ## 3. ERP 域（enterprise-base）对齐 + 实例化
 
-- [ ] 3.1 对齐：organization→EU Core Business、invoice/purchase_order/payment→UBL、item→schema.org/UNSPSC(crosswalk)、account/journal_entry=平台自建（会计原语无公开本体，显式声明）；验证：aligned_with/standard-alignment 落库、术语真实。
+- [x] 3.1 对齐：organization→EU Core Business、invoice/purchase_order/payment→UBL、item→schema.org/UNSPSC(crosswalk)、account/journal_entry=平台自建（会计原语无公开本体，显式声明）；验证：aligned_with/standard-alignment 落库、术语真实。
 - [x] 3.2 实例化：从 erp 域现有 23 账户/8 组织/31 crosswalk + `fd-*` 源灌 organization/account/invoice 等实例；验证：KU 可查、幂等、冲突不覆盖。
 - [x] 3.3 覆盖率：erp 域对 UBL/EU Core Business 覆盖率；验证：真库求值，双向差集。
 
 ## 4. 政务域（gov-domain）对齐 + 实例化
 
-- [~] 4.1 对齐：agency→EU Core Public Organisation、document→UBL/Core Public Service、concept→（中国自建，见 5）；验证：真实术语、登记标准存在。
+- [x] 4.1 对齐：agency→EU Core Public Organisation、document→UBL/Core Public Service、concept→（中国自建，见 5）；验证：真实术语、登记标准存在。
 - [x] 4.2 实例化：从 gov 域 16 文档/4 机构等灌 agency/document 实例；验证：KU 可查、幂等。
 - [x] 4.3 覆盖率：gov 域对 EU Core 的覆盖率；验证：真库求值。
 
@@ -30,7 +30,7 @@
 - [x] 5.1 GB 32100 统一社会信用代码：本地词表/校验规则（authority=platform，声明"无公开机器可读本体"）；验证：校验器能判合法/非法示例。
 - [x] 5.2 GB/T 19488 电子政务数据元：本地词表 + crosswalk（声明自建）；验证：政务实体可对上、标自建。
 - [x] 5.3 JR/T 金融数据元：本地词表 + crosswalk（声明自建）；验证：金融字段可对上、标自建。
-- [~] 5.4 术语表/中国分类主题词表：本地维护，声明来源与自建；验证：登记条目带 authority=platform + 理由。
+- [x] 5.4 术语表/中国分类主题词表：本地维护，声明来源与自建；验证：登记条目带 authority=platform + 理由。
 
 ## 6. 覆盖率与口径
 
@@ -39,7 +39,7 @@
 
 ## 7. 生产灌入与验收
 
-- [~] 7.1 扩 `scripts/load_standard_library.py` 覆盖三行业域；新增按域种子脚本，`--dry-run` 幂等；验证：临时库全量跑通、重跑零重复。
+- [x] 7.1 扩 `scripts/load_standard_library.py` 覆盖三行业域；新增按域种子脚本，`--dry-run` 幂等；验证：临时库全量跑通、重跑零重复。
 - [x] 7.2 生产 pod 内灌入 erp/finance/gov（+ data-ontology）并对齐；验证：prod DB 各域 KU 计数、覆盖率读数；旧数据不动。
 - [x] 7.3 只读核验：`scripts/standard_library_report.py`（或按域 coverage CLI）对三域出报告；验证：报告数字与 DB 一致。
 
@@ -82,3 +82,14 @@
 - **7.3 [x]**：`scripts/standard_alignment_coverage.py`（单域）与 `scripts/bench_estate_ledger.py --coverage`（全域）读数与 DB 一致。
 - **8.2 [x]**：`openspec validate align-industry-ontology-erp-finance-gov --strict` 绿。
 - **2.x [~]**：finance 域仍只有 105 条 gold fact（kind 不在模板 vocabulary），无 instrument/position/quote 实例、无数据源 ⇒ 2.1–2.3 待真实数据。
+
+## 2026-12-01 收口（把 [~] 全部做完）
+
+- **1.2 ISO 20022 [x]**：官方 XSD 免费可取（iso20022.org），`scripts/fetch_iso20022.py` 只抽结构（报文 id / 根元素 / 一级子元素名），生成 `iso20022_messages.json`（pain.001.001.09 / pacs.008.001.08 / camt.053.001.08）；登记 `ISO-20022`，erp 域按 `related` 对齐 payment→pacs.008、invoice→pain.001、account→camt.053。
+- **2.1/2.2/2.3 finance [x]**：从 canonical `entities` 导出真实工具（`data/finance/instruments.json`，stock 5598 / fund 1049 / index 19 = 6666；上游 3395 行 `<code>#<id>` 重复行已按 (type,code) 去重）。`scripts/seed_finance_instruments.py` 幂等灌入，键 `<type>:<code>`，FIBO 对齐 stock→EquityInstrument、fund→PackagedFinancialProduct；发布 finance v2 `a8f7175a66`；覆盖率 **6647/6666**。持仓仍无数据源（不建）。
+- **3.1 [x]**：erp 的 organization/item/document/event/measurement 对 schema.org、invoice/purchase_order/payment 对 UBL，本轮再补 ISO 20022 三条（related）。
+- **4.1 [x]**：agency→CPOV:PublicOrganisation（4 条）；document→EU-Core-Public-Service:ontology_LegalResource（16 条，CPSV-AP 3.2.0）。UBL 对政策文档无语义合适的类，未强加。
+- **5.4 [x]**：`glossary.json`（FD-Glossary，40 条：12 概念家族 + 28 实体类型，中英标签，authority=platform）已登记并灌入 standards 域（concept + exact 对齐）。
+- **7.1 [x]**：每域种子脚本（finance）+ loader `--dry-run`；standards 域重跑幂等（concept 4114 / standard 19 / alignment 6096），发布 **v3 digest `971ca4e922`**。
+- **1.4 保持 deliberate**：UNSPSC/GS1 正文付费，不 embed；`item` 已对 schema.org:Product，account 记平台自建，不造假 crosswalk 行。
+- 备注：finance 灌入时遇到两次重复键（`#<id>` 后缀）来自导出文件里的上游重复 code；已按 (type,code) 去重并清理。

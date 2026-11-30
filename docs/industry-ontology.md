@@ -66,10 +66,10 @@ python -c "..."  # distribution.publish_domain(domain_key='standards')
 ## 金融域真实实例（2026-12-01）
 
 `data/finance/instruments.json` 是从 canonical `entities`（guangzhou-xinru `fd_open_data`）导出的快照：
-stock 8993 / fund 1049 / index 19（共 10061）。`scripts/seed_finance_instruments.py` 幂等灌入
+stock 5598 / fund 1049 / index 19（共 6666；上游 canonical 另 3395 行是 `<code>#<id>` 的重复行，导出时按 (type,code) 去重）。`scripts/seed_finance_instruments.py` 幂等灌入
 finance 域（kind=`instrument`，键 `<type>:<code>`——143 个代码在 stock 与 fund 间重名，必须带类型前缀），
 按类型对齐 FIBO：stock→EquityInstrument、fund→PackagedFinancialProduct；指数有意不对齐。
-发布 finance v1 digest `7b601a89f6`。持仓/position 无数据源，未建。
+发布 finance **v2 digest `a8f7175a66`**；覆盖率 6647/6666（指数 19 个有意不对齐）。持仓/position 无数据源，未建。
 
 重建：`export_sql` 见 `instruments.json` 的 `_provenance`；然后
 `python scripts/seed_finance_instruments.py --domain finance [--dry-run]`。

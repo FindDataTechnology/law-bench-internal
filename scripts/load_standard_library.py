@@ -234,6 +234,8 @@ def main(argv=None) -> int:
     authoring.authoring_create_standard(conn, domain_key=args.domain, standard_id="FD-Glossary",
         body=gl.get("label", "FD-Glossary"), operator="import:glossary",
         attrs={"id": "FD-Glossary", "label": gl.get("label", ""), "authority": "platform",
+               "edition": gl.get("edition", "2026-12-01"),
+               "source_uri": gl.get("source_uri", "platform-built"),
                "license": "platform-built", "verified_at": gl.get("verified_at", "2026-12-01T00:40:00Z")})
     for t in gloss.get("terms", []):
         ck = "gloss_" + str(t["id"])

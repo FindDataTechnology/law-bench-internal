@@ -5,7 +5,9 @@
   "label": "寻数知验台术语表(自建)",
   "authority": "platform",
   "license": "platform-built",
-  "verified_at": "2026-12-01T00:40:00Z"
+  "verified_at": "2026-12-01T00:40:00Z",
+  "edition": "2026-12-01",
+  "source_uri": "platform-built"
  },
  "terms": [
   {
