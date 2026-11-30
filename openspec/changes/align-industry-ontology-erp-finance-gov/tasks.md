@@ -56,3 +56,5 @@
 
 - 落地后生产 smoke 对账，再 `/opsx:archive`。
 - 公开本体术语 id 与 EU Core joinup 直链需在有网环境逐条核实；中国自建项按国标结构，不声称对齐标准正文。
+
+- **2026-11-30 域集合已收口（change optimize-bench-domain-estate）**：`finance` 域设为 `private` 并从 consumer id8/id10 摘除——它现有 105 条 unit 的 kind=`fact` 不在 `finance-market` 模板的 entity_types 里，`publish_domain` 会拒（"no content to publish"）。做 2.2 实例化时请**新增模板内 kind（instrument/quote/position/indicator）的实体**，或明确把 fact 改型；之后再 publish + 设回 public。`archive-probe` 已归档摘消费者；`wire` 的 10 条冒烟 unit 已删。域卫生由 `law-bench/bench-estate-reader` 每日核（chain-probes electrified）。
