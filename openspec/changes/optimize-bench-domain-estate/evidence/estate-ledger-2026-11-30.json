@@ -1,0 +1,235 @@
+{
+ "generated_at": "2026-11-30T14:53:49.011306+00:00",
+ "domains": [
+  {
+   "key": "archive-probe",
+   "name": "归档探针",
+   "visibility": "public",
+   "archived": true,
+   "units": 1,
+   "kinds": {
+    "concept": 1
+   },
+   "published": null
+  },
+  {
+   "key": "data-ontology",
+   "name": "数据本体域",
+   "visibility": "public",
+   "archived": false,
+   "units": 2,
+   "kinds": {
+    "entity": 2
+   },
+   "published": {
+    "version": 1,
+    "digest": "89d1b55aa9e8",
+    "published_at": "2026-11-21T04:10:53.998498+00:00"
+   },
+   "published_age_days": 9.4
+  },
+  {
+   "key": "erp",
+   "name": "ERP 板块",
+   "visibility": "public",
+   "archived": false,
+   "units": 100,
+   "kinds": {
+    "account": 24,
+    "agreement": 1,
+    "crosswalk": 31,
+    "document": 1,
+    "event": 1,
+    "invoice": 1,
+    "item": 1,
+    "journal_entry": 1,
+    "measurement": 1,
+    "organization": 9,
+    "part_of": 2,
+    "payment": 1,
+    "person": 1,
+    "place": 1,
+    "posts_to": 1,
+    "purchase_order": 1,
+    "settles": 1,
+    "standard": 2,
+    "standard-alignment": 18,
+    "warehouse": 1
+   },
+   "published": {
+    "version": 2,
+    "digest": "a4fa79baf221",
+    "published_at": "2026-11-30T13:11:30.040848+00:00"
+   },
+   "published_age_days": 0.1,
+   "coverage": {
+    "aligned": 18,
+    "denominator": 45,
+    "ratio": 0.4,
+    "ratio_text": "18/45"
+   }
+  },
+  {
+   "key": "fd-observatory",
+   "name": "fd-open-data 观测",
+   "visibility": "public",
+   "archived": false,
+   "units": 320,
+   "kinds": {
+    "belongs_to": 154,
+    "concept": 154,
+    "family": 12
+   },
+   "published": {
+    "version": 1,
+    "digest": "f32372459067",
+    "published_at": "2026-11-30T12:41:14.447434+00:00"
+   },
+   "published_age_days": 0.1
+  },
+  {
+   "key": "finance",
+   "name": "金融数据域",
+   "visibility": "private",
+   "archived": false,
+   "units": 105,
+   "kinds": {
+    "fact": 105
+   },
+   "published": null,
+   "kinds_outside_template": {
+    "fact": 105
+   }
+  },
+  {
+   "key": "gov",
+   "name": "政务公开",
+   "visibility": "public",
+   "archived": false,
+   "units": 73,
+   "kinds": {
+    "agency": 4,
+    "concept": 3,
+    "defines": 3,
+    "document": 16,
+    "gov-fact": 11,
+    "issued_by": 15,
+    "standard": 1,
+    "standard-alignment": 20
+   },
+   "published": {
+    "version": 1,
+    "digest": "172cb045ab4e",
+    "published_at": "2026-11-20T15:28:14.117673+00:00"
+   },
+   "kinds_outside_template": {
+    "gov-fact": 11
+   },
+   "published_age_days": 10.0,
+   "coverage": {
+    "aligned": 20,
+    "denominator": 23,
+    "ratio": 0.8695652173913043,
+    "ratio_text": "20/23"
+   }
+  },
+  {
+   "key": "legal",
+   "name": "法律域",
+   "visibility": "public",
+   "archived": false,
+   "units": 5237,
+   "kinds": {
+    "clause": 4986,
+    "concept": 42,
+    "crosswalk": 1,
+    "defines": 25,
+    "law": 91,
+    "standard": 1,
+    "standard-alignment": 91
+   },
+   "published": {
+    "version": 2,
+    "digest": "5897354d82a8",
+    "published_at": "2026-11-12T05:31:02.841819+00:00"
+   },
+   "published_age_days": 18.4,
+   "coverage": {
+    "aligned": 91,
+    "denominator": 5119,
+    "ratio": 0.017776909552647,
+    "ratio_text": "91/5119"
+   }
+  },
+  {
+   "key": "standards",
+   "name": "Standards",
+   "visibility": "public",
+   "archived": false,
+   "units": 13442,
+   "kinds": {
+    "concept": 4057,
+    "country": 249,
+    "industry": 1699,
+    "part_of": 1358,
+    "place": 31,
+    "standard": 13,
+    "standard-alignment": 6035
+   },
+   "published": {
+    "version": 1,
+    "digest": "a51f9f573e87",
+    "published_at": "2026-11-30T05:10:45.957950+00:00"
+   },
+   "published_age_days": 0.4
+  }
+ ],
+ "consumers": [
+  {
+   "name": "fd-wire",
+   "domains": [
+    "legal"
+   ]
+  },
+  {
+   "name": "ontology-fleet-win",
+   "domains": [
+    "legal"
+   ]
+  },
+  {
+   "name": "ontology-fleet-i28xac",
+   "domains": [
+    "legal"
+   ]
+  },
+  {
+   "name": "erp-connector",
+   "domains": [
+    "erp"
+   ]
+  },
+  {
+   "name": "deployment-assets",
+   "domains": [
+    "legal",
+    "gov",
+    "data-ontology",
+    "erp"
+   ]
+  },
+  {
+   "name": "facet-asset-reader",
+   "domains": [
+    "data-ontology",
+    "erp",
+    "gov",
+    "legal",
+    "standards",
+    "fd-observatory"
+   ]
+  }
+ ],
+ "orphan_namespaces": {},
+ "findings": []
+}
