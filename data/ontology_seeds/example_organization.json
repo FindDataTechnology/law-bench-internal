@@ -1,0 +1,20 @@
+{
+  "_note": "Format example for scripts/seed_ontology_instances.py. Illustrative units, not real data. external_key is the bare entity key (crosswalk near-endpoints resolve it via bare_key).",
+  "domain": "erp",
+  "units": [
+    {
+      "kind": "organization",
+      "external_key": "acme",
+      "body": "Acme Corp (example)",
+      "provenance": {"source": "fd-erp", "source_version": "2026.11", "locator": "company:acme"},
+      "tier": "raw"
+    },
+    {
+      "kind": "organization",
+      "external_key": "globex",
+      "body": "Globex (example)",
+      "provenance": {"source": "fd-erp", "source_version": "2026.11", "locator": "company:globex"},
+      "tier": "raw"
+    }
+  ]
+}

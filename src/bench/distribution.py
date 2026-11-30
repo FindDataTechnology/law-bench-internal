@@ -512,8 +512,43 @@ def _asset_publication_to_dict(row: Any) -> dict:
     }
 
 
+#: Fields an externally-sourced asset must carry before it can be published.
+EXTERNAL_PROVENANCE_FIELDS = ("license", "provenance", "upstream_pin")
+
+
+def with_external_provenance(manifest: dict, prov: Optional[dict]) -> dict:
+    """Fold an external asset's license/provenance/pin into the digested manifest.
+
+    ``prov is None`` (a platform-owned asset) returns the manifest unchanged, so
+    platform assets' digests are exactly what they were. For an external asset,
+    the three fields are required and enter the payload — two "same name, other
+    upstream" assets then get different digests instead of colliding.
+    """
+    if prov is None:
+        return manifest
+    if not isinstance(prov, dict):
+        raise ValueError("external_provenance must be a dict")
+    missing = [
+        f for f in EXTERNAL_PROVENANCE_FIELDS if not str(prov.get(f) or "").strip()
+    ]
+    if missing:
+        raise ValueError(
+            "external asset provenance missing: " + ", ".join(missing)
+        )
+    merged = dict(manifest)
+    merged["external_provenance"] = {
+        f: prov[f] for f in EXTERNAL_PROVENANCE_FIELDS
+    }
+    return merged
+
+
 def publish_asset_kind(
-    conn: Any, *, domain_key: str, asset_kind: str, published_by: str
+    conn: Any,
+    *,
+    domain_key: str,
+    asset_kind: str,
+    published_by: str,
+    external_provenance: Optional[dict] = None,
 ) -> dict:
     """Freeze the domain's shelved entries of one kind as the next version.
 
@@ -536,6 +571,7 @@ def publish_asset_kind(
     manifest = publication_kinds.build_manifest(
         conn, domain_id=domain["id"], asset_kind=asset_kind
     )
+    manifest = with_external_provenance(manifest, external_provenance)
     digest = canonical_digest(manifest)
 
     existing = conn.execute(

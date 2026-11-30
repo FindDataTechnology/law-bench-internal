@@ -1,0 +1,13 @@
+{
+  "_note": "Format example for scripts/run_external_suite.py. Not a real benchmark; tasks are made up to demonstrate the schema. Replace with a licensed suite and record its real provenance/license/upstream_pin.",
+  "name": "example-suite",
+  "version": "0.1.0",
+  "license": "MIT",
+  "provenance": "local format example (not a published dataset)",
+  "upstream_pin": "example-v0.1.0",
+  "tasks": [
+    {"id": "t1", "scorer": "exact", "gold": "Party A shall pay within 30 days."},
+    {"id": "t2", "scorer": "contains", "gold": "thirty (30) days"},
+    {"id": "t3", "scorer": "contains", "gold": "governing law"}
+  ]
+}

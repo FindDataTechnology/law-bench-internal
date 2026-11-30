@@ -284,6 +284,7 @@ def _create_unit(
     attrs: Optional[dict],
     vocab_key: str,
     tier: str = "raw",
+    provenance: Optional[dict] = None,
 ) -> dict:
     """Shared create path: delegate to the kernel's single write path.
 
@@ -310,7 +311,7 @@ def _create_unit(
             tags=tags,
             attrs=attrs,
             tier=tier,
-            provenance={"operator": operator},
+            provenance=provenance if provenance is not None else {"operator": operator},
             vocab_name=vocab_key,
         )
     row = store.get_knowledge_unit(
@@ -370,6 +371,7 @@ def authoring_create_unit(
     tags: Optional[dict] = None,
     attrs: Optional[dict] = None,
     tier: str = "raw",
+    provenance: Optional[dict] = None,
 ) -> dict:
     """Create (or, if the key already exists, effectively update) one unit.
 
@@ -394,6 +396,7 @@ def authoring_create_unit(
         attrs=attrs,
         vocab_key="entity_types",
         tier=tier,
+        provenance=provenance,
     )
 
 
@@ -481,6 +484,131 @@ def authoring_create_crosswalk(
         # The kernel gates the KIND name against this set, so it must be the
         # set that contains "crosswalk" — not the entity-type vocabulary.
         vocab_key="crosswalk",
+    )
+
+
+def authoring_standard_ids(conn: Any, *, domain_key: str) -> set[str]:
+    """The ids of this domain's live registered standards (kind ``standard``)."""
+    return authoring_live_keys(conn, domain_key=domain_key, kind="standard")
+
+
+def authoring_instance_sources(
+    conn: Any, *, domain_key: str
+) -> dict[str, dict]:
+    """``{<kind>:<external_key>: {"source": <provenance.source>}}`` for live units.
+
+    The seeder reads this to tell "same source → idempotent" from "other source →
+    conflict" without loading whole units. psycopg decodes the JSONB provenance
+    to a dict, so no manual JSON parsing is needed.
+    """
+    domain = _load_domain(conn, domain_key=domain_key)
+    rows = conn.execute(
+        "SELECT kind, external_key, provenance FROM knowledge_units "
+        "WHERE namespace = %s AND (tags->>'deleted') IS NULL",
+        (domain["key"],),
+    ).fetchall()
+    out: dict[str, dict] = {}
+    for r in rows:
+        prov = r["provenance"] or {}
+        source = prov.get("source") if isinstance(prov, dict) else None
+        out[f"{r['kind']}:{r['external_key']}"] = {"source": source}
+    return out
+
+
+def authoring_create_standard(
+    conn: Any,
+    *,
+    domain_key: str,
+    standard_id: str,
+    body: str,
+    operator: str,
+    attrs: dict,
+    tags: Optional[dict] = None,
+) -> dict:
+    """Register one adopted external standard as a KU of kind ``standard``.
+
+    The registry entry is a knowledge unit so it gets the event trail and
+    versioning for free; its attrs carry id / edition / source_uri / license /
+    verified_at (validated by ``standard_alignment.validate_standard``). An
+    alignment whose standard is not a live unit is refused at write time and
+    does not count toward coverage.
+    """
+    from . import standard_alignment as sa_mod
+
+    problems = sa_mod.validate_standard(attrs)
+    if problems:
+        raise ValueError("standard attrs invalid: " + "; ".join(problems))
+    domain = _load_domain(conn, domain_key=domain_key)
+    if str(attrs.get("id") or "").strip() != standard_id.strip():
+        raise ValueError(
+            f"standard_id {standard_id!r} must equal attrs.id {attrs.get('id')!r}"
+        )
+    return _create_unit(
+        conn,
+        domain=domain,
+        kind="standard",
+        external_key=standard_id,
+        body=body,
+        operator=operator,
+        tags=tags,
+        attrs=attrs,
+        vocab_key="standard",
+    )
+
+
+def authoring_create_standard_alignment(
+    conn: Any,
+    *,
+    domain_key: str,
+    external_key: str,
+    body: str,
+    operator: str,
+    attrs: dict,
+    tags: Optional[dict] = None,
+    confirm_proposal_id: Optional[int] = None,
+) -> dict:
+    """Create one alignment (a KU of kind ``standard-alignment``).
+
+    Same discipline as a crosswalk: the near endpoint (the entity before ``#`` in
+    the key) must already be live or pending, and the target standard must be a
+    registered live unit. ``standard_alignment.validate_standard_alignment`` is
+    the single predicate the proposal inbox and this function both call.
+
+    ``external_key`` shape: ``<type>:<entity_key>#<standard>:<term>``.
+    """
+    from . import crosswalk as crosswalk_mod
+    from . import standard_alignment as sa_mod
+
+    problems = sa_mod.validate_standard_alignment(attrs)
+    if problems:
+        raise ValueError("standard alignment attrs invalid: " + "; ".join(problems))
+    domain = _load_domain(conn, domain_key=domain_key)
+
+    missing = crosswalk_mod.endpoint_problem(
+        sa_mod.entity_of(external_key),
+        crosswalk_known_endpoints(
+            conn, domain=domain, exclude_proposal_id=confirm_proposal_id
+        ),
+    )
+    if missing is not None:
+        raise ValueError(missing)
+
+    standard_id = str(attrs.get("standard") or "").strip()
+    if standard_id not in authoring_standard_ids(conn, domain_key=domain["key"]):
+        raise ValueError(
+            f"aligns to unregistered standard {standard_id!r}: register it first "
+            "(kind 'standard'), or the alignment cannot count"
+        )
+    return _create_unit(
+        conn,
+        domain=domain,
+        kind="standard-alignment",
+        external_key=external_key,
+        body=body,
+        operator=operator,
+        tags=tags,
+        attrs=attrs,
+        vocab_key="standard-alignment",
     )
 
 

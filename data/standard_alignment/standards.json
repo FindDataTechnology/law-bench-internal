@@ -1,0 +1,56 @@
+{
+  "_note": "UNVERIFIED SKELETON. Every entry here has verified_at=epoch and license=UNVERIFIED, so it registers the standard but it is STALE and does NOT back an external 'we align to X' claim. Set a real verified_at (ISO-8601) after checking id/edition/source/license online. Standard numbers below are from working knowledge, NOT yet online-verified.",
+  "_alignment_format": {
+    "entity_type": "<our entity type, must be live in the domain>",
+    "entity_key": "<entity key>",
+    "standard": "<id from standards[] below>",
+    "term": "<term id in that standard>",
+    "relation": "exact | close | broader | narrower | related",
+    "confidence": 0.9,
+    "evidence": {"source": "<std table/doc>", "quote": "<verbatim>"},
+    "body": "human-readable assertion"
+  },
+  "standards": [
+    {
+      "id": "GB-T-4754",
+      "label": "国民经济行业分类",
+      "edition": "2017",
+      "source_uri": "https://openstd.samr.gov.cn/ (verify)",
+      "license": "UNVERIFIED",
+      "verified_at": "1970-01-01T00:00:00Z"
+    },
+    {
+      "id": "GB-T-2260",
+      "label": "中华人民共和国行政区划代码",
+      "edition": "verify",
+      "source_uri": "https://openstd.samr.gov.cn/ (verify)",
+      "license": "UNVERIFIED",
+      "verified_at": "1970-01-01T00:00:00Z"
+    },
+    {
+      "id": "ISO-3166-1",
+      "label": "Country codes",
+      "edition": "verify",
+      "source_uri": "https://www.iso.org/iso-3166-country-codes.html",
+      "license": "UNVERIFIED",
+      "verified_at": "1970-01-01T00:00:00Z"
+    },
+    {
+      "id": "LKIF-Core",
+      "label": "Legal Knowledge Interchange Format (core)",
+      "edition": "verify",
+      "source_uri": "http://www.estrellaproject.org/lkif-core/",
+      "license": "UNVERIFIED",
+      "verified_at": "1970-01-01T00:00:00Z"
+    },
+    {
+      "id": "Akoma-Ntoso",
+      "label": "OASIS LegalDocML",
+      "edition": "verify",
+      "source_uri": "https://docs.oasis-open.org/legaldocml/",
+      "license": "UNVERIFIED",
+      "verified_at": "1970-01-01T00:00:00Z"
+    }
+  ],
+  "alignments": []
+}
