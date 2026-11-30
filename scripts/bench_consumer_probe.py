@@ -32,7 +32,9 @@ TOKEN = os.environ.get("BENCH_PROBE_TOKEN", "")
 
 def _get(path: str) -> tuple[int, dict]:
     req = urllib.request.Request(BASE + path)
-    req.add_header("Authorization", f"Bearer {TOKEN}")
+    # The distribution routes read the consumer token from `x-consumer-token`
+    # (see _authenticate_token); Bearer is the Logto path, not this one.
+    req.add_header("x-consumer-token", TOKEN)
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             return r.status, json.loads(r.read() or b"{}")
@@ -68,7 +70,7 @@ def main() -> int:
             problems.append(f"{key}: ontology unreachable")
             continue
         if status in (401, 403):
-            problems.append(f"{key}: auth {status} (token not granted this domain)")
+            problems.append(f"{key}: auth {status} (missing/unknown/revoked token or domain not granted)")
             continue
         if status != 200:
             problems.append(f"{key}: ontology HTTP {status}")
