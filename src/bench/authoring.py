@@ -1165,13 +1165,13 @@ def authoring_create_relationship(
     merged_attrs.update(
         {"from": from_key, "to": to_key, "from_key": from_key, "to_key": to_key}
     )
-    # Scope attrs only for qualified refs: a bare key is local by construction, and
-    # writing the domain key into every local edge would make identical content in
-    # two domains digest differently (manifest purity).
-    if from_scope:
-        merged_attrs["from_scope"] = from_scope
-    if to_scope:
-        merged_attrs["to_scope"] = to_scope
+    # Scope attrs only on cross-domain edges: a local edge gets none (writing the
+    # domain key into every local edge would make identical content in two domains
+    # digest differently — manifest purity), while a cross edge spells out BOTH
+    # scopes so a consumer never has to infer the local side.
+    if from_scope or to_scope:
+        merged_attrs["from_scope"] = from_scope or domain["key"]
+        merged_attrs["to_scope"] = to_scope or domain["key"]
     return _create_unit(
         conn,
         domain=domain,

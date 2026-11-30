@@ -50,7 +50,8 @@ def test_cross_domain_ok(conn):
     row = authoring.authoring_create_relationship(
         conn, domain_key="a", kind="belongs_to", from_key="c1", to_key="b/c1",
         body="x", operator="t")
-    assert row["attrs"]["to_scope"] == "b" and row["attrs"]["to_key"] == "b/c1"
+    assert row["attrs"]["to_scope"] == "b" and row["attrs"]["from_scope"] == "a"
+    assert row["attrs"]["to_key"] == "b/c1"
 
 
 def test_cross_domain_missing_target_rejected(conn):

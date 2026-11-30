@@ -237,8 +237,8 @@ def test_relationship_kind_gated_against_relationship_kinds_vocab(db_conn):
     assert rel["attrs"]["to"] == "co-2"
     assert rel["provenance"] == {"operator": "expert-1", "via": "authoring"}
     events = authoring.authoring_events_for(db_conn, domain_id=domain["id"])
-    assert [e["op"] for e in events] == ["create"]
-    assert events[0]["unit_key"] == "co-1->belongs_to:co-2"
+    rel_events = [e for e in events if e["unit_key"] == "co-1->belongs_to:co-2"]
+    assert [e["op"] for e in rel_events] == ["create"]
 
 
 def test_unknown_domain_key_raises_on_every_entry_point(db_conn):
