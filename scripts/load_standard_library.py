@@ -71,6 +71,7 @@ def main(argv=None) -> int:
     actus = _j("actus_dictionary.json")
     ubl = _j("ubl_entities.json")
     eucb = _j("eu_core_business.json")
+    china = _j("china_local_vocab.json")
     std = {e["id"]: e for e in _j("standards.json")["standards"]}
 
     # 2. seed instances
@@ -96,7 +97,7 @@ def main(argv=None) -> int:
     conn.commit()
 
     # 3. register standards
-    for sid in ("ISO-3166-1", "GB-T-2260", "GB-T-4754", "schema.org", "FIBO", "LKIF-Core", "Akoma-Ntoso", "ACTUS", "UBL", "EU-Core-Business"):
+    for sid in ("ISO-3166-1", "GB-T-2260", "GB-T-4754", "schema.org", "FIBO", "LKIF-Core", "Akoma-Ntoso", "ACTUS", "UBL", "EU-Core-Business", "GB-32100", "GB-T-19488", "JR-T"):
         if sid in std:
             authoring.authoring_create_standard(conn, domain_key=args.domain, standard_id=sid,
                 body=std[sid].get("label", sid), operator="import:standards", attrs=std[sid])
@@ -160,6 +161,15 @@ def main(argv=None) -> int:
                 attrs={"standard": sid, "term": str(name), "relation": "exact", "confidence": 1.0,
                        "evidence": {"source": sid, "quote": str(iri)}})
         conn.commit()
+
+    # China-specific local vocab (platform-built structure, not official catalog text)
+    for de in china.get("data_elements", []):
+        ck = "cn_" + str(de.get("id"))
+        authoring.authoring_create_unit(conn, domain_key=args.domain, kind="concept", external_key=ck,
+            body=str(de.get("id")), operator="import:china",
+            provenance={"source": de.get("registry"), "source_version": "platform-built", "locator": de.get("format")})
+        align("concept", ck, de.get("registry"), str(de.get("id")), "exact", f"data-element {de.get('id')} ({de.get('format')})")
+    conn.commit()
 
     rows = conn.execute("SELECT kind, count(*) c FROM knowledge_units WHERE namespace=%s "
                         "AND (tags->>'deleted') IS NULL GROUP BY kind ORDER BY kind", (args.domain,)).fetchall()

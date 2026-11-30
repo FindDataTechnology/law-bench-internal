@@ -1,0 +1,55 @@
+{
+ "_note": "平台自建结构词表。GB/T 19488(政务数据元)、JR/T(金融数据元) 无可公开机器可读的官方登记目录，本表只按公开结构定义槽位并对齐到本平台已登记标准，MUST NOT 视为官方目录正文。GB-32100 校验算法按公开标准实现(src/bench/gb32100.py)。",
+ "standards": [
+  {
+   "id": "GB-32100",
+   "label": "统一社会信用代码(公开算法)",
+   "authority": "platform",
+   "license": "public algorithm (GB 32100-2015)"
+  },
+  {
+   "id": "GB-T-19488",
+   "label": "电子政务数据元(自建结构)",
+   "authority": "platform",
+   "license": "platform-built"
+  },
+  {
+   "id": "JR-T",
+   "label": "金融数据元(自建结构)",
+   "authority": "platform",
+   "license": "platform-built"
+  }
+ ],
+ "data_elements": [
+  {
+   "id": "法人名称",
+   "registry": "GB-T-19488",
+   "format": "string"
+  },
+  {
+   "id": "统一社会信用代码",
+   "registry": "GB-T-19488",
+   "format": "uscc"
+  },
+  {
+   "id": "行政区划代码",
+   "registry": "GB-T-19488",
+   "format": "gb2260"
+  },
+  {
+   "id": "金融机构代码",
+   "registry": "JR-T",
+   "format": "string"
+  },
+  {
+   "id": "金额",
+   "registry": "JR-T",
+   "format": "decimal"
+  },
+  {
+   "id": "币种",
+   "registry": "JR-T",
+   "format": "iso4217"
+  }
+ ]
+}
