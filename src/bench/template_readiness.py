@@ -121,6 +121,12 @@ def _latest_verdict(conn: Any, template_name: str) -> Optional[dict]:
         subject_kind="template", subject_key=template_name, db_path=conn
     )
     for row in rows or []:
+        # Promotion is judged by the rubric channel only. An external-suite
+        # conclusion (or a data-channel one) is a different ruler and must not
+        # be read as this template's promotion verdict — cross-channel
+        # conclusions are not comparable without an explicit declaration.
+        if (row.get("channel") or "text") != "text":
+            continue
         if (row.get("gate") or PROMOTION_GATE) == PROMOTION_GATE:
             return row
     return None

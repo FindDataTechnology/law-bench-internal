@@ -32,6 +32,13 @@ GATES: frozenset[str] = frozenset({"no-worse", "regression", "all-pass", "calibr
 #: 未执行、超时）必须记它，MUST NOT 折成 fail 或 pass。
 OUTCOMES: frozenset[str] = frozenset({"pass", "fail", "inconclusive"})
 
+#: 评测通道闭集。``text`` = 本地 rubric 判官，``data`` = 确定性数据检查，
+#: ``external-suite`` = 运行外部 benchmark 套件（change
+#: add-ontology-and-bench-standards-alignment）。写入未知值即拒，不映射到"差不多"。
+#: 外部套件通道必须携带运行器身份（runner_ref/runner_version），否则一条结论说不清
+#: 是谁跑的、能不能复现。
+CHANNELS: frozenset[str] = frozenset({"text", "data", "external-suite"})
+
 #: 判官校准结论所用的门。
 CALIBRATION_GATE = "calibrated"
 
@@ -60,6 +67,9 @@ def verdict_problem(
     baseline_run_id: Optional[int] = None,
     ruling_domain_path: Optional[str] = None,
     ruler_derived_from: Optional[int] = None,
+    channel: Optional[str] = None,
+    runner_ref: Optional[str] = None,
+    runner_version: Optional[str] = None,
     require_identity: bool = True,
 ) -> Optional[str]:
     """Return a human-readable refusal, or ``None`` when the verdict is well-formed.
@@ -76,9 +86,26 @@ def verdict_problem(
         return f"gate '{gate}' 不在闭集内：{sorted(GATES)}"
     if outcome is not None and outcome not in OUTCOMES:
         return f"outcome '{outcome}' 不在闭集内：{sorted(OUTCOMES)}"
+    if channel is not None and channel not in CHANNELS:
+        return f"channel '{channel}' 不在闭集内：{sorted(CHANNELS)}"
 
     def _blank(v: Optional[str]) -> bool:
         return v is None or (isinstance(v, str) and not v.strip())
+
+    # The external-suite channel must name who ran it: without runner identity a
+    # conclusion cannot be reproduced, which is the whole point of a cross-
+    # channel-comparable ledger.
+    if channel == "external-suite":
+        missing_runner = [
+            name
+            for name, value in (("runner_ref", runner_ref), ("runner_version", runner_version))
+            if _blank(value)
+        ]
+        if missing_runner:
+            return (
+                "external-suite 通道缺少运行器身份："
+                f"{', '.join(missing_runner)}（无法复现的结论不能入账）"
+            )
 
     if not require_identity:
         return None

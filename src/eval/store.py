@@ -357,6 +357,12 @@ _ADDITIVE_COLUMNS = (
     "ALTER TABLE IF EXISTS eval_runs ADD COLUMN IF NOT EXISTS baseline_run_id BIGINT "
     "  REFERENCES eval_runs(id) ON DELETE SET NULL; "
     "ALTER TABLE IF EXISTS eval_runs ADD COLUMN IF NOT EXISTS provisional BOOLEAN NOT NULL DEFAULT false; "
+    # external-suite channel (change add-ontology-and-bench-standards-alignment):
+    # a conclusion produced by running an external benchmark suite records WHO ran
+    # it (runner_ref + version) so the channel is reproducible, not just labelled.
+    # Nullable: every legacy/text/data row reads exactly as before.
+    "ALTER TABLE IF EXISTS eval_runs ADD COLUMN IF NOT EXISTS runner_ref TEXT; "
+    "ALTER TABLE IF EXISTS eval_runs ADD COLUMN IF NOT EXISTS runner_version TEXT; "
     "ALTER TABLE IF EXISTS clauses ADD COLUMN IF NOT EXISTS manual BOOLEAN NOT NULL DEFAULT false; "
     "ALTER TABLE IF EXISTS clauses ADD COLUMN IF NOT EXISTS tags JSONB NOT NULL DEFAULT '{}'::jsonb; "
     "ALTER TABLE IF EXISTS clauses DROP COLUMN IF EXISTS province; "
@@ -726,6 +732,8 @@ def store_result(
     baseline_run_id: Optional[int] = None,
     provisional: bool = False,
     rubric_domain_id: Optional[int] = None,
+    runner_ref: Optional[str] = None,
+    runner_version: Optional[str] = None,
 ) -> int:
     """Insert an evaluation run + its per-criterion verdicts. Returns the run id.
 
@@ -780,9 +788,10 @@ def store_result(
                 " channel, unit_kind, "
                 " subject_kind, subject_key, subject_version, "
                 " ruler_kind, ruler_key, ruler_digest, ruling_domain_path, ruler_derived_from, "
-                " gate, outcome, baseline_run_id, provisional, rubric_domain_id) "
+                " gate, outcome, baseline_run_id, provisional, rubric_domain_id, "
+                " runner_ref, runner_version) "
                 "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,"
-                " %s,%s,%s, %s,%s,%s,%s,%s, %s,%s,%s,%s,%s) "
+                " %s,%s,%s, %s,%s,%s,%s,%s, %s,%s,%s,%s,%s, %s,%s) "
                 "RETURNING id",
                 (
                     result["rubric"],
@@ -817,6 +826,8 @@ def store_result(
                     baseline_run_id,
                     bool(provisional),
                     rubric_domain_id,
+                    runner_ref,
+                    runner_version,
                 ),
             )
             run_id = cur.fetchone()["id"]
@@ -860,7 +871,8 @@ def list_runs(limit: int = 20, db_path=DEFAULT_DB) -> list[dict]:
                 "       subject_kind, subject_key, subject_version, "
                 "       ruler_kind, ruler_key, ruler_digest, "
                 "       ruling_domain_path, ruler_derived_from, "
-                "       gate, outcome, baseline_run_id, provisional "
+                "       gate, outcome, baseline_run_id, provisional, "
+                "       runner_ref, runner_version "
                 "FROM eval_runs ORDER BY id DESC LIMIT %s",
                 (limit,),
             ).fetchall()
@@ -868,6 +880,36 @@ def list_runs(limit: int = 20, db_path=DEFAULT_DB) -> list[dict]:
             conn.close()
         return [dict(r) for r in rows]
     return _retry_db_operation(_do_list)
+
+
+def find_verdict_run(
+    *,
+    channel: str,
+    ruler_digest: str,
+    subject_version: str,
+    db_path=DEFAULT_DB,
+) -> Optional[int]:
+    """The existing run id for the same (channel, ruler digest, subject version).
+
+    Idempotency key for the external-suite channel: replaying the same suite over
+    the same predictions must not accumulate duplicate verdict rows. Returns
+    ``None`` when nothing matches.
+    """
+    def _do():
+        conn = connect(db_path)
+        try:
+            row = conn.execute(
+                "SELECT id FROM eval_runs "
+                "WHERE channel = %s AND ruler_digest = %s AND subject_version = %s "
+                "ORDER BY id DESC LIMIT 1",
+                (channel, ruler_digest, subject_version),
+            ).fetchone()
+        finally:
+            conn.close()
+        if row is None:
+            return None
+        return row["id"] if isinstance(row, dict) else row[0]
+    return _retry_db_operation(_do)
 
 
 def list_verdicts(

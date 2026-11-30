@@ -664,6 +664,13 @@ class TemplateVocabulary:
                 # separately by `crosswalk.validate_crosswalk`, because it lives
                 # in the assertion's attrs, not in the unit's kind.
                 "crosswalk": ["crosswalk"],
+                # Standard alignments are also asserted *about* entities (and
+                # their target is a registered standard), so they must not
+                # require the template to declare a type. The SKOS relation set
+                # lives in `standard_alignment.validate_standard_alignment`,
+                # checked separately — same split as crosswalk above.
+                "standard": ["standard"],
+                "standard-alignment": ["standard-alignment"],
             },
         )
 
