@@ -1,0 +1,69 @@
+{
+ "_provenance": {
+  "source_url": "https://github.com/SEMICeu/CPOV/blob/master/releases/2.1.2/voc/core-public-organisation-ap.ttl",
+  "publisher": "SEMICeu",
+  "edition": "2.1.2",
+  "license": "CC BY 4.0"
+ },
+ "standard": "EU-Core-Public-Organisation",
+ "namespace": "http://data.europa.eu/m8g/",
+ "classes": [
+  {
+   "id": "ImageObject",
+   "label": "Image Object",
+   "comment": "A logo to describe / represent an entity."
+  },
+  {
+   "id": "PublicOrganisation",
+   "label": "Public Organisation",
+   "comment": "An Organization that is defined as being part of the public sector by a legal framework at any level."
+  },
+  {
+   "id": "ReferenceFramework",
+   "label": "Reference Framework",
+   "comment": "Legislation or official policy from which Requirements are derived."
+  },
+  {
+   "id": "ContactPoint",
+   "label": "Contact Point",
+   "comment": "Information (e.g. e-mail address, telephone number) of a person or department through which the user can get in touch with."
+  }
+ ],
+ "properties": [
+  {
+   "id": "adminUnit",
+   "label": "administrative unit",
+   "comment": "A detailed administrative unit organized in a hierarchy.",
+   "domain": "http://www.w3.org/ns/locn#Address",
+   "range": "http://data.europa.eu/m8g/AdminUnit"
+  },
+  {
+   "id": "contactPage",
+   "label": "contact page",
+   "comment": "A web page that could be used to reach out the Contact Point.",
+   "domain": "http://data.europa.eu/m8g/ContactPoint",
+   "range": "foaf:Document"
+  },
+  {
+   "id": "email",
+   "label": "has email",
+   "comment": "An electronic address through which the Contact Point can be contacted.",
+   "domain": "http://data.europa.eu/m8g/ContactPoint",
+   "range": "rdfs:Literal"
+  },
+  {
+   "id": "frequency",
+   "label": "frequency",
+   "comment": "The recurrence of an instant or period.",
+   "domain": "http://www.w3.org/2006/time#TemporalEntity",
+   "range": "skos:Concept"
+  },
+  {
+   "id": "telephone",
+   "label": "has telephone",
+   "comment": "A telephone number through which the Contact Point can be contacted.",
+   "domain": "http://data.europa.eu/m8g/ContactPoint",
+   "range": "rdfs:Literal"
+  }
+ ]
+}

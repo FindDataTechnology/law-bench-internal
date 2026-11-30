@@ -1,0 +1,75 @@
+{
+ "_provenance": {
+  "source_url": "https://raw.githubusercontent.com/SEMICeu/Core-Location-Vocabulary/master/releases/2.1.1/voc/core-location-ap.ttl",
+  "publisher": "SEMICeu",
+  "edition": "2.1.1",
+  "license": "CC BY 4.0"
+ },
+ "standard": "EU-Core-Location",
+ "namespace": "http://data.europa.eu/m8g/",
+ "classes": [
+  {
+   "id": "AdminUnit",
+   "label": "Administrative Unit",
+   "comment": "A detailed administrative unit organized in a hierarchy."
+  }
+ ],
+ "properties": [
+  {
+   "id": "adminUnit",
+   "label": "administrative unit",
+   "comment": "A detailed administrative unit organized in a hierarchy.",
+   "domain": "http://www.w3.org/ns/locn#Address",
+   "range": "http://data.europa.eu/m8g/AdminUnit"
+  },
+  {
+   "id": "code",
+   "label": "code",
+   "comment": "The classification of the administrative unit.",
+   "domain": "http://data.europa.eu/m8g/AdminUnit",
+   "range": "skos:Concept"
+  },
+  {
+   "id": "coordinates",
+   "label": "coordinates",
+   "comment": "",
+   "domain": "http://www.w3.org/ns/locn#Geometry",
+   "range": "xsd:string"
+  },
+  {
+   "id": "crs",
+   "label": "crs",
+   "comment": "An identifier for the coordinate reference system.",
+   "domain": "http://www.w3.org/ns/locn#Geometry",
+   "range": "xsd:anyURI"
+  },
+  {
+   "id": "geometryType",
+   "label": "geometry type",
+   "comment": "The classification of the Geometry.",
+   "domain": "http://www.w3.org/ns/locn#Geometry",
+   "range": "skos:Concept"
+  },
+  {
+   "id": "latitude",
+   "label": "latitude",
+   "comment": "The geographic coordinate that specifies the north / south position of the geometry on the Earth's surface.",
+   "domain": "http://www.w3.org/ns/locn#Geometry",
+   "range": "xsd:string"
+  },
+  {
+   "id": "level",
+   "label": "level",
+   "comment": "The level of the administrative unit in the hierarchy.",
+   "domain": "http://data.europa.eu/m8g/AdminUnit",
+   "range": "skos:Concept"
+  },
+  {
+   "id": "longitude",
+   "label": "longitude",
+   "comment": "The geographic coordinate that specifies the east / west position of the Geometry on the Earth's surface.",
+   "domain": "http://www.w3.org/ns/locn#Geometry",
+   "range": "xsd:string"
+  }
+ ]
+}

@@ -1,0 +1,61 @@
+# 行业本体对齐与许可台账（知验台）
+
+本文件是「我们声称对齐了哪些公开本体」的唯一人读台账；机读读数是
+`scripts/standard_alignment_coverage.py`（单域）与 `scripts/bench_estate_ledger.py --coverage`
+（全域）。对外宣称 SHALL 由台账派生，禁手写。
+
+## 已加载的公开本体（`standards` 域，2026-11-30）
+
+| 标准 | 版本 | 许可 | 取数来源 | 规模 |
+|---|---|---|---|---|
+| schema.org | 当前 | Apache-2.0 | schemaorg 数据 | 类型约 900+（`schemaorg_types.json`） |
+| FIBO | — | MIT | EDM Council | 金融类 `fibo_instruments.json` |
+| LKIF-Core | — | 见仓库 LICENSE | ESTRELLA | `lkif_classes.json` |
+| Akoma Ntoso | — | OASIS | OASIS LegalDocML | `akoma_ntoso.json` |
+| ACTUS | — | CC-BY-SA-4.0 | ACTUS 字典 | 32 合约类型 + 124 术语 |
+| UBL | 2.x | OASIS | UBL 实体清单 | 2221 实体 |
+| EU Core Business | 2.2.0 | CC BY 4.0 | SEMICeu/Core-Business-Vocabulary | 2 classes + 4 properties |
+| EU Core Person | 2.1.2 | CC BY 4.0 | SEMICeu/Core-Person-Vocabulary | 3 classes + 9 properties |
+| EU Core Location | 2.1.1 | CC BY 4.0 | SEMICeu/Core-Location-Vocabulary | 1 class + 8 properties |
+| EU Core Public Organisation | 2.1.2 | CC BY 4.0 | SEMICeu/CPOV | 4 classes + 5 properties |
+| ISO 3166-1 | — | 公开数据 | lukes/ISO-3166-Countries | 249 国家 |
+| GB/T 2260 | 2017 | WTFPL | ramwin/china-public-data | 31 省（键加 `p` 前缀防撞） |
+| GB/T 4754 | 2017 | 公开分类数据 | ramwin/china-public-data | 1699 行业（含 1358 part_of） |
+
+### 自建（无开源机器可读本体，`authority: platform`，显式声明）
+
+| 标准 | 依据 | 说明 |
+|---|---|---|
+| GB 32100 | GB 32100-2015 公开算法 | 统一社会信用代码校验器 `src/bench/gb32100.py` + 词表 |
+| GB/T 19488 | 电子政务数据元结构 | 结构参照国标，正文自建，**不声称对齐标准正文** |
+| JR/T | 金融数据元结构 | 同上 |
+
+### 受限/未取（只允许 crosswalk 或声明 deliberate）
+
+- **UNSPSC / GS1**：正文付费授权，不 embed；我们的 `item`/`account` 若对其映射，只建映射行。
+- **ISO 20022**：官方报文模型不开放许可；本轮**未取**。申报「对齐 ISO 20022」在取得可用模型前一律视为未落地。
+
+## 对齐方式
+
+每个对齐是 `standard-alignment` KU，键为 `<type>:<entity_key>#<standard>:<term>`，attrs 带
+`standard/term/relation/confidence/evidence{source,quote}`；覆盖率只统计 state=`aligned`
+（低置信/过期/标准未登记都不算），`deliberate`（有意不对齐，带理由）单独计，不并入缺口。
+
+## 重跑（幂等）
+
+```bash
+# 1) 取 EU Core 词表（任一版本）→ 我们的 JSON
+uv run python scripts/fetch_eu_core_vocab.py --ttl core-person-ap.ttl \
+  --standard EU-Core-Person --namespace http://data.europa.eu/m8g/ \
+  --source-url <upstream url> --edition 2.1.2 --out data/standard_alignment/eu_core_person.json
+# 2) 灌入（在 law-bench pod 内执行；data/ 与脚本要一并拷进 /app）
+python /app/scripts/load_standard_library.py --domain standards
+# 3) 发布（按 digest 幂等）
+python -c "..."  # distribution.publish_domain(domain_key='standards')
+```
+
+## 读数（2026-11-30 真库）
+
+`bench_estate_ledger.py --coverage legal,gov,erp`：legal 91/5119、gov 20/23、erp 18/45。
+`standards` 域 `standard-alignment` 6044 条，`standard` 16 个。分母口径：模板
+`entity_types` 里的单元总数；分子：state=`aligned` 的实体数。

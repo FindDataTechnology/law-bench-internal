@@ -1,9 +1,8 @@
 {
  "_provenance": {
   "source_url": "https://raw.githubusercontent.com/SEMICeu/Core-Business-Vocabulary/master/releases/2.2.0/voc/core-business-ap.ttl",
-  "publisher": "SEMICeu/Core-Business-Vocabulary",
+  "publisher": "SEMICeu",
   "edition": "2.2.0",
-  "fetched_at": "2026-11-30",
   "license": "CC BY 4.0"
  },
  "standard": "EU-Core-Business",
@@ -11,11 +10,43 @@
  "classes": [
   {
    "id": "AccountingDocument",
-   "label": "Accounting Document"
+   "label": "Accounting Document",
+   "comment": "Financial and non-financial information as a result of an activity of an organisation."
   },
   {
    "id": "ContactPoint",
-   "label": "Contact Point"
+   "label": "Contact Point",
+   "comment": "Information (e.g. e-mail address, telephone number) of a person or department through which the user can get in touch with."
+  }
+ ],
+ "properties": [
+  {
+   "id": "contactPage",
+   "label": "contact page",
+   "comment": "A web page that could be used to reach out the Contact Point.",
+   "domain": "http://data.europa.eu/m8g/ContactPoint",
+   "range": "foaf:Document"
+  },
+  {
+   "id": "email",
+   "label": "has email",
+   "comment": "An electronic address through which the Contact Point can be contacted.",
+   "domain": "http://data.europa.eu/m8g/ContactPoint",
+   "range": "rdfs:Literal"
+  },
+  {
+   "id": "registrationDate",
+   "label": "registration date",
+   "comment": "The date on which the legal entity has registered in some jurisdiction for regulatory and / or for tax purposes.",
+   "domain": "http://www.w3.org/ns/legal#LegalEntity",
+   "range": "xsd:date"
+  },
+  {
+   "id": "telephone",
+   "label": "has telephone",
+   "comment": "A telephone number through which the Contact Point can be contacted.",
+   "domain": "http://data.europa.eu/m8g/ContactPoint",
+   "range": "rdfs:Literal"
   }
  ]
 }

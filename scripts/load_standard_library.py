@@ -71,6 +71,9 @@ def main(argv=None) -> int:
     actus = _j("actus_dictionary.json")
     ubl = _j("ubl_entities.json")
     eucb = _j("eu_core_business.json")
+    euperson = _j("eu_core_person.json")
+    euloc = _j("eu_core_location.json")
+    eupo = _j("eu_core_public_organisation.json")
     china = _j("china_local_vocab.json")
     std = {e["id"]: e for e in _j("standards.json")["standards"]}
 
@@ -126,7 +129,8 @@ def main(argv=None) -> int:
     conn.commit()
 
     # 3. register standards
-    for sid in ("ISO-3166-1", "GB-T-2260", "GB-T-4754", "schema.org", "FIBO", "LKIF-Core", "Akoma-Ntoso", "ACTUS", "UBL", "EU-Core-Business", "GB-32100", "GB-T-19488", "JR-T"):
+    for sid in ("ISO-3166-1", "GB-T-2260", "GB-T-4754", "schema.org", "FIBO", "LKIF-Core", "Akoma-Ntoso", "ACTUS", "UBL", "EU-Core-Business", "EU-Core-Person", "EU-Core-Location",
+                    "EU-Core-Public-Organisation", "GB-32100", "GB-T-19488", "JR-T"):
         if sid in std:
             authoring.authoring_create_standard(conn, domain_key=args.domain, standard_id=sid,
                 body=std[sid].get("label", sid), operator="import:standards", attrs=std[sid])
@@ -163,6 +167,9 @@ def main(argv=None) -> int:
         align("concept", "agency", "schema.org", "GovernmentOrganization", "close", "agency~schema:GovernmentOrganization")
     if any(c["id"] == "AccountingDocument" for c in eucb.get("classes", [])):
         align("concept", "invoice", "EU-Core-Business", "AccountingDocument", "close", "invoice~m8g:AccountingDocument")
+    if any(c["id"] == "PublicOrganisation" for c in eupo.get("classes", [])):
+        align("concept", "agency", "EU-Core-Public-Organisation", "PublicOrganisation", "close",
+              "agency~m8g:PublicOrganisation")
     conn.commit()
 
     # 5. full term tables
@@ -177,6 +184,9 @@ def main(argv=None) -> int:
          lambda x: (x["name"], x["name"], "actus:" + str(x["name"]))),
         ("UBL", "ubl_", [{"name": n} for n in ubl.get("entities", [])], lambda x: (x["name"], x["name"], "ubl:" + str(x["name"]))),
         ("EU-Core-Business", "eucb_", eucb.get("classes", []), lambda c: (c["id"], c["label"], "m8g:" + c["id"])),
+        ("EU-Core-Person", "eucp_", euperson.get("classes", []), lambda c: (c["id"], c["label"], "m8g:" + c["id"])),
+        ("EU-Core-Location", "eucl_", euloc.get("classes", []), lambda c: (c["id"], c["label"], "m8g:" + c["id"])),
+        ("EU-Core-Public-Organisation", "eupo_", eupo.get("classes", []), lambda c: (c["id"], c["label"], "m8g:" + c["id"])),
     ]
     for sid, prefix, items, ex in term_sets:
         for it in items:

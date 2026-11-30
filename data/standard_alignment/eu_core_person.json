@@ -1,0 +1,92 @@
+{
+ "_provenance": {
+  "source_url": "https://raw.githubusercontent.com/SEMICeu/Core-Person-Vocabulary/master/releases/2.1.2/voc/core-person-ap.ttl",
+  "publisher": "SEMICeu",
+  "edition": "2.1.2",
+  "license": "CC BY 4.0"
+ },
+ "standard": "EU-Core-Person",
+ "namespace": "http://data.europa.eu/m8g/",
+ "classes": [
+  {
+   "id": "AdminUnit",
+   "label": "Administrative Unit",
+   "comment": "A detailed administrative unit organized in a hierarchy."
+  },
+  {
+   "id": "GenericDate",
+   "label": "Generic date",
+   "comment": "The date data type is the union of xs:date, xs:gYearMonth and xs:gYear."
+  },
+  {
+   "id": "ContactPoint",
+   "label": "Contact Point",
+   "comment": "Information (e.g. e-mail address, telephone number) of a person or department through which the user can get in touch with."
+  }
+ ],
+ "properties": [
+  {
+   "id": "adminUnit",
+   "label": "administrative unit",
+   "comment": "A detailed administrative unit organized in a hierarchy.",
+   "domain": "http://www.w3.org/ns/locn#Address",
+   "range": "http://data.europa.eu/m8g/AdminUnit"
+  },
+  {
+   "id": "birthDate",
+   "label": "date of birth",
+   "comment": "The point in time on which the Person was born.",
+   "domain": "http://www.w3.org/ns/person#Person",
+   "range": "http://data.europa.eu/m8g/GenericDate"
+  },
+  {
+   "id": "contactPage",
+   "label": "contact page",
+   "comment": "A web page that could be used to reach out the Contact Point.",
+   "domain": "http://data.europa.eu/m8g/ContactPoint",
+   "range": "foaf:Document"
+  },
+  {
+   "id": "deathDate",
+   "label": "date of death",
+   "comment": "The point in time on which the Person died.",
+   "domain": "http://www.w3.org/ns/person#Person",
+   "range": "http://data.europa.eu/m8g/GenericDate"
+  },
+  {
+   "id": "email",
+   "label": "has email",
+   "comment": "An electronic address through which the Contact Point can be contacted.",
+   "domain": "http://data.europa.eu/m8g/ContactPoint",
+   "range": "rdfs:Literal"
+  },
+  {
+   "id": "gender",
+   "label": "gender",
+   "comment": "The identities, expressions and societal roles of the Person.",
+   "domain": "http://www.w3.org/ns/person#Person",
+   "range": "skos:Concept"
+  },
+  {
+   "id": "matronymicName",
+   "label": "matronymic name",
+   "comment": "Name based on the given name of the Person's mother.",
+   "domain": "http://www.w3.org/ns/person#Person",
+   "range": "rdf:langString"
+  },
+  {
+   "id": "sex",
+   "label": "sex",
+   "comment": "The organism's biological sex.",
+   "domain": "http://www.w3.org/ns/person#Person",
+   "range": "skos:Concept"
+  },
+  {
+   "id": "telephone",
+   "label": "has telephone",
+   "comment": "A telephone number through which the Contact Point can be contacted.",
+   "domain": "http://data.europa.eu/m8g/ContactPoint",
+   "range": "rdfs:Literal"
+  }
+ ]
+}

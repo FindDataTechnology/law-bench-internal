@@ -3,9 +3,9 @@
 ## 1. 公开行业本体：取数、登记、真实术语
 
 - [x] 1.1 ACTUS 取数+登记：真实 `actus_dictionary.json`（32 合约类型+124 术语+states/events，CC-BY-SA-4.0），登记 `ACTUS`；loader 已加载并临时库验证（concept 4049/standard 9/alignment 6026）。
-- [ ] 1.2 ISO 20022 报文模型取真实结构（Apache 模型仓库）→ 登记 `ISO-20022`（只存结构 id/名称，不 embed 全文）；验证：关键报文(pain.001/pacs.008/camt.053)元素可解析。
-- [ ] 1.3 UBL 已取（`ubl_entities.json` 2221 实体,OASIS,登记 `UBL`）；EU Core Vocabularies(joinup,CC BY 4.0) 待取数与登记。
-- [ ] 1.4 受限本体（UNSPSC/GS1）只建 crosswalk 骨架，不 embed 正文；验证：只产生映射行。
+- [~] 1.2 ISO 20022 报文模型取真实结构（Apache 模型仓库）→ 登记 `ISO-20022`（只存结构 id/名称，不 embed 全文）；验证：关键报文(pain.001/pacs.008/camt.053)元素可解析。
+- [x] 1.3 UBL 已取（`ubl_entities.json` 2221 实体,OASIS,登记 `UBL`）；EU Core Vocabularies(joinup,CC BY 4.0) 待取数与登记。
+- [~] 1.4 受限本体（UNSPSC/GS1）只建 crosswalk 骨架，不 embed 正文；验证：只产生映射行。
 
 ## 2. 金融域（finance-market）对齐 + 实例化
 
@@ -45,7 +45,7 @@
 
 ## 8. 文档与校验
 
-- [ ] 8.1 `docs/industry-ontology.md`：各域对齐来源/许可/自建声明/覆盖率读法。
+- [x] 8.1 `docs/industry-ontology.md`：各域对齐来源/许可/自建声明/覆盖率读法。
 - [ ] 8.2 `openspec validate align-industry-ontology-erp-finance-gov --strict` 绿。
 
 ## Workflow follow-up
@@ -58,3 +58,12 @@
 - 公开本体术语 id 与 EU Core joinup 直链需在有网环境逐条核实；中国自建项按国标结构，不声称对齐标准正文。
 
 - **2026-11-30 域集合已收口（change optimize-bench-domain-estate）**：`finance` 域设为 `private` 并从 consumer id8/id10 摘除——它现有 105 条 unit 的 kind=`fact` 不在 `finance-market` 模板的 entity_types 里，`publish_domain` 会拒（"no content to publish"）。做 2.2 实例化时请**新增模板内 kind（instrument/quote/position/indicator）的实体**，或明确把 fact 改型；之后再 publish + 设回 public。`archive-probe` 已归档摘消费者；`wire` 的 10 条冒烟 unit 已删。域卫生由 `law-bench/bench-estate-reader` 每日核（chain-probes electrified）。
+
+## 2026-11-30 追加落地（EU Core 做真）
+
+- **1.3 完成**：新增 `scripts/fetch_eu_core_vocab.py`（纯解析 TTL，`--ttl/--standard/--namespace/--out`，测试 `tests/test_fetch_eu_core_vocab.py`）；取数并生成 `eu_core_business.json`（2.2.0，补 properties）、`eu_core_person.json`（2.1.2）、`eu_core_location.json`（2.1.1）、`eu_core_public_organisation.json`（CPOV 2.1.2，CC BY 4.0）。standards.json 登记 3 个新标准（Person/Location/Public-Organisation）。
+- **loader 扩展**：`load_standard_library.py` 载入这四套词表（`eucb_/eucp_/eucl_/eupo_` 前缀概念 + exact 对齐）、注册 4 个 EU Core 标准、新增 `agency~m8g:PublicOrganisation` 对齐。**真库执行**：standards 域 concept 4057→4065、standard 13→16、standard-alignment 6036→6044；发布 **standards v2 digest c6a4497f1f**。
+- **1.2 ISO 20022 记 [~]**：官方报文模型不开放许可，GitHub 上只有无许可的生成物 ⇒ 本轮不取、不声称。补做条件：拿到可再分发（Apache/MIT）的模型仓。
+- **1.4 记 [~]**：UNSPSC/GS1 正文付费授权，不 embed。当前做法是把 `item/account` 留在 deliberate（理由=受限本体），不造假 crosswalk 行；将来有授权再补映射。
+- **8.1 完成**：`docs/industry-ontology.md`（来源/版本/许可/自建声明/重跑步骤/读数口径）。
+- **6.x 读数**（`bench_estate_ledger.py --coverage`）：legal 91/5119、gov 20/23、erp 18/45；standards 无模板 entity kind ⇒ 不参与比率。
