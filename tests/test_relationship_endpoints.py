@@ -66,3 +66,30 @@ def test_cross_domain_archived_target_rejected(conn):
         authoring.authoring_create_relationship(
             conn, domain_key="a", kind="belongs_to", from_key="c1", to_key="b/c1",
             body="x", operator="t")
+
+
+def test_cross_domain_edge_publishes_and_resolves(conn):
+    """Task 3.2 e2e (throwaway local DB): a cross-domain edge publishes with its
+    scope, and pulling both domains lets a consumer resolve the target."""
+    from src.bench import distribution
+
+    # a's entity c1 --belongs_to--> b's entity c1 (fixture seeds c1 in both a and b)
+    authoring.authoring_create_relationship(
+        conn, domain_key="a", kind="belongs_to", from_key="c1", to_key="b/c1",
+        body="x", operator="t")
+
+    mani_a, _, rel_count_a = distribution.build_manifest(
+        conn, domain=workspaces.get_domain(conn, domain_key="a"))
+    assert rel_count_a == 1
+    edge = next(r for r in mani_a["relationships"] if r["kind"] == "belongs_to")
+    # published shape carries the qualified ref origin-verbatim + scope in attrs
+    assert edge["to_key"] == "b/c1"
+    assert edge["attrs"]["to_scope"] == "b"
+    assert edge["attrs"]["from_scope"] == "a"
+
+    # consumer resolves: pull target domain, its live entity keys include c1
+    mani_b, _, _ = distribution.build_manifest(
+        conn, domain=workspaces.get_domain(conn, domain_key="b"))
+    live_b = {e["external_key"] for e in mani_b["entities"]}
+    scope, _, local = edge["to_key"].partition("/")
+    assert (scope or "b") == "b" and local in live_b

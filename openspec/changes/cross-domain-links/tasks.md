@@ -15,7 +15,7 @@
 ## 3. 发布与消费者契约
 
 - [x] 3.1 契约文档：跨域引用的解析规则（同一拉取时点、目标域最新发布、不隐式携带内容）；`/ontology` 形状不变、shape_version 不变。（docs/industry-ontology.md「跨域引用」节）
-- [ ] 3.2 端到端：造一条真实跨域边（如 legal 的某 law → `standards/industry:<code>` 若语义成立，否则用临时测试域），拉两个域核对可解析；测试数据不得留在生产（用临时域，验后归档删除）。
+- [x] 3.2 端到端：造一条真实跨域边（用临时/一次性库，测试数据不留在生产）；拉两个域核对可解析。（tests/test_relationship_endpoints.py::test_cross_domain_edge_publishes_and_resolves，本地一次性库，发布携带 scope + 消费侧可解析）
 
 ## 4. facet 外部节点
 
