@@ -57,6 +57,28 @@ python /app/scripts/load_standard_library.py --domain standards
 python -c "..."  # distribution.publish_domain(domain_key='standards')
 ```
 
+## 覆盖率唯一口径（change bench-truthful-coverage）
+
+覆盖率只有一个出口函数：`src/bench/coverage_view.py::domain_coverage`。
+分母 = 模板 `entity_types` 的实体单元，**排除**关系 kind、`standard`/`standard-alignment`/`crosswalk`、
+以及已作为 typed asset 发布的 kind（如 finance 的 `fact`）。`/api/v1/distribution/{domain}/standards`、
+`bench_estate_ledger --coverage`、控制台都读它，同一域同一时刻三个出口数字必须相等。
+
+「有意不对齐」（deliberate）登记在 `packs/coverage/policy.json`，粒度是 **kind**，每条必须带理由；
+deliberate 的单元既不进分母也不进缺口，出口单列数量。真缺口不会被 deliberate 吞掉。
+
+实测（2026-12-01，sha-2d3c3d9 部署后）：
+
+| domain | aligned/denominator | ratio | deliberate |
+|---|---|---|---|
+| erp | 18/18 | 100% | 27 |
+| gov | 20/20 | 100% | 3 |
+| legal | 91/133 | 68.4% | 4986（clause） |
+| finance | 6647/6666 | 99.7% | 0（19 个指数是诚实缺口） |
+| fd-observatory | 0/0 | n/a（自建本体） | 166 |
+| standards | 6090/6093 | 99.95% | 0 |
+| data-ontology | 0/2 | 0% | 0 |
+
 ## 读数（2026-11-30 真库）
 
 `bench_estate_ledger.py --coverage legal,gov,erp`：legal 91/5119、gov 20/23、erp 18/45。
