@@ -7,7 +7,7 @@
 
 ### Requirement: 匿名只读概览端点
 
-公共 app SHALL 提供 `GET /api/public/overview` 端点，无需任何凭据可访问（豁免机制见 `public-api-service`），返回 JSON 载荷：`as_of`（数据快照时间）、`ontology_versions`（每个已发布本体版本：`domain_key`、`version`、`digest`、`published_at`、`counts`（实体数、关系数、gold/silver/bronze 分层分布））、`totals`（平台级汇总）。端点 SHALL 纯只读：不写任何表、不触 `last_used_at`、不产生发布或升格副作用。载荷 SHALL NOT 包含语料正文、条款内容、客户身份、内部主机/凭据等非公开标识。版本与 digest 数据 SHALL 来自已发布状态（复用 `knowledge-distribution` 的发布版本记录），不另建账。版本集合 SHALL 只包含 `archived_at IS NULL` 且可见性非 `private` 的域——归档是软退出，其历史发布版本 MUST NOT 继续出现在匿名面。
+公共 app SHALL 提供 `GET /api/public/overview` 端点，无需任何凭据可访问（豁免机制见 `public-api-service`），返回 JSON 载荷：`as_of`、`ontology_versions`、`assets`、`totals`。端点 SHALL 纯只读。载荷 SHALL NOT 包含语料正文、条款内容、客户身份、内部主机/凭据等非公开标识。版本与 digest 数据 SHALL 来自已发布状态。版本集合 SHALL 只包含 `archived_at IS NULL` 且可见性非 `private` 的域；**typed asset 投影 SHALL 使用同一可见性与归档规则**——私有或已归档域的资产 MUST NOT 出现在匿名面。
 
 #### Scenario: 匿名请求返回概览载荷
 
@@ -17,7 +17,7 @@
 #### Scenario: digest 与发布版本对账
 
 - **WHEN** 概览载荷中列出某本体版本
-- **THEN** 其 `digest` 与 `published_at` 与分发面已发布版本记录一致（概览是发布状态的只读投影，不是第二发布面）
+- **THEN** 其 `digest` 与 `published_at` 与分发面已发布版本记录一致
 
 #### Scenario: 语料正文不出门
 
@@ -26,8 +26,13 @@
 
 #### Scenario: 归档域从概览消失
 
-- **WHEN** 一个有历史发布版本的域被软归档（`archived_at` 置位）
-- **THEN** 该域的 `domain_key` 不再出现在概览载荷的 `ontology_versions` 中，其余已发布域不受影响
+- **WHEN** 一个有历史发布版本的域被软归档
+- **THEN** 该域的 `domain_key` 不再出现在概览载荷中，其余已发布域不受影响
+
+#### Scenario: 私有域资产不匿名
+
+- **WHEN** 一个 `private` 域发布了 typed asset（如 finance 的 `fact` 金标集）
+- **THEN** 该资产 MUST NOT 出现在匿名 `assets` 列表中；把域改回 `public` 后可见
 
 ### Requirement: 窄豁免与 fail-closed 姿态
 
