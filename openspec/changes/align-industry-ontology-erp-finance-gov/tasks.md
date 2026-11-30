@@ -50,6 +50,8 @@
 
 ## Workflow follow-up
 
+- **2026-11-30 追加落地（prod 实证）**：`standards` 域已加载 ACTUS/UBL → concept 4049 / standard 9 / standard-alignment 6026（含 2224 条 UBL 类型对齐）。`gov` 域 agency(4)+document(16) 对齐 schema.org:GovernmentOrganization/CreativeWork，**覆盖率 100%（20/20）**；`erp` 域 organization(8) 对齐 schema.org:Organization，account(23)=平台自建(无公开会计本体，deliberate)。finance 仅 fact 标注、无实体实例（待确认实体来源）。EU Core/ISO20022 结构/中国自建待续。
+
 - **2026-11-30 状态**：公开本体 ACTUS/UBL 已取数登记并入 loader（临时库验证绿，提交 main 491d321）。生产舔入被 **cheap 集群 apiserver(100.64.0.13:6443) 拒绝连接**（控制面故障）阻塞；集群恢复后 pod 内重跑 `python /app/scripts/load_standard_library.py --domain standards`（幂等）+ erp/gov 实例对齐脚本即可。
 
 - 落地后生产 smoke 对账，再 `/opsx:archive`。
