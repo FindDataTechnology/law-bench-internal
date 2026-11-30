@@ -76,6 +76,11 @@ def render_markdown(estate: dict, findings: list[dict]) -> str:
     if estate["orphan_namespaces"]:
         lines += ["", "## 孤儿命名空间", "",
                   ", ".join(f"{k}({v})" for k, v in estate["orphan_namespaces"].items())]
+    outside = [d for d in estate["domains"] if d.get("kinds_outside_template")]
+    if outside:
+        lines += ["", "## 模板外 kind（永不进发布）", ""]
+        for d in outside:
+            lines.append(f"- {d['key']}: {d['kinds_outside_template']}")
     return "\n".join(lines) + "\n"
 
 
@@ -98,16 +103,19 @@ def _kinds_by_namespace(conn) -> dict[str, dict]:
     return out
 
 
-def _entity_types(conn, domain: dict) -> list[str]:
+def _template_schema(conn, domain: dict) -> dict:
+    """The domain's template schema (latest version of the named template)."""
     row = conn.execute(
         "SELECT schema FROM ontology_templates WHERE name = %s "
         "ORDER BY version DESC LIMIT 1", (domain.get("template_name"),)).fetchone()
-    if not row or not row["schema"]:
-        return []
-    schema = row["schema"]
+    schema = row["schema"] if row else {}
     if isinstance(schema, str):
         schema = json.loads(schema)
-    return list(schema.get("entity_types") or [])
+    return schema or {}
+
+
+def _entity_types(conn, domain: dict) -> list[str]:
+    return list(_template_schema(conn, domain).get("entity_types") or [])
 
 
 def build_estate(conn, *, coverage: set[str] | None = None) -> dict:
@@ -133,6 +141,14 @@ def build_estate(conn, *, coverage: set[str] | None = None) -> dict:
             "units": sum(k.values()), "kinds": k,
             "published": None,
         }
+        schema = _template_schema(conn, dom)
+        allowed = (set(schema.get("entity_types") or []) | set(schema.get("relationship_kinds") or [])
+                   | {"standard", "standard-alignment", "crosswalk"})
+        outside = {kind: n for kind, n in k.items() if kind not in allowed}
+        if outside:
+            # these units can never be published: build_manifest reads only
+            # template vocabulary kinds, so the domain's content is invisible
+            entry["kinds_outside_template"] = outside
         if pub:
             published_at = pub["published_at"]
             entry["published"] = {"version": pub["version"],
@@ -141,8 +157,10 @@ def build_estate(conn, *, coverage: set[str] | None = None) -> dict:
             entry["published_age_days"] = round((now - published_at).total_seconds() / 86400, 1)
         if coverage and dom["key"] in coverage:
             ets = _entity_types(conn, dom)
-            entities = [r["external_key"] for r in conn.execute(
-                "SELECT external_key FROM knowledge_units WHERE namespace=%s "
+            # alignment keys are "<type>:<key>#<standard>:<term>"; entity_of()
+            # takes the part before "#", so the universe must use that form.
+            entities = [f"{r['kind']}:{r['external_key']}" for r in conn.execute(
+                "SELECT kind, external_key FROM knowledge_units WHERE namespace=%s "
                 "AND kind = ANY(%s) AND (tags->>'deleted') IS NULL",
                 (dom["key"], ets)).fetchall()] if ets else []
             ledger = sa.coverage_from_domain(conn, domain_key=dom["key"], entities=entities)
