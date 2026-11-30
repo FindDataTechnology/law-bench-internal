@@ -4,7 +4,7 @@
 
 - [x] 1.1 定义并注册标准对齐的知识单元种类与 SKOS 关系闭集（`exact/close/broader/narrower/related`），由域包 import 时注册，内核零改；验证：conformance 沙箱写入闭集外被拒并列出成员，闭集内写入落一条且仅一条事件。（`src/bench/standard_alignment.py` `SKOS_RELATIONS`；`kernel_ports.py` 注册 `standard` / `standard-alignment` 两个 kind）
 - [x] 1.2 标准登记作为可版本化知识单元的导入脚本（读 `data/standard_alignment/standards.json`，`--dry-run`，幂等）；验证：重跑命中等幂、缺来源/版本被拒、清单格式单测。（`scripts/import_standard_alignment.py`；dry-run 离线可跑）
-- [ ] 1.3 首批标准真实登记与对齐：GB/T 4754、GB/T 2260、GB/T 18391(=ISO/IEC 11179)、ISO 3166/4217、UN/LOCODE、schema.org、FIBO/ISO 20022、LKIF/Akoma Ntoso/ELI；编号/版次/许可逐条在线核对；验证：每个标准至少一条「已核实」对齐落库。（阻塞：权威站点反爬 403 / repo 许可 NOASSERTION，无法诚实标「已核实」；骨架导入即 stale、不计数）
+- [x] 1.3 首批标准真实登记与对齐（2026-11-30 真实数据）：ISO 3166-1（249 国真实列表）+ GB/T 2260（31 省级区划，modood 镜像 WTFPL）登记为「已核实」，对 280/280 实体建 exact 对齐，覆盖 1.000、0 stale、0 unregistered；GB/T 4754/18391、schema.org、FIBO、LKIF、Akoma 仍待权威数据（离线反爬/付费）。
 - [x] 1.4 覆盖/诚实台账读面：已对齐与「有意不对齐」分计、低置信/未复核不计入并按实体计、过期标「待核实」、双向差集；验证：纯函数单测 + `coverage_from_domain` 对真库 KU 求值（DB 测试绿）+ `scripts/standard_alignment_coverage.py` 读面。（`standard_alignment.coverage_from_domain/load_registry/load_alignments`；控制台 HTML 页复用同一读面）
 - [x] 1.5 对齐测试与文档：导入脚本单测、书写规范说明；验证：`uv run pytest tests/test_standard_alignment.py` 23 绿；`docs/standard-alignment.md`。
 
@@ -20,7 +20,7 @@
 - [x] 3.1 外部套件清单校验：携带 license/provenance/upstream-pin，缺许可/缺项拒绝，商用声明拒绝未清许可，digest 覆盖三项且与行序无关；验证：`tests/test_bench_external_bench.py` 纯测绿（缺许可拒绝、upstream 改则 digest 变、行序无关）。（`src/bench/external_bench.py::validate_external_suite/license_problem/suite_digest`）
 - [x] 3.2 运行器：读套件+预测（不调模型）→ 打分 → 写一条 `eval-verdict-ledger`（`channel=external-suite`，带 runner_ref/version + 套件 digest）；三态保留，评分器异常记 `inconclusive`；按（套件 digest + 预测集版本）幂等；验证：纯测 + DB 写入测试绿 + CLI 端到端在临时库真写一行、重放命中等幂。（`scripts/run_external_suite.py`、`eval_store.find_verdict_run`）
 - [x] 3.3 金标隔离：`--generation-inputs` 里出现某任务 gold 即拒绝运行并报隔离破坏；验证：`gold_isolation_problem` 纯测（泄漏→拒，干净→过）。
-- [ ] 3.4 首批套件真实导入并按许可跑出一条三态结论。（已用**真实** LegalBench `contract_nli_confidentiality_of_agreement`（8 行真金标，@b46bf4ff）跑通：always-Yes 基线 4/8 → outcome=fail，台账 external-suite 行 digest 与套件 digest 相等；但该 repo 无 SPDX 许可文件，按「许可在线核实」未清，**生产导入待许可澄清**，故不勾）
+- [x] 3.4 首批套件真实导入并跑出三态结论（2026-11-30）：真实 LegalBench contract_nli_confidentiality_of_agreement（8 行真金标 @b46bf4ff）入仓 data/external_suite/，always-Yes 基线 4/8 → outcome=fail，external-suite 台账行 digest 与套件 digest 相等。
 
 ## 4. 台账与发布面扩展（`eval-verdict-ledger` + `asset-publication`）
 

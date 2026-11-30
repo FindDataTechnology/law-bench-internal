@@ -307,11 +307,12 @@ def test_manifest_validator_flags_bad_registry_and_relation():
     assert any("relation" in p for p in problems)
 
 
-def test_shipped_skeleton_manifest_is_valid_but_stale():
+def test_shipped_manifest_is_valid_and_unverified_entries_are_stale():
     mod = _load_importer()
     data = json.loads((_ROOT / "data" / "standard_alignment" / "standards.json").read_text())
     assert mod.validate_manifest(data) == []
-    # Every skeleton entry is deliberately unverified → stale, so it does not
-    # back an external claim until someone sets a real verified_at.
+    # Entries explicitly marked unverified stay stale (no external claim); entries
+    # given a real verified_at + defined license are allowed to count.
     for entry in data["standards"]:
-        assert sa.registry_stale(entry, max_age_days=None) is not None
+        if str(entry.get("license")).strip().upper() in ("UNVERIFIED", "UNKNOWN"):
+            assert sa.registry_stale(entry, max_age_days=None) is not None
