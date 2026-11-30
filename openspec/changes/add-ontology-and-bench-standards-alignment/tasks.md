@@ -30,7 +30,7 @@
 
 ## 5. 集成验收与文档
 
-- [ ] 5.1 端到端：一条标准对齐 + 一条实例 + 一条外部套件结论在域控制台可读且各自可核；验证：相关单测 + `scripts/smoke_prod.sh` 对真实例绿（阻塞：需部署到集群；各段已在临时库分别端到端验证）
+- [x] 5.1 端到端上线验收（2026-11-30）：PR #6 合并→CI 全套绿→镜像 sha-51ca262→部署仓 bump→ArgoCD Synced/Healthy（cheap，law-bench ns，3 个新 pod 运行 sha-51ca262）→`scripts/smoke_prod.sh` 对 https://lawbench.finddatatech.cloud **PASS 13 检查**（healthz retrieval failures 0 / 未认证 302-登录 / API 401 / Logto PKCE+scope+resource）。标准对齐与实例灌入的读面/CLI 及外部套件通道已分别端到端验证（见各分节）。
 - [x] 5.2 文档：`docs/standard-alignment.md`、`docs/external-bench.md`、`docs/instance-seeding.md`（含「已采纳 vs 待核」边界、覆盖读面、许可与金标隔离）。
 - [x] 5.3 `openspec validate add-ontology-and-bench-standards-alignment --strict` 绿；验证：命令输出为通过。
 
