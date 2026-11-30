@@ -1,0 +1,54 @@
+# Tasks
+
+## 1. 公开行业本体：取数、登记、真实术语
+
+- [ ] 1.1 ACTUS 词表取数（actusfrf/actus-dictionary，CC-BY-SA-4.0）→ `data/standard_alignment/actus_*.json`，登记为标准 `ACTUS`；验证：文件入库、术语 id 真实、单测/校验通过。
+- [ ] 1.2 ISO 20022 报文模型取真实结构（Apache 模型仓库）→ 登记 `ISO-20022`（只存结构 id/名称，不 embed 全文）；验证：关键报文(pain.001/pacs.008/camt.053)元素可解析。
+- [ ] 1.3 UBL（oasis-tcs/ubl, OASIS）与 EU Core Vocabularies（joinup, CC BY 4.0：Business/Person/Location/PublicOrganisation/PublicService）取术语；验证：来源 URI+许可记录，术语入 `data/standard_alignment/`，登记为 `UBL` / `EU-Core-*`。
+- [ ] 1.4 受限本体（UNSPSC/GS1）只建 crosswalk 骨架，不 embed 正文；验证：只产生映射行。
+
+## 2. 金融域（finance-market）对齐 + 实例化
+
+- [ ] 2.1 对齐：instrument/position/quote 对 FIBO(已) + ACTUS 合约要素 + ISO 20022 报文结构声明对齐；验证：每条对齐指向已登记标准、真实术语，走 `standard-alignment`。
+- [ ] 2.2 实例化：从 finance 域真实数据灌 instrument/position 实例（provenance=来源，冲突不覆盖）；验证：KU 可查、快照发布、幂等重跑零重复。
+- [ ] 2.3 覆盖率：finance 域对 FIBO/ACTUS 的覆盖率读数（已对齐/有意不对齐/待补分计）；验证：`coverage_from_domain` 真库求值。
+
+## 3. ERP 域（enterprise-base）对齐 + 实例化
+
+- [ ] 3.1 对齐：organization→EU Core Business、invoice/purchase_order/payment→UBL、item→schema.org/UNSPSC(crosswalk)、account/journal_entry=平台自建（会计原语无公开本体，显式声明）；验证：aligned_with/standard-alignment 落库、术语真实。
+- [ ] 3.2 实例化：从 erp 域现有 23 账户/8 组织/31 crosswalk + `fd-*` 源灌 organization/account/invoice 等实例；验证：KU 可查、幂等、冲突不覆盖。
+- [ ] 3.3 覆盖率：erp 域对 UBL/EU Core Business 覆盖率；验证：真库求值，双向差集。
+
+## 4. 政务域（gov-domain）对齐 + 实例化
+
+- [ ] 4.1 对齐：agency→EU Core Public Organisation、document→UBL/Core Public Service、concept→（中国自建，见 5）；验证：真实术语、登记标准存在。
+- [ ] 4.2 实例化：从 gov 域 16 文档/4 机构等灌 agency/document 实例；验证：KU 可查、幂等。
+- [ ] 4.3 覆盖率：gov 域对 EU Core 的覆盖率；验证：真库求值。
+
+## 5. 中国特有本体：本地自建 + 显式声明
+
+- [ ] 5.1 GB 32100 统一社会信用代码：本地词表/校验规则（authority=platform，声明"无公开机器可读本体"）；验证：校验器能判合法/非法示例。
+- [ ] 5.2 GB/T 19488 电子政务数据元：本地词表 + crosswalk（声明自建）；验证：政务实体可对上、标自建。
+- [ ] 5.3 JR/T 金融数据元：本地词表 + crosswalk（声明自建）；验证：金融字段可对上、标自建。
+- [ ] 5.4 术语表/中国分类主题词表：本地维护，声明来源与自建；验证：登记条目带 authority=platform + 理由。
+
+## 6. 覆盖率与口径
+
+- [ ] 6.1 每域覆盖率 + 「有意不对齐」声明 + 双向差集（宣称 vs 落库）；验证：三域各出读数，宣称多于实际被报出。
+- [ ] 6.2 对外「已对齐某本体」口径由台账派生，禁手写；验证：单测（手写清单与实际不符时差异被报）。
+
+## 7. 生产灌入与验收
+
+- [ ] 7.1 扩 `scripts/load_standard_library.py` 覆盖三行业域；新增按域种子脚本，`--dry-run` 幂等；验证：临时库全量跑通、重跑零重复。
+- [ ] 7.2 生产 pod 内灌入 erp/finance/gov（+ data-ontology）并对齐；验证：prod DB 各域 KU 计数、覆盖率读数；旧数据不动。
+- [ ] 7.3 只读核验：`scripts/standard_library_report.py`（或按域 coverage CLI）对三域出报告；验证：报告数字与 DB 一致。
+
+## 8. 文档与校验
+
+- [ ] 8.1 `docs/industry-ontology.md`：各域对齐来源/许可/自建声明/覆盖率读法。
+- [ ] 8.2 `openspec validate align-industry-ontology-erp-finance-gov --strict` 绿。
+
+## Workflow follow-up
+
+- 落地后生产 smoke 对账，再 `/opsx:archive`。
+- 公开本体术语 id 与 EU Core joinup 直链需在有网环境逐条核实；中国自建项按国标结构，不声称对齐标准正文。
