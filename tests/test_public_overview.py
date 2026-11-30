@@ -146,7 +146,8 @@ def test_overview_excludes_archived_domain(public_client: TestClient, seeded_db)
     assert "gone" in {v["domain_key"] for v in public_client.get(OVERVIEW_PATH).json()["ontology_versions"]}
 
 
-def test_overview_as_of_is_data_time_not_clock(public_client: TestClient, seeded_db):"""A publication from an earlier instant must not look fresh: as_of equals
+def test_overview_as_of_is_data_time_not_clock(public_client: TestClient, seeded_db):
+    """A publication from an earlier instant must not look fresh: as_of equals
     the stored published_at even though 'now' is later."""
     _seed_published_domain(seeded_db, "legal")
     latest = distribution.get_publication(seeded_db, domain_key="legal")
