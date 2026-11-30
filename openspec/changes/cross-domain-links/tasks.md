@@ -1,0 +1,33 @@
+# Tasks
+
+## 1. 语法与存量报告（只读）
+
+- [ ] 1.1 `src/bench/cross_ref.py`：`parse_ref(ref, known_domains)` / `format_ref(scope,key)` / `is_qualified`；纯函数，测试覆盖合法/未知域/非法键。
+- [ ] 1.2 台账只读扫描：`dangling_edges`（本地端点不存在）、`dangling_cross_ref`、`cross_ref_to_private_domain`；真库跑一次，记录存量（预期 0 本地悬空）。
+- [ ] 1.3 若存量非 0：输出清单到 change evidence，先清理/确认再进入阶段 2。
+
+## 2. 写入校验
+
+- [ ] 2.1 `authoring_create_relationship` 增加本地端点校验（与对齐同一套 `crosswalk.endpoint_problem`）；测试：缺失拒绝、存在通过。
+- [ ] 2.2 跨域端点校验：目标域存在、未归档、目标域该键为活单元；拒绝时错误信息点名 scope/key；测试三条拒绝 + 成功。
+- [ ] 2.3 attrs 记录 `from_scope/to_scope`（本地也写），外部键原样；测试断言发布 entry 里有 scope。
+
+## 3. 发布与消费者契约
+
+- [ ] 3.1 契约文档：跨域引用的解析规则（同一拉取时点、目标域最新发布、不隐式携带内容）；`/ontology` 形状不变、shape_version 不变。
+- [ ] 3.2 端到端：造一条真实跨域边（如 legal 的某 law → `standards/industry:<code>` 若语义成立，否则用临时测试域），拉两个域核对可解析；测试数据不得留在生产（用临时域，验后归档删除）。
+
+## 4. facet 外部节点
+
+- [ ] 4.1 paas facet 详情接口：跨域端点 `external:{domain,key}`；前端渲染虚线外部节点并可跳转。
+- [ ] 4.2 真机：详情页看到外部节点（ego 登录复核）。
+
+## 5. 收尾
+
+- [ ] 5.1 出片滚版 + 探针/台账绿；`openspec validate cross-domain-links --strict`。
+- [ ] 5.2 归档；在 docs/industry-ontology.md 记跨域引用语法与解析规则。
+
+## Workflow follow-up
+
+- 阶段 1 报告与阶段 2 拒绝可以同批上线，前提是存量为 0。
+- 私有域被公开域引用：只报不拒（引用不含内容），由评审决定。
