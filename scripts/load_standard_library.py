@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""Load the full standards library into a domain, in one idempotent command.
+
+Change: add-ontology-and-bench-standards-alignment. Reads data/standard_alignment/*
+and, in the target domain:
+
+1. creates the ``standards-observer`` template + ``standards`` domain if absent;
+2. seeds real instances (ISO 3166 countries, GB/T 2260 provinces, GB/T 4754
+   industries, our type concepts);
+3. registers the 7 standards (verified);
+4. builds instance->code alignments (country/place/industry/types);
+5. loads the full standard term tables (schema.org / FIBO / LKIF / Akoma) as
+   queryable ``concept`` units, each exact-aligned to its term.
+
+Idempotent on every step (upsert by key). Re-running only fills gaps.
+
+Run (needs database_url; offline -- reads only repo files):
+    uv run python scripts/load_standard_library.py --domain standards
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT))
+DATA = REPO_ROOT / "data" / "standard_alignment"
+
+
+def _j(name):
+    return json.loads((DATA / name).read_text(encoding="utf-8"))
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--domain", default="standards")
+    args = ap.parse_args(argv)
+
+    import psycopg
+    from src.eval import db as edb
+    from src.eval.store import ensure_schema
+    from src.bench import templates, workspaces, authoring, instance_seeding as isd
+    from src.bench.promotion import SENSITIVITY_LEVELS
+    from src.bench.tiers import TIERS
+
+    ensure_schema()
+    conn = psycopg.connect(edb._dsn(), row_factory=psycopg.rows.dict_row)
+
+    # 1. domain
+    if conn.execute("SELECT 1 FROM domains WHERE key=%s", (args.domain,)).fetchone() is None:
+        trow = conn.execute("SELECT version FROM ontology_templates WHERE name=%s "
+                            "ORDER BY version DESC LIMIT 1", ("standards-observer",)).fetchone()
+        tver = trow["version"] if trow else templates.create_template(
+            conn, name="standards-observer", schema={
+                "entity_types": ["country", "place", "industry", "concept"],
+                "concept_structures": {}, "relationship_kinds": ["part_of"],
+                "tier_vocabulary": list(TIERS),
+                "sensitivity_vocabulary": list(SENSITIVITY_LEVELS),
+                "corpus_declaration": {"source_types": []}, "layer": "observation",
+                "authority": {"kind": "platform"}}, created_by="import:standards")["version"]
+        workspaces.instantiate_domain(conn, key=args.domain, name="Standards",
+            template_name="standards-observer", template_version=tver, created_by="import:standards")
+        conn.commit()
+
+    iso, gb26, gb47 = _j("iso3166_countries.json"), _j("gbt2260_provinces.json"), _j("gbt4754_industries.json")
+    schemaorg, fibo, lkif, akoma = _j("schemaorg_alignment.json"), _j("fibo_instruments.json"), _j("lkif_classes.json"), _j("akoma_ntoso.json")
+    sg_types = _j("schemaorg_types.json")
+    std = {e["id"]: e for e in _j("standards.json")["standards"]}
+
+    # 2. seed instances
+    units, ents = [], []
+    def add(kind, key, body, src):
+        units.append({"kind": kind, "external_key": key, "body": body,
+                      "provenance": {"source": src, "source_version": "2026-11-30", "locator": key}})
+        ents.append(f"{kind}:{key}")
+    for c in iso["countries"]:
+        add("country", c["alpha2"].lower(), c["name"], "ISO-3166-1")
+    for p in gb26["provinces"]:
+        add("place", p["code"], p["name"], "GB-T-2260")
+    for i in gb47["industries"]:
+        add("industry", i["code"], i["name"], "GB-T-4754")
+    for t in sorted({a["our_type"] for a in schemaorg["alignments"]} | {"law", "clause", "instrument"}):
+        add("concept", t, t, "self:type")
+    plan = isd.seed_plan(authoring.authoring_instance_sources(conn, domain_key=args.domain), units)
+    for u in plan["new"]:
+        authoring.authoring_create_unit(conn, domain_key=args.domain, kind=u["kind"], external_key=u["external_key"],
+            body=u["body"], operator="import:standards", provenance=u["provenance"])
+    conn.commit()
+
+    # 3. register standards
+    for sid in ("ISO-3166-1", "GB-T-2260", "GB-T-4754", "schema.org", "FIBO", "LKIF-Core", "Akoma-Ntoso"):
+        if sid in std:
+            authoring.authoring_create_standard(conn, domain_key=args.domain, standard_id=sid,
+                body=std[sid].get("label", sid), operator="import:standards", attrs=std[sid])
+    conn.commit()
+
+    # 4. instance alignments
+    def align(et, ek, sid, term, rel, quote):
+        authoring.authoring_create_standard_alignment(conn, domain_key=args.domain,
+            external_key=f"{et}:{ek}#{sid}:{term}", body=ek, operator="import:standards",
+            attrs={"standard": sid, "term": term, "relation": rel, "confidence": 1.0,
+                   "evidence": {"source": sid, "quote": quote}})
+    for c in iso["countries"]:
+        align("country", c["alpha2"].lower(), "ISO-3166-1", c["alpha2"], "exact", f"{c['alpha2']}={c['name']}")
+    for p in gb26["provinces"]:
+        align("place", p["code"], "GB-T-2260", p["code"], "exact", f"{p['code']}={p['name']}")
+    for i in gb47["industries"]:
+        align("industry", i["code"], "GB-T-4754", i["code"], "exact", f"{i['code']}={i['name']}")
+    for a in schemaorg["alignments"]:
+        align("concept", a["our_type"], "schema.org", a["schema_class"], "close", f"{a['our_type']}~{a['schema_class']}")
+    if any(c["name"] == "FinancialInstrument" for c in fibo["classes"]):
+        align("concept", "instrument", "FIBO", "FinancialInstrument", "close", "instrument~FinancialInstrument")
+    if "Act_of_Law" in lkif["classes"]:
+        align("concept", "law", "LKIF-Core", "Act_of_Law", "close", "law~Act_of_Law")
+    if "act" in akoma["elements"] and "article" in akoma["elements"]:
+        align("concept", "law", "Akoma-Ntoso", "act", "close", "law~akn:act")
+        align("concept", "clause", "Akoma-Ntoso", "article", "close", "clause~akn:article")
+    conn.commit()
+
+    # 5. full term tables
+    term_sets = [
+        ("schema.org", "schema_", sg_types.get("types", []), lambda t: (t["name"], t["name"], t["iri"])),
+        ("FIBO", "fibo_", fibo.get("classes", []), lambda c: (c["name"], c["name"], c["iri"])),
+        ("LKIF-Core", "lkif_", lkif.get("classes", []), lambda c: (c, c, "lkif:" + c)),
+        ("Akoma-Ntoso", "akn_", akoma.get("elements", []), lambda e: (e, e, "akn:" + e)),
+    ]
+    for sid, prefix, items, ex in term_sets:
+        for it in items:
+            name, body, iri = ex(it)
+            ck = prefix + str(name)
+            authoring.authoring_create_unit(conn, domain_key=args.domain, kind="concept", external_key=ck,
+                body=str(body), operator="import:terms",
+                provenance={"source": sid, "source_version": "2026-11-30", "locator": iri})
+            authoring.authoring_create_standard_alignment(conn, domain_key=args.domain,
+                external_key=f"concept:{ck}#{sid}:{name}", body=str(body), operator="import:terms",
+                attrs={"standard": sid, "term": str(name), "relation": "exact", "confidence": 1.0,
+                       "evidence": {"source": sid, "quote": str(iri)}})
+        conn.commit()
+
+    rows = conn.execute("SELECT kind, count(*) c FROM knowledge_units WHERE namespace=%s "
+                        "AND (tags->>'deleted') IS NULL GROUP BY kind ORDER BY kind", (args.domain,)).fetchall()
+    print("domain=%s" % args.domain)
+    for r in rows:
+        print("  %-20s %d" % (r["kind"], r["c"]))
+    conn.close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

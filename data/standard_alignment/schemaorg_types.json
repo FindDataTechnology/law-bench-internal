@@ -1,0 +1,4781 @@
+{
+ "_provenance": {
+  "source_url": "https://raw.githubusercontent.com/schemaorg/schemaorg/main/data/releases/9.0/schemaorg-current-https-types.csv",
+  "publisher": "schema.org (schemaorg/schemaorg)",
+  "edition": "9.0",
+  "fetched_at": "2026-11-30",
+  "license": "Apache-2.0"
+ },
+ "standard": "schema.org",
+ "count": 1192,
+ "types": [
+  {
+   "name": "3DModel",
+   "iri": "https://schema.org/3DModel"
+  },
+  {
+   "name": "AMRadioChannel",
+   "iri": "https://schema.org/AMRadioChannel"
+  },
+  {
+   "name": "APIReference",
+   "iri": "https://schema.org/APIReference"
+  },
+  {
+   "name": "Abdomen",
+   "iri": "https://schema.org/Abdomen"
+  },
+  {
+   "name": "AboutPage",
+   "iri": "https://schema.org/AboutPage"
+  },
+  {
+   "name": "AcceptAction",
+   "iri": "https://schema.org/AcceptAction"
+  },
+  {
+   "name": "Accommodation",
+   "iri": "https://schema.org/Accommodation"
+  },
+  {
+   "name": "AccountingService",
+   "iri": "https://schema.org/AccountingService"
+  },
+  {
+   "name": "AchieveAction",
+   "iri": "https://schema.org/AchieveAction"
+  },
+  {
+   "name": "Action",
+   "iri": "https://schema.org/Action"
+  },
+  {
+   "name": "ActionAccessSpecification",
+   "iri": "https://schema.org/ActionAccessSpecification"
+  },
+  {
+   "name": "ActionStatusType",
+   "iri": "https://schema.org/ActionStatusType"
+  },
+  {
+   "name": "ActivateAction",
+   "iri": "https://schema.org/ActivateAction"
+  },
+  {
+   "name": "ActiveActionStatus",
+   "iri": "https://schema.org/ActiveActionStatus"
+  },
+  {
+   "name": "ActiveNotRecruiting",
+   "iri": "https://schema.org/ActiveNotRecruiting"
+  },
+  {
+   "name": "AddAction",
+   "iri": "https://schema.org/AddAction"
+  },
+  {
+   "name": "AdministrativeArea",
+   "iri": "https://schema.org/AdministrativeArea"
+  },
+  {
+   "name": "AdultEntertainment",
+   "iri": "https://schema.org/AdultEntertainment"
+  },
+  {
+   "name": "AdvertiserContentArticle",
+   "iri": "https://schema.org/AdvertiserContentArticle"
+  },
+  {
+   "name": "AerobicActivity",
+   "iri": "https://schema.org/AerobicActivity"
+  },
+  {
+   "name": "AggregateOffer",
+   "iri": "https://schema.org/AggregateOffer"
+  },
+  {
+   "name": "AggregateRating",
+   "iri": "https://schema.org/AggregateRating"
+  },
+  {
+   "name": "AgreeAction",
+   "iri": "https://schema.org/AgreeAction"
+  },
+  {
+   "name": "Airline",
+   "iri": "https://schema.org/Airline"
+  },
+  {
+   "name": "Airport",
+   "iri": "https://schema.org/Airport"
+  },
+  {
+   "name": "AlbumRelease",
+   "iri": "https://schema.org/AlbumRelease"
+  },
+  {
+   "name": "AlignmentObject",
+   "iri": "https://schema.org/AlignmentObject"
+  },
+  {
+   "name": "AllWheelDriveConfiguration",
+   "iri": "https://schema.org/AllWheelDriveConfiguration"
+  },
+  {
+   "name": "AllocateAction",
+   "iri": "https://schema.org/AllocateAction"
+  },
+  {
+   "name": "AmusementPark",
+   "iri": "https://schema.org/AmusementPark"
+  },
+  {
+   "name": "AnaerobicActivity",
+   "iri": "https://schema.org/AnaerobicActivity"
+  },
+  {
+   "name": "AnalysisNewsArticle",
+   "iri": "https://schema.org/AnalysisNewsArticle"
+  },
+  {
+   "name": "AnatomicalStructure",
+   "iri": "https://schema.org/AnatomicalStructure"
+  },
+  {
+   "name": "AnatomicalSystem",
+   "iri": "https://schema.org/AnatomicalSystem"
+  },
+  {
+   "name": "Anesthesia",
+   "iri": "https://schema.org/Anesthesia"
+  },
+  {
+   "name": "AnimalShelter",
+   "iri": "https://schema.org/AnimalShelter"
+  },
+  {
+   "name": "Answer",
+   "iri": "https://schema.org/Answer"
+  },
+  {
+   "name": "Apartment",
+   "iri": "https://schema.org/Apartment"
+  },
+  {
+   "name": "ApartmentComplex",
+   "iri": "https://schema.org/ApartmentComplex"
+  },
+  {
+   "name": "Appearance",
+   "iri": "https://schema.org/Appearance"
+  },
+  {
+   "name": "AppendAction",
+   "iri": "https://schema.org/AppendAction"
+  },
+  {
+   "name": "ApplyAction",
+   "iri": "https://schema.org/ApplyAction"
+  },
+  {
+   "name": "ApprovedIndication",
+   "iri": "https://schema.org/ApprovedIndication"
+  },
+  {
+   "name": "Aquarium",
+   "iri": "https://schema.org/Aquarium"
+  },
+  {
+   "name": "ArchiveComponent",
+   "iri": "https://schema.org/ArchiveComponent"
+  },
+  {
+   "name": "ArchiveOrganization",
+   "iri": "https://schema.org/ArchiveOrganization"
+  },
+  {
+   "name": "ArriveAction",
+   "iri": "https://schema.org/ArriveAction"
+  },
+  {
+   "name": "ArtGallery",
+   "iri": "https://schema.org/ArtGallery"
+  },
+  {
+   "name": "Artery",
+   "iri": "https://schema.org/Artery"
+  },
+  {
+   "name": "Article",
+   "iri": "https://schema.org/Article"
+  },
+  {
+   "name": "AskAction",
+   "iri": "https://schema.org/AskAction"
+  },
+  {
+   "name": "AskPublicNewsArticle",
+   "iri": "https://schema.org/AskPublicNewsArticle"
+  },
+  {
+   "name": "AssessAction",
+   "iri": "https://schema.org/AssessAction"
+  },
+  {
+   "name": "AssignAction",
+   "iri": "https://schema.org/AssignAction"
+  },
+  {
+   "name": "Atlas",
+   "iri": "https://schema.org/Atlas"
+  },
+  {
+   "name": "Attorney",
+   "iri": "https://schema.org/Attorney"
+  },
+  {
+   "name": "Audience",
+   "iri": "https://schema.org/Audience"
+  },
+  {
+   "name": "AudioObject",
+   "iri": "https://schema.org/AudioObject"
+  },
+  {
+   "name": "Audiobook",
+   "iri": "https://schema.org/Audiobook"
+  },
+  {
+   "name": "AudiobookFormat",
+   "iri": "https://schema.org/AudiobookFormat"
+  },
+  {
+   "name": "AuthenticContent",
+   "iri": "https://schema.org/AuthenticContent"
+  },
+  {
+   "name": "AuthoritativeLegalValue",
+   "iri": "https://schema.org/AuthoritativeLegalValue"
+  },
+  {
+   "name": "AuthorizeAction",
+   "iri": "https://schema.org/AuthorizeAction"
+  },
+  {
+   "name": "AutoBodyShop",
+   "iri": "https://schema.org/AutoBodyShop"
+  },
+  {
+   "name": "AutoDealer",
+   "iri": "https://schema.org/AutoDealer"
+  },
+  {
+   "name": "AutoPartsStore",
+   "iri": "https://schema.org/AutoPartsStore"
+  },
+  {
+   "name": "AutoRental",
+   "iri": "https://schema.org/AutoRental"
+  },
+  {
+   "name": "AutoRepair",
+   "iri": "https://schema.org/AutoRepair"
+  },
+  {
+   "name": "AutoWash",
+   "iri": "https://schema.org/AutoWash"
+  },
+  {
+   "name": "AutomatedTeller",
+   "iri": "https://schema.org/AutomatedTeller"
+  },
+  {
+   "name": "AutomotiveBusiness",
+   "iri": "https://schema.org/AutomotiveBusiness"
+  },
+  {
+   "name": "Ayurvedic",
+   "iri": "https://schema.org/Ayurvedic"
+  },
+  {
+   "name": "BackgroundNewsArticle",
+   "iri": "https://schema.org/BackgroundNewsArticle"
+  },
+  {
+   "name": "Bacteria",
+   "iri": "https://schema.org/Bacteria"
+  },
+  {
+   "name": "Bakery",
+   "iri": "https://schema.org/Bakery"
+  },
+  {
+   "name": "Balance",
+   "iri": "https://schema.org/Balance"
+  },
+  {
+   "name": "BankAccount",
+   "iri": "https://schema.org/BankAccount"
+  },
+  {
+   "name": "BankOrCreditUnion",
+   "iri": "https://schema.org/BankOrCreditUnion"
+  },
+  {
+   "name": "BarOrPub",
+   "iri": "https://schema.org/BarOrPub"
+  },
+  {
+   "name": "Barcode",
+   "iri": "https://schema.org/Barcode"
+  },
+  {
+   "name": "BasicIncome",
+   "iri": "https://schema.org/BasicIncome"
+  },
+  {
+   "name": "Beach",
+   "iri": "https://schema.org/Beach"
+  },
+  {
+   "name": "BeautySalon",
+   "iri": "https://schema.org/BeautySalon"
+  },
+  {
+   "name": "BedAndBreakfast",
+   "iri": "https://schema.org/BedAndBreakfast"
+  },
+  {
+   "name": "BedDetails",
+   "iri": "https://schema.org/BedDetails"
+  },
+  {
+   "name": "BedType",
+   "iri": "https://schema.org/BedType"
+  },
+  {
+   "name": "BefriendAction",
+   "iri": "https://schema.org/BefriendAction"
+  },
+  {
+   "name": "BenefitsHealthAspect",
+   "iri": "https://schema.org/BenefitsHealthAspect"
+  },
+  {
+   "name": "BikeStore",
+   "iri": "https://schema.org/BikeStore"
+  },
+  {
+   "name": "Blog",
+   "iri": "https://schema.org/Blog"
+  },
+  {
+   "name": "BlogPosting",
+   "iri": "https://schema.org/BlogPosting"
+  },
+  {
+   "name": "BloodTest",
+   "iri": "https://schema.org/BloodTest"
+  },
+  {
+   "name": "BoardingPolicyType",
+   "iri": "https://schema.org/BoardingPolicyType"
+  },
+  {
+   "name": "BoatReservation",
+   "iri": "https://schema.org/BoatReservation"
+  },
+  {
+   "name": "BoatTerminal",
+   "iri": "https://schema.org/BoatTerminal"
+  },
+  {
+   "name": "BoatTrip",
+   "iri": "https://schema.org/BoatTrip"
+  },
+  {
+   "name": "BodyOfWater",
+   "iri": "https://schema.org/BodyOfWater"
+  },
+  {
+   "name": "Bone",
+   "iri": "https://schema.org/Bone"
+  },
+  {
+   "name": "Book",
+   "iri": "https://schema.org/Book"
+  },
+  {
+   "name": "BookFormatType",
+   "iri": "https://schema.org/BookFormatType"
+  },
+  {
+   "name": "BookSeries",
+   "iri": "https://schema.org/BookSeries"
+  },
+  {
+   "name": "BookStore",
+   "iri": "https://schema.org/BookStore"
+  },
+  {
+   "name": "BookmarkAction",
+   "iri": "https://schema.org/BookmarkAction"
+  },
+  {
+   "name": "Boolean",
+   "iri": "https://schema.org/Boolean"
+  },
+  {
+   "name": "BorrowAction",
+   "iri": "https://schema.org/BorrowAction"
+  },
+  {
+   "name": "BowlingAlley",
+   "iri": "https://schema.org/BowlingAlley"
+  },
+  {
+   "name": "BrainStructure",
+   "iri": "https://schema.org/BrainStructure"
+  },
+  {
+   "name": "Brand",
+   "iri": "https://schema.org/Brand"
+  },
+  {
+   "name": "BreadcrumbList",
+   "iri": "https://schema.org/BreadcrumbList"
+  },
+  {
+   "name": "Brewery",
+   "iri": "https://schema.org/Brewery"
+  },
+  {
+   "name": "Bridge",
+   "iri": "https://schema.org/Bridge"
+  },
+  {
+   "name": "BroadcastChannel",
+   "iri": "https://schema.org/BroadcastChannel"
+  },
+  {
+   "name": "BroadcastEvent",
+   "iri": "https://schema.org/BroadcastEvent"
+  },
+  {
+   "name": "BroadcastFrequencySpecification",
+   "iri": "https://schema.org/BroadcastFrequencySpecification"
+  },
+  {
+   "name": "BroadcastRelease",
+   "iri": "https://schema.org/BroadcastRelease"
+  },
+  {
+   "name": "BroadcastService",
+   "iri": "https://schema.org/BroadcastService"
+  },
+  {
+   "name": "BrokerageAccount",
+   "iri": "https://schema.org/BrokerageAccount"
+  },
+  {
+   "name": "BuddhistTemple",
+   "iri": "https://schema.org/BuddhistTemple"
+  },
+  {
+   "name": "BusOrCoach",
+   "iri": "https://schema.org/BusOrCoach"
+  },
+  {
+   "name": "BusReservation",
+   "iri": "https://schema.org/BusReservation"
+  },
+  {
+   "name": "BusStation",
+   "iri": "https://schema.org/BusStation"
+  },
+  {
+   "name": "BusStop",
+   "iri": "https://schema.org/BusStop"
+  },
+  {
+   "name": "BusTrip",
+   "iri": "https://schema.org/BusTrip"
+  },
+  {
+   "name": "BusinessAudience",
+   "iri": "https://schema.org/BusinessAudience"
+  },
+  {
+   "name": "BusinessEntityType",
+   "iri": "https://schema.org/BusinessEntityType"
+  },
+  {
+   "name": "BusinessEvent",
+   "iri": "https://schema.org/BusinessEvent"
+  },
+  {
+   "name": "BusinessFunction",
+   "iri": "https://schema.org/BusinessFunction"
+  },
+  {
+   "name": "BusinessSupport",
+   "iri": "https://schema.org/BusinessSupport"
+  },
+  {
+   "name": "BuyAction",
+   "iri": "https://schema.org/BuyAction"
+  },
+  {
+   "name": "CDCPMDRecord",
+   "iri": "https://schema.org/CDCPMDRecord"
+  },
+  {
+   "name": "CDFormat",
+   "iri": "https://schema.org/CDFormat"
+  },
+  {
+   "name": "CT",
+   "iri": "https://schema.org/CT"
+  },
+  {
+   "name": "CableOrSatelliteService",
+   "iri": "https://schema.org/CableOrSatelliteService"
+  },
+  {
+   "name": "CafeOrCoffeeShop",
+   "iri": "https://schema.org/CafeOrCoffeeShop"
+  },
+  {
+   "name": "Campground",
+   "iri": "https://schema.org/Campground"
+  },
+  {
+   "name": "CampingPitch",
+   "iri": "https://schema.org/CampingPitch"
+  },
+  {
+   "name": "Canal",
+   "iri": "https://schema.org/Canal"
+  },
+  {
+   "name": "CancelAction",
+   "iri": "https://schema.org/CancelAction"
+  },
+  {
+   "name": "Car",
+   "iri": "https://schema.org/Car"
+  },
+  {
+   "name": "CarUsageType",
+   "iri": "https://schema.org/CarUsageType"
+  },
+  {
+   "name": "Cardiovascular",
+   "iri": "https://schema.org/Cardiovascular"
+  },
+  {
+   "name": "CardiovascularExam",
+   "iri": "https://schema.org/CardiovascularExam"
+  },
+  {
+   "name": "CaseSeries",
+   "iri": "https://schema.org/CaseSeries"
+  },
+  {
+   "name": "Casino",
+   "iri": "https://schema.org/Casino"
+  },
+  {
+   "name": "CassetteFormat",
+   "iri": "https://schema.org/CassetteFormat"
+  },
+  {
+   "name": "CategoryCode",
+   "iri": "https://schema.org/CategoryCode"
+  },
+  {
+   "name": "CategoryCodeSet",
+   "iri": "https://schema.org/CategoryCodeSet"
+  },
+  {
+   "name": "CatholicChurch",
+   "iri": "https://schema.org/CatholicChurch"
+  },
+  {
+   "name": "CausesHealthAspect",
+   "iri": "https://schema.org/CausesHealthAspect"
+  },
+  {
+   "name": "Cemetery",
+   "iri": "https://schema.org/Cemetery"
+  },
+  {
+   "name": "Chapter",
+   "iri": "https://schema.org/Chapter"
+  },
+  {
+   "name": "CharitableIncorporatedOrganization",
+   "iri": "https://schema.org/CharitableIncorporatedOrganization"
+  },
+  {
+   "name": "CheckAction",
+   "iri": "https://schema.org/CheckAction"
+  },
+  {
+   "name": "CheckInAction",
+   "iri": "https://schema.org/CheckInAction"
+  },
+  {
+   "name": "CheckOutAction",
+   "iri": "https://schema.org/CheckOutAction"
+  },
+  {
+   "name": "CheckoutPage",
+   "iri": "https://schema.org/CheckoutPage"
+  },
+  {
+   "name": "ChildCare",
+   "iri": "https://schema.org/ChildCare"
+  },
+  {
+   "name": "ChildrensEvent",
+   "iri": "https://schema.org/ChildrensEvent"
+  },
+  {
+   "name": "Chiropractic",
+   "iri": "https://schema.org/Chiropractic"
+  },
+  {
+   "name": "ChooseAction",
+   "iri": "https://schema.org/ChooseAction"
+  },
+  {
+   "name": "Church",
+   "iri": "https://schema.org/Church"
+  },
+  {
+   "name": "City",
+   "iri": "https://schema.org/City"
+  },
+  {
+   "name": "CityHall",
+   "iri": "https://schema.org/CityHall"
+  },
+  {
+   "name": "CivicStructure",
+   "iri": "https://schema.org/CivicStructure"
+  },
+  {
+   "name": "Claim",
+   "iri": "https://schema.org/Claim"
+  },
+  {
+   "name": "ClaimReview",
+   "iri": "https://schema.org/ClaimReview"
+  },
+  {
+   "name": "Class",
+   "iri": "https://schema.org/Class"
+  },
+  {
+   "name": "Clinician",
+   "iri": "https://schema.org/Clinician"
+  },
+  {
+   "name": "Clip",
+   "iri": "https://schema.org/Clip"
+  },
+  {
+   "name": "ClothingStore",
+   "iri": "https://schema.org/ClothingStore"
+  },
+  {
+   "name": "CoOp",
+   "iri": "https://schema.org/CoOp"
+  },
+  {
+   "name": "Code",
+   "iri": "https://schema.org/Code"
+  },
+  {
+   "name": "CohortStudy",
+   "iri": "https://schema.org/CohortStudy"
+  },
+  {
+   "name": "Collection",
+   "iri": "https://schema.org/Collection"
+  },
+  {
+   "name": "CollectionPage",
+   "iri": "https://schema.org/CollectionPage"
+  },
+  {
+   "name": "CollegeOrUniversity",
+   "iri": "https://schema.org/CollegeOrUniversity"
+  },
+  {
+   "name": "ComedyClub",
+   "iri": "https://schema.org/ComedyClub"
+  },
+  {
+   "name": "ComedyEvent",
+   "iri": "https://schema.org/ComedyEvent"
+  },
+  {
+   "name": "ComicCoverArt",
+   "iri": "https://schema.org/ComicCoverArt"
+  },
+  {
+   "name": "ComicIssue",
+   "iri": "https://schema.org/ComicIssue"
+  },
+  {
+   "name": "ComicSeries",
+   "iri": "https://schema.org/ComicSeries"
+  },
+  {
+   "name": "ComicStory",
+   "iri": "https://schema.org/ComicStory"
+  },
+  {
+   "name": "Comment",
+   "iri": "https://schema.org/Comment"
+  },
+  {
+   "name": "CommentAction",
+   "iri": "https://schema.org/CommentAction"
+  },
+  {
+   "name": "CommentPermission",
+   "iri": "https://schema.org/CommentPermission"
+  },
+  {
+   "name": "CommunicateAction",
+   "iri": "https://schema.org/CommunicateAction"
+  },
+  {
+   "name": "CommunityHealth",
+   "iri": "https://schema.org/CommunityHealth"
+  },
+  {
+   "name": "CompilationAlbum",
+   "iri": "https://schema.org/CompilationAlbum"
+  },
+  {
+   "name": "CompleteDataFeed",
+   "iri": "https://schema.org/CompleteDataFeed"
+  },
+  {
+   "name": "Completed",
+   "iri": "https://schema.org/Completed"
+  },
+  {
+   "name": "CompletedActionStatus",
+   "iri": "https://schema.org/CompletedActionStatus"
+  },
+  {
+   "name": "CompoundPriceSpecification",
+   "iri": "https://schema.org/CompoundPriceSpecification"
+  },
+  {
+   "name": "ComputerLanguage",
+   "iri": "https://schema.org/ComputerLanguage"
+  },
+  {
+   "name": "ComputerStore",
+   "iri": "https://schema.org/ComputerStore"
+  },
+  {
+   "name": "ConfirmAction",
+   "iri": "https://schema.org/ConfirmAction"
+  },
+  {
+   "name": "Consortium",
+   "iri": "https://schema.org/Consortium"
+  },
+  {
+   "name": "ConsumeAction",
+   "iri": "https://schema.org/ConsumeAction"
+  },
+  {
+   "name": "ContactPage",
+   "iri": "https://schema.org/ContactPage"
+  },
+  {
+   "name": "ContactPoint",
+   "iri": "https://schema.org/ContactPoint"
+  },
+  {
+   "name": "ContactPointOption",
+   "iri": "https://schema.org/ContactPointOption"
+  },
+  {
+   "name": "ContagiousnessHealthAspect",
+   "iri": "https://schema.org/ContagiousnessHealthAspect"
+  },
+  {
+   "name": "Continent",
+   "iri": "https://schema.org/Continent"
+  },
+  {
+   "name": "ControlAction",
+   "iri": "https://schema.org/ControlAction"
+  },
+  {
+   "name": "ConvenienceStore",
+   "iri": "https://schema.org/ConvenienceStore"
+  },
+  {
+   "name": "Conversation",
+   "iri": "https://schema.org/Conversation"
+  },
+  {
+   "name": "CookAction",
+   "iri": "https://schema.org/CookAction"
+  },
+  {
+   "name": "Corporation",
+   "iri": "https://schema.org/Corporation"
+  },
+  {
+   "name": "CorrectionComment",
+   "iri": "https://schema.org/CorrectionComment"
+  },
+  {
+   "name": "Country",
+   "iri": "https://schema.org/Country"
+  },
+  {
+   "name": "Course",
+   "iri": "https://schema.org/Course"
+  },
+  {
+   "name": "CourseInstance",
+   "iri": "https://schema.org/CourseInstance"
+  },
+  {
+   "name": "Courthouse",
+   "iri": "https://schema.org/Courthouse"
+  },
+  {
+   "name": "CoverArt",
+   "iri": "https://schema.org/CoverArt"
+  },
+  {
+   "name": "CovidTestingFacility",
+   "iri": "https://schema.org/CovidTestingFacility"
+  },
+  {
+   "name": "CreateAction",
+   "iri": "https://schema.org/CreateAction"
+  },
+  {
+   "name": "CreativeWork",
+   "iri": "https://schema.org/CreativeWork"
+  },
+  {
+   "name": "CreativeWorkSeason",
+   "iri": "https://schema.org/CreativeWorkSeason"
+  },
+  {
+   "name": "CreativeWorkSeries",
+   "iri": "https://schema.org/CreativeWorkSeries"
+  },
+  {
+   "name": "CreditCard",
+   "iri": "https://schema.org/CreditCard"
+  },
+  {
+   "name": "Crematorium",
+   "iri": "https://schema.org/Crematorium"
+  },
+  {
+   "name": "CriticReview",
+   "iri": "https://schema.org/CriticReview"
+  },
+  {
+   "name": "CrossSectional",
+   "iri": "https://schema.org/CrossSectional"
+  },
+  {
+   "name": "CssSelectorType",
+   "iri": "https://schema.org/CssSelectorType"
+  },
+  {
+   "name": "CurrencyConversionService",
+   "iri": "https://schema.org/CurrencyConversionService"
+  },
+  {
+   "name": "DDxElement",
+   "iri": "https://schema.org/DDxElement"
+  },
+  {
+   "name": "DJMixAlbum",
+   "iri": "https://schema.org/DJMixAlbum"
+  },
+  {
+   "name": "DVDFormat",
+   "iri": "https://schema.org/DVDFormat"
+  },
+  {
+   "name": "DamagedCondition",
+   "iri": "https://schema.org/DamagedCondition"
+  },
+  {
+   "name": "DanceEvent",
+   "iri": "https://schema.org/DanceEvent"
+  },
+  {
+   "name": "DanceGroup",
+   "iri": "https://schema.org/DanceGroup"
+  },
+  {
+   "name": "DataCatalog",
+   "iri": "https://schema.org/DataCatalog"
+  },
+  {
+   "name": "DataDownload",
+   "iri": "https://schema.org/DataDownload"
+  },
+  {
+   "name": "DataFeed",
+   "iri": "https://schema.org/DataFeed"
+  },
+  {
+   "name": "DataFeedItem",
+   "iri": "https://schema.org/DataFeedItem"
+  },
+  {
+   "name": "DataType",
+   "iri": "https://schema.org/DataType"
+  },
+  {
+   "name": "Dataset",
+   "iri": "https://schema.org/Dataset"
+  },
+  {
+   "name": "Date",
+   "iri": "https://schema.org/Date"
+  },
+  {
+   "name": "DateTime",
+   "iri": "https://schema.org/DateTime"
+  },
+  {
+   "name": "DatedMoneySpecification",
+   "iri": "https://schema.org/DatedMoneySpecification"
+  },
+  {
+   "name": "DayOfWeek",
+   "iri": "https://schema.org/DayOfWeek"
+  },
+  {
+   "name": "DaySpa",
+   "iri": "https://schema.org/DaySpa"
+  },
+  {
+   "name": "DeactivateAction",
+   "iri": "https://schema.org/DeactivateAction"
+  },
+  {
+   "name": "DefenceEstablishment",
+   "iri": "https://schema.org/DefenceEstablishment"
+  },
+  {
+   "name": "DefinedRegion",
+   "iri": "https://schema.org/DefinedRegion"
+  },
+  {
+   "name": "DefinedTerm",
+   "iri": "https://schema.org/DefinedTerm"
+  },
+  {
+   "name": "DefinedTermSet",
+   "iri": "https://schema.org/DefinedTermSet"
+  },
+  {
+   "name": "DefinitiveLegalValue",
+   "iri": "https://schema.org/DefinitiveLegalValue"
+  },
+  {
+   "name": "DeleteAction",
+   "iri": "https://schema.org/DeleteAction"
+  },
+  {
+   "name": "DeliveryChargeSpecification",
+   "iri": "https://schema.org/DeliveryChargeSpecification"
+  },
+  {
+   "name": "DeliveryEvent",
+   "iri": "https://schema.org/DeliveryEvent"
+  },
+  {
+   "name": "DeliveryMethod",
+   "iri": "https://schema.org/DeliveryMethod"
+  },
+  {
+   "name": "DeliveryTimeSettings",
+   "iri": "https://schema.org/DeliveryTimeSettings"
+  },
+  {
+   "name": "Demand",
+   "iri": "https://schema.org/Demand"
+  },
+  {
+   "name": "DemoAlbum",
+   "iri": "https://schema.org/DemoAlbum"
+  },
+  {
+   "name": "Dentist",
+   "iri": "https://schema.org/Dentist"
+  },
+  {
+   "name": "Dentistry",
+   "iri": "https://schema.org/Dentistry"
+  },
+  {
+   "name": "DepartAction",
+   "iri": "https://schema.org/DepartAction"
+  },
+  {
+   "name": "DepartmentStore",
+   "iri": "https://schema.org/DepartmentStore"
+  },
+  {
+   "name": "DepositAccount",
+   "iri": "https://schema.org/DepositAccount"
+  },
+  {
+   "name": "Dermatologic",
+   "iri": "https://schema.org/Dermatologic"
+  },
+  {
+   "name": "Dermatology",
+   "iri": "https://schema.org/Dermatology"
+  },
+  {
+   "name": "DiabeticDiet",
+   "iri": "https://schema.org/DiabeticDiet"
+  },
+  {
+   "name": "Diagnostic",
+   "iri": "https://schema.org/Diagnostic"
+  },
+  {
+   "name": "DiagnosticLab",
+   "iri": "https://schema.org/DiagnosticLab"
+  },
+  {
+   "name": "DiagnosticProcedure",
+   "iri": "https://schema.org/DiagnosticProcedure"
+  },
+  {
+   "name": "Diet",
+   "iri": "https://schema.org/Diet"
+  },
+  {
+   "name": "DietNutrition",
+   "iri": "https://schema.org/DietNutrition"
+  },
+  {
+   "name": "DietarySupplement",
+   "iri": "https://schema.org/DietarySupplement"
+  },
+  {
+   "name": "DigitalAudioTapeFormat",
+   "iri": "https://schema.org/DigitalAudioTapeFormat"
+  },
+  {
+   "name": "DigitalDocument",
+   "iri": "https://schema.org/DigitalDocument"
+  },
+  {
+   "name": "DigitalDocumentPermission",
+   "iri": "https://schema.org/DigitalDocumentPermission"
+  },
+  {
+   "name": "DigitalDocumentPermissionType",
+   "iri": "https://schema.org/DigitalDocumentPermissionType"
+  },
+  {
+   "name": "DigitalFormat",
+   "iri": "https://schema.org/DigitalFormat"
+  },
+  {
+   "name": "DisabilitySupport",
+   "iri": "https://schema.org/DisabilitySupport"
+  },
+  {
+   "name": "DisagreeAction",
+   "iri": "https://schema.org/DisagreeAction"
+  },
+  {
+   "name": "Discontinued",
+   "iri": "https://schema.org/Discontinued"
+  },
+  {
+   "name": "DiscoverAction",
+   "iri": "https://schema.org/DiscoverAction"
+  },
+  {
+   "name": "DiscussionForumPosting",
+   "iri": "https://schema.org/DiscussionForumPosting"
+  },
+  {
+   "name": "DislikeAction",
+   "iri": "https://schema.org/DislikeAction"
+  },
+  {
+   "name": "Distance",
+   "iri": "https://schema.org/Distance"
+  },
+  {
+   "name": "Distillery",
+   "iri": "https://schema.org/Distillery"
+  },
+  {
+   "name": "DonateAction",
+   "iri": "https://schema.org/DonateAction"
+  },
+  {
+   "name": "DoseSchedule",
+   "iri": "https://schema.org/DoseSchedule"
+  },
+  {
+   "name": "DoubleBlindedTrial",
+   "iri": "https://schema.org/DoubleBlindedTrial"
+  },
+  {
+   "name": "DownloadAction",
+   "iri": "https://schema.org/DownloadAction"
+  },
+  {
+   "name": "DrawAction",
+   "iri": "https://schema.org/DrawAction"
+  },
+  {
+   "name": "Drawing",
+   "iri": "https://schema.org/Drawing"
+  },
+  {
+   "name": "DrinkAction",
+   "iri": "https://schema.org/DrinkAction"
+  },
+  {
+   "name": "DriveWheelConfigurationValue",
+   "iri": "https://schema.org/DriveWheelConfigurationValue"
+  },
+  {
+   "name": "DrivingSchoolVehicleUsage",
+   "iri": "https://schema.org/DrivingSchoolVehicleUsage"
+  },
+  {
+   "name": "Drug",
+   "iri": "https://schema.org/Drug"
+  },
+  {
+   "name": "DrugClass",
+   "iri": "https://schema.org/DrugClass"
+  },
+  {
+   "name": "DrugCost",
+   "iri": "https://schema.org/DrugCost"
+  },
+  {
+   "name": "DrugCostCategory",
+   "iri": "https://schema.org/DrugCostCategory"
+  },
+  {
+   "name": "DrugLegalStatus",
+   "iri": "https://schema.org/DrugLegalStatus"
+  },
+  {
+   "name": "DrugPregnancyCategory",
+   "iri": "https://schema.org/DrugPregnancyCategory"
+  },
+  {
+   "name": "DrugPrescriptionStatus",
+   "iri": "https://schema.org/DrugPrescriptionStatus"
+  },
+  {
+   "name": "DrugStrength",
+   "iri": "https://schema.org/DrugStrength"
+  },
+  {
+   "name": "DryCleaningOrLaundry",
+   "iri": "https://schema.org/DryCleaningOrLaundry"
+  },
+  {
+   "name": "Duration",
+   "iri": "https://schema.org/Duration"
+  },
+  {
+   "name": "EBook",
+   "iri": "https://schema.org/EBook"
+  },
+  {
+   "name": "EPRelease",
+   "iri": "https://schema.org/EPRelease"
+  },
+  {
+   "name": "Ear",
+   "iri": "https://schema.org/Ear"
+  },
+  {
+   "name": "EatAction",
+   "iri": "https://schema.org/EatAction"
+  },
+  {
+   "name": "EducationEvent",
+   "iri": "https://schema.org/EducationEvent"
+  },
+  {
+   "name": "EducationalAudience",
+   "iri": "https://schema.org/EducationalAudience"
+  },
+  {
+   "name": "EducationalOccupationalCredential",
+   "iri": "https://schema.org/EducationalOccupationalCredential"
+  },
+  {
+   "name": "EducationalOccupationalProgram",
+   "iri": "https://schema.org/EducationalOccupationalProgram"
+  },
+  {
+   "name": "EducationalOrganization",
+   "iri": "https://schema.org/EducationalOrganization"
+  },
+  {
+   "name": "Electrician",
+   "iri": "https://schema.org/Electrician"
+  },
+  {
+   "name": "ElectronicsStore",
+   "iri": "https://schema.org/ElectronicsStore"
+  },
+  {
+   "name": "ElementarySchool",
+   "iri": "https://schema.org/ElementarySchool"
+  },
+  {
+   "name": "EmailMessage",
+   "iri": "https://schema.org/EmailMessage"
+  },
+  {
+   "name": "Embassy",
+   "iri": "https://schema.org/Embassy"
+  },
+  {
+   "name": "Emergency",
+   "iri": "https://schema.org/Emergency"
+  },
+  {
+   "name": "EmergencyService",
+   "iri": "https://schema.org/EmergencyService"
+  },
+  {
+   "name": "EmployeeRole",
+   "iri": "https://schema.org/EmployeeRole"
+  },
+  {
+   "name": "EmployerAggregateRating",
+   "iri": "https://schema.org/EmployerAggregateRating"
+  },
+  {
+   "name": "EmployerReview",
+   "iri": "https://schema.org/EmployerReview"
+  },
+  {
+   "name": "EmploymentAgency",
+   "iri": "https://schema.org/EmploymentAgency"
+  },
+  {
+   "name": "Endocrine",
+   "iri": "https://schema.org/Endocrine"
+  },
+  {
+   "name": "EndorseAction",
+   "iri": "https://schema.org/EndorseAction"
+  },
+  {
+   "name": "EndorsementRating",
+   "iri": "https://schema.org/EndorsementRating"
+  },
+  {
+   "name": "Energy",
+   "iri": "https://schema.org/Energy"
+  },
+  {
+   "name": "EngineSpecification",
+   "iri": "https://schema.org/EngineSpecification"
+  },
+  {
+   "name": "EnrollingByInvitation",
+   "iri": "https://schema.org/EnrollingByInvitation"
+  },
+  {
+   "name": "EntertainmentBusiness",
+   "iri": "https://schema.org/EntertainmentBusiness"
+  },
+  {
+   "name": "EntryPoint",
+   "iri": "https://schema.org/EntryPoint"
+  },
+  {
+   "name": "Enumeration",
+   "iri": "https://schema.org/Enumeration"
+  },
+  {
+   "name": "Episode",
+   "iri": "https://schema.org/Episode"
+  },
+  {
+   "name": "Event",
+   "iri": "https://schema.org/Event"
+  },
+  {
+   "name": "EventAttendanceModeEnumeration",
+   "iri": "https://schema.org/EventAttendanceModeEnumeration"
+  },
+  {
+   "name": "EventCancelled",
+   "iri": "https://schema.org/EventCancelled"
+  },
+  {
+   "name": "EventMovedOnline",
+   "iri": "https://schema.org/EventMovedOnline"
+  },
+  {
+   "name": "EventPostponed",
+   "iri": "https://schema.org/EventPostponed"
+  },
+  {
+   "name": "EventRescheduled",
+   "iri": "https://schema.org/EventRescheduled"
+  },
+  {
+   "name": "EventReservation",
+   "iri": "https://schema.org/EventReservation"
+  },
+  {
+   "name": "EventScheduled",
+   "iri": "https://schema.org/EventScheduled"
+  },
+  {
+   "name": "EventSeries",
+   "iri": "https://schema.org/EventSeries"
+  },
+  {
+   "name": "EventStatusType",
+   "iri": "https://schema.org/EventStatusType"
+  },
+  {
+   "name": "EventVenue",
+   "iri": "https://schema.org/EventVenue"
+  },
+  {
+   "name": "EvidenceLevelA",
+   "iri": "https://schema.org/EvidenceLevelA"
+  },
+  {
+   "name": "EvidenceLevelB",
+   "iri": "https://schema.org/EvidenceLevelB"
+  },
+  {
+   "name": "EvidenceLevelC",
+   "iri": "https://schema.org/EvidenceLevelC"
+  },
+  {
+   "name": "ExchangeRateSpecification",
+   "iri": "https://schema.org/ExchangeRateSpecification"
+  },
+  {
+   "name": "ExchangeRefund",
+   "iri": "https://schema.org/ExchangeRefund"
+  },
+  {
+   "name": "ExerciseAction",
+   "iri": "https://schema.org/ExerciseAction"
+  },
+  {
+   "name": "ExerciseGym",
+   "iri": "https://schema.org/ExerciseGym"
+  },
+  {
+   "name": "ExercisePlan",
+   "iri": "https://schema.org/ExercisePlan"
+  },
+  {
+   "name": "ExhibitionEvent",
+   "iri": "https://schema.org/ExhibitionEvent"
+  },
+  {
+   "name": "Eye",
+   "iri": "https://schema.org/Eye"
+  },
+  {
+   "name": "FAQPage",
+   "iri": "https://schema.org/FAQPage"
+  },
+  {
+   "name": "FDAcategoryA",
+   "iri": "https://schema.org/FDAcategoryA"
+  },
+  {
+   "name": "FDAcategoryB",
+   "iri": "https://schema.org/FDAcategoryB"
+  },
+  {
+   "name": "FDAcategoryC",
+   "iri": "https://schema.org/FDAcategoryC"
+  },
+  {
+   "name": "FDAcategoryD",
+   "iri": "https://schema.org/FDAcategoryD"
+  },
+  {
+   "name": "FDAcategoryX",
+   "iri": "https://schema.org/FDAcategoryX"
+  },
+  {
+   "name": "FDAnotEvaluated",
+   "iri": "https://schema.org/FDAnotEvaluated"
+  },
+  {
+   "name": "FMRadioChannel",
+   "iri": "https://schema.org/FMRadioChannel"
+  },
+  {
+   "name": "FailedActionStatus",
+   "iri": "https://schema.org/FailedActionStatus"
+  },
+  {
+   "name": "False",
+   "iri": "https://schema.org/False"
+  },
+  {
+   "name": "FastFoodRestaurant",
+   "iri": "https://schema.org/FastFoodRestaurant"
+  },
+  {
+   "name": "Female",
+   "iri": "https://schema.org/Female"
+  },
+  {
+   "name": "Festival",
+   "iri": "https://schema.org/Festival"
+  },
+  {
+   "name": "FilmAction",
+   "iri": "https://schema.org/FilmAction"
+  },
+  {
+   "name": "FinancialProduct",
+   "iri": "https://schema.org/FinancialProduct"
+  },
+  {
+   "name": "FinancialService",
+   "iri": "https://schema.org/FinancialService"
+  },
+  {
+   "name": "FindAction",
+   "iri": "https://schema.org/FindAction"
+  },
+  {
+   "name": "FireStation",
+   "iri": "https://schema.org/FireStation"
+  },
+  {
+   "name": "Flexibility",
+   "iri": "https://schema.org/Flexibility"
+  },
+  {
+   "name": "Flight",
+   "iri": "https://schema.org/Flight"
+  },
+  {
+   "name": "FlightReservation",
+   "iri": "https://schema.org/FlightReservation"
+  },
+  {
+   "name": "Float",
+   "iri": "https://schema.org/Float"
+  },
+  {
+   "name": "FloorPlan",
+   "iri": "https://schema.org/FloorPlan"
+  },
+  {
+   "name": "Florist",
+   "iri": "https://schema.org/Florist"
+  },
+  {
+   "name": "FollowAction",
+   "iri": "https://schema.org/FollowAction"
+  },
+  {
+   "name": "FoodEstablishment",
+   "iri": "https://schema.org/FoodEstablishment"
+  },
+  {
+   "name": "FoodEstablishmentReservation",
+   "iri": "https://schema.org/FoodEstablishmentReservation"
+  },
+  {
+   "name": "FoodEvent",
+   "iri": "https://schema.org/FoodEvent"
+  },
+  {
+   "name": "FoodService",
+   "iri": "https://schema.org/FoodService"
+  },
+  {
+   "name": "FourWheelDriveConfiguration",
+   "iri": "https://schema.org/FourWheelDriveConfiguration"
+  },
+  {
+   "name": "Friday",
+   "iri": "https://schema.org/Friday"
+  },
+  {
+   "name": "FrontWheelDriveConfiguration",
+   "iri": "https://schema.org/FrontWheelDriveConfiguration"
+  },
+  {
+   "name": "FullRefund",
+   "iri": "https://schema.org/FullRefund"
+  },
+  {
+   "name": "FundingAgency",
+   "iri": "https://schema.org/FundingAgency"
+  },
+  {
+   "name": "FundingScheme",
+   "iri": "https://schema.org/FundingScheme"
+  },
+  {
+   "name": "Fungus",
+   "iri": "https://schema.org/Fungus"
+  },
+  {
+   "name": "FurnitureStore",
+   "iri": "https://schema.org/FurnitureStore"
+  },
+  {
+   "name": "Game",
+   "iri": "https://schema.org/Game"
+  },
+  {
+   "name": "GamePlayMode",
+   "iri": "https://schema.org/GamePlayMode"
+  },
+  {
+   "name": "GameServer",
+   "iri": "https://schema.org/GameServer"
+  },
+  {
+   "name": "GameServerStatus",
+   "iri": "https://schema.org/GameServerStatus"
+  },
+  {
+   "name": "GardenStore",
+   "iri": "https://schema.org/GardenStore"
+  },
+  {
+   "name": "GasStation",
+   "iri": "https://schema.org/GasStation"
+  },
+  {
+   "name": "Gastroenterologic",
+   "iri": "https://schema.org/Gastroenterologic"
+  },
+  {
+   "name": "GatedResidenceCommunity",
+   "iri": "https://schema.org/GatedResidenceCommunity"
+  },
+  {
+   "name": "GenderType",
+   "iri": "https://schema.org/GenderType"
+  },
+  {
+   "name": "GeneralContractor",
+   "iri": "https://schema.org/GeneralContractor"
+  },
+  {
+   "name": "Genetic",
+   "iri": "https://schema.org/Genetic"
+  },
+  {
+   "name": "Genitourinary",
+   "iri": "https://schema.org/Genitourinary"
+  },
+  {
+   "name": "GeoCircle",
+   "iri": "https://schema.org/GeoCircle"
+  },
+  {
+   "name": "GeoCoordinates",
+   "iri": "https://schema.org/GeoCoordinates"
+  },
+  {
+   "name": "GeoShape",
+   "iri": "https://schema.org/GeoShape"
+  },
+  {
+   "name": "GeospatialGeometry",
+   "iri": "https://schema.org/GeospatialGeometry"
+  },
+  {
+   "name": "Geriatric",
+   "iri": "https://schema.org/Geriatric"
+  },
+  {
+   "name": "GiveAction",
+   "iri": "https://schema.org/GiveAction"
+  },
+  {
+   "name": "GlutenFreeDiet",
+   "iri": "https://schema.org/GlutenFreeDiet"
+  },
+  {
+   "name": "GolfCourse",
+   "iri": "https://schema.org/GolfCourse"
+  },
+  {
+   "name": "GovernmentBenefitsType",
+   "iri": "https://schema.org/GovernmentBenefitsType"
+  },
+  {
+   "name": "GovernmentBuilding",
+   "iri": "https://schema.org/GovernmentBuilding"
+  },
+  {
+   "name": "GovernmentOffice",
+   "iri": "https://schema.org/GovernmentOffice"
+  },
+  {
+   "name": "GovernmentOrganization",
+   "iri": "https://schema.org/GovernmentOrganization"
+  },
+  {
+   "name": "GovernmentPermit",
+   "iri": "https://schema.org/GovernmentPermit"
+  },
+  {
+   "name": "GovernmentService",
+   "iri": "https://schema.org/GovernmentService"
+  },
+  {
+   "name": "Grant",
+   "iri": "https://schema.org/Grant"
+  },
+  {
+   "name": "GraphicNovel",
+   "iri": "https://schema.org/GraphicNovel"
+  },
+  {
+   "name": "GroceryStore",
+   "iri": "https://schema.org/GroceryStore"
+  },
+  {
+   "name": "GroupBoardingPolicy",
+   "iri": "https://schema.org/GroupBoardingPolicy"
+  },
+  {
+   "name": "Guide",
+   "iri": "https://schema.org/Guide"
+  },
+  {
+   "name": "Gynecologic",
+   "iri": "https://schema.org/Gynecologic"
+  },
+  {
+   "name": "HVACBusiness",
+   "iri": "https://schema.org/HVACBusiness"
+  },
+  {
+   "name": "Hackathon",
+   "iri": "https://schema.org/Hackathon"
+  },
+  {
+   "name": "HairSalon",
+   "iri": "https://schema.org/HairSalon"
+  },
+  {
+   "name": "HalalDiet",
+   "iri": "https://schema.org/HalalDiet"
+  },
+  {
+   "name": "Hardcover",
+   "iri": "https://schema.org/Hardcover"
+  },
+  {
+   "name": "HardwareStore",
+   "iri": "https://schema.org/HardwareStore"
+  },
+  {
+   "name": "Head",
+   "iri": "https://schema.org/Head"
+  },
+  {
+   "name": "HealthAndBeautyBusiness",
+   "iri": "https://schema.org/HealthAndBeautyBusiness"
+  },
+  {
+   "name": "HealthAspectEnumeration",
+   "iri": "https://schema.org/HealthAspectEnumeration"
+  },
+  {
+   "name": "HealthCare",
+   "iri": "https://schema.org/HealthCare"
+  },
+  {
+   "name": "HealthClub",
+   "iri": "https://schema.org/HealthClub"
+  },
+  {
+   "name": "HealthInsurancePlan",
+   "iri": "https://schema.org/HealthInsurancePlan"
+  },
+  {
+   "name": "HealthPlanCostSharingSpecification",
+   "iri": "https://schema.org/HealthPlanCostSharingSpecification"
+  },
+  {
+   "name": "HealthPlanFormulary",
+   "iri": "https://schema.org/HealthPlanFormulary"
+  },
+  {
+   "name": "HealthPlanNetwork",
+   "iri": "https://schema.org/HealthPlanNetwork"
+  },
+  {
+   "name": "HealthTopicContent",
+   "iri": "https://schema.org/HealthTopicContent"
+  },
+  {
+   "name": "HearingImpairedSupported",
+   "iri": "https://schema.org/HearingImpairedSupported"
+  },
+  {
+   "name": "Hematologic",
+   "iri": "https://schema.org/Hematologic"
+  },
+  {
+   "name": "HighSchool",
+   "iri": "https://schema.org/HighSchool"
+  },
+  {
+   "name": "HinduDiet",
+   "iri": "https://schema.org/HinduDiet"
+  },
+  {
+   "name": "HinduTemple",
+   "iri": "https://schema.org/HinduTemple"
+  },
+  {
+   "name": "HobbyShop",
+   "iri": "https://schema.org/HobbyShop"
+  },
+  {
+   "name": "HomeAndConstructionBusiness",
+   "iri": "https://schema.org/HomeAndConstructionBusiness"
+  },
+  {
+   "name": "HomeGoodsStore",
+   "iri": "https://schema.org/HomeGoodsStore"
+  },
+  {
+   "name": "Homeopathic",
+   "iri": "https://schema.org/Homeopathic"
+  },
+  {
+   "name": "Hospital",
+   "iri": "https://schema.org/Hospital"
+  },
+  {
+   "name": "Hostel",
+   "iri": "https://schema.org/Hostel"
+  },
+  {
+   "name": "Hotel",
+   "iri": "https://schema.org/Hotel"
+  },
+  {
+   "name": "HotelRoom",
+   "iri": "https://schema.org/HotelRoom"
+  },
+  {
+   "name": "House",
+   "iri": "https://schema.org/House"
+  },
+  {
+   "name": "HousePainter",
+   "iri": "https://schema.org/HousePainter"
+  },
+  {
+   "name": "HowOrWhereHealthAspect",
+   "iri": "https://schema.org/HowOrWhereHealthAspect"
+  },
+  {
+   "name": "HowTo",
+   "iri": "https://schema.org/HowTo"
+  },
+  {
+   "name": "HowToDirection",
+   "iri": "https://schema.org/HowToDirection"
+  },
+  {
+   "name": "HowToItem",
+   "iri": "https://schema.org/HowToItem"
+  },
+  {
+   "name": "HowToSection",
+   "iri": "https://schema.org/HowToSection"
+  },
+  {
+   "name": "HowToStep",
+   "iri": "https://schema.org/HowToStep"
+  },
+  {
+   "name": "HowToSupply",
+   "iri": "https://schema.org/HowToSupply"
+  },
+  {
+   "name": "HowToTip",
+   "iri": "https://schema.org/HowToTip"
+  },
+  {
+   "name": "HowToTool",
+   "iri": "https://schema.org/HowToTool"
+  },
+  {
+   "name": "IceCreamShop",
+   "iri": "https://schema.org/IceCreamShop"
+  },
+  {
+   "name": "IgnoreAction",
+   "iri": "https://schema.org/IgnoreAction"
+  },
+  {
+   "name": "ImageGallery",
+   "iri": "https://schema.org/ImageGallery"
+  },
+  {
+   "name": "ImageObject",
+   "iri": "https://schema.org/ImageObject"
+  },
+  {
+   "name": "ImagingTest",
+   "iri": "https://schema.org/ImagingTest"
+  },
+  {
+   "name": "InForce",
+   "iri": "https://schema.org/InForce"
+  },
+  {
+   "name": "InStock",
+   "iri": "https://schema.org/InStock"
+  },
+  {
+   "name": "InStoreOnly",
+   "iri": "https://schema.org/InStoreOnly"
+  },
+  {
+   "name": "IndividualProduct",
+   "iri": "https://schema.org/IndividualProduct"
+  },
+  {
+   "name": "Infectious",
+   "iri": "https://schema.org/Infectious"
+  },
+  {
+   "name": "InfectiousAgentClass",
+   "iri": "https://schema.org/InfectiousAgentClass"
+  },
+  {
+   "name": "InfectiousDisease",
+   "iri": "https://schema.org/InfectiousDisease"
+  },
+  {
+   "name": "InformAction",
+   "iri": "https://schema.org/InformAction"
+  },
+  {
+   "name": "InsertAction",
+   "iri": "https://schema.org/InsertAction"
+  },
+  {
+   "name": "InstallAction",
+   "iri": "https://schema.org/InstallAction"
+  },
+  {
+   "name": "InsuranceAgency",
+   "iri": "https://schema.org/InsuranceAgency"
+  },
+  {
+   "name": "Intangible",
+   "iri": "https://schema.org/Intangible"
+  },
+  {
+   "name": "Integer",
+   "iri": "https://schema.org/Integer"
+  },
+  {
+   "name": "InteractAction",
+   "iri": "https://schema.org/InteractAction"
+  },
+  {
+   "name": "InteractionCounter",
+   "iri": "https://schema.org/InteractionCounter"
+  },
+  {
+   "name": "InternationalTrial",
+   "iri": "https://schema.org/InternationalTrial"
+  },
+  {
+   "name": "InternetCafe",
+   "iri": "https://schema.org/InternetCafe"
+  },
+  {
+   "name": "InvestmentFund",
+   "iri": "https://schema.org/InvestmentFund"
+  },
+  {
+   "name": "InvestmentOrDeposit",
+   "iri": "https://schema.org/InvestmentOrDeposit"
+  },
+  {
+   "name": "InviteAction",
+   "iri": "https://schema.org/InviteAction"
+  },
+  {
+   "name": "Invoice",
+   "iri": "https://schema.org/Invoice"
+  },
+  {
+   "name": "ItemAvailability",
+   "iri": "https://schema.org/ItemAvailability"
+  },
+  {
+   "name": "ItemList",
+   "iri": "https://schema.org/ItemList"
+  },
+  {
+   "name": "ItemListOrderAscending",
+   "iri": "https://schema.org/ItemListOrderAscending"
+  },
+  {
+   "name": "ItemListOrderDescending",
+   "iri": "https://schema.org/ItemListOrderDescending"
+  },
+  {
+   "name": "ItemListOrderType",
+   "iri": "https://schema.org/ItemListOrderType"
+  },
+  {
+   "name": "ItemListUnordered",
+   "iri": "https://schema.org/ItemListUnordered"
+  },
+  {
+   "name": "ItemPage",
+   "iri": "https://schema.org/ItemPage"
+  },
+  {
+   "name": "JewelryStore",
+   "iri": "https://schema.org/JewelryStore"
+  },
+  {
+   "name": "JobPosting",
+   "iri": "https://schema.org/JobPosting"
+  },
+  {
+   "name": "JoinAction",
+   "iri": "https://schema.org/JoinAction"
+  },
+  {
+   "name": "Joint",
+   "iri": "https://schema.org/Joint"
+  },
+  {
+   "name": "KosherDiet",
+   "iri": "https://schema.org/KosherDiet"
+  },
+  {
+   "name": "LaboratoryScience",
+   "iri": "https://schema.org/LaboratoryScience"
+  },
+  {
+   "name": "LakeBodyOfWater",
+   "iri": "https://schema.org/LakeBodyOfWater"
+  },
+  {
+   "name": "Landform",
+   "iri": "https://schema.org/Landform"
+  },
+  {
+   "name": "LandmarksOrHistoricalBuildings",
+   "iri": "https://schema.org/LandmarksOrHistoricalBuildings"
+  },
+  {
+   "name": "Language",
+   "iri": "https://schema.org/Language"
+  },
+  {
+   "name": "LaserDiscFormat",
+   "iri": "https://schema.org/LaserDiscFormat"
+  },
+  {
+   "name": "LearningResource",
+   "iri": "https://schema.org/LearningResource"
+  },
+  {
+   "name": "LeaveAction",
+   "iri": "https://schema.org/LeaveAction"
+  },
+  {
+   "name": "LeftHandDriving",
+   "iri": "https://schema.org/LeftHandDriving"
+  },
+  {
+   "name": "LegalForceStatus",
+   "iri": "https://schema.org/LegalForceStatus"
+  },
+  {
+   "name": "LegalService",
+   "iri": "https://schema.org/LegalService"
+  },
+  {
+   "name": "LegalValueLevel",
+   "iri": "https://schema.org/LegalValueLevel"
+  },
+  {
+   "name": "Legislation",
+   "iri": "https://schema.org/Legislation"
+  },
+  {
+   "name": "LegislationObject",
+   "iri": "https://schema.org/LegislationObject"
+  },
+  {
+   "name": "LegislativeBuilding",
+   "iri": "https://schema.org/LegislativeBuilding"
+  },
+  {
+   "name": "LeisureTimeActivity",
+   "iri": "https://schema.org/LeisureTimeActivity"
+  },
+  {
+   "name": "LendAction",
+   "iri": "https://schema.org/LendAction"
+  },
+  {
+   "name": "Library",
+   "iri": "https://schema.org/Library"
+  },
+  {
+   "name": "LibrarySystem",
+   "iri": "https://schema.org/LibrarySystem"
+  },
+  {
+   "name": "LifestyleModification",
+   "iri": "https://schema.org/LifestyleModification"
+  },
+  {
+   "name": "Ligament",
+   "iri": "https://schema.org/Ligament"
+  },
+  {
+   "name": "LikeAction",
+   "iri": "https://schema.org/LikeAction"
+  },
+  {
+   "name": "LimitedAvailability",
+   "iri": "https://schema.org/LimitedAvailability"
+  },
+  {
+   "name": "LimitedByGuaranteeCharity",
+   "iri": "https://schema.org/LimitedByGuaranteeCharity"
+  },
+  {
+   "name": "LinkRole",
+   "iri": "https://schema.org/LinkRole"
+  },
+  {
+   "name": "LiquorStore",
+   "iri": "https://schema.org/LiquorStore"
+  },
+  {
+   "name": "ListItem",
+   "iri": "https://schema.org/ListItem"
+  },
+  {
+   "name": "ListenAction",
+   "iri": "https://schema.org/ListenAction"
+  },
+  {
+   "name": "LiteraryEvent",
+   "iri": "https://schema.org/LiteraryEvent"
+  },
+  {
+   "name": "LiveAlbum",
+   "iri": "https://schema.org/LiveAlbum"
+  },
+  {
+   "name": "LiveBlogPosting",
+   "iri": "https://schema.org/LiveBlogPosting"
+  },
+  {
+   "name": "LivingWithHealthAspect",
+   "iri": "https://schema.org/LivingWithHealthAspect"
+  },
+  {
+   "name": "LoanOrCredit",
+   "iri": "https://schema.org/LoanOrCredit"
+  },
+  {
+   "name": "LocalBusiness",
+   "iri": "https://schema.org/LocalBusiness"
+  },
+  {
+   "name": "LocationFeatureSpecification",
+   "iri": "https://schema.org/LocationFeatureSpecification"
+  },
+  {
+   "name": "LockerDelivery",
+   "iri": "https://schema.org/LockerDelivery"
+  },
+  {
+   "name": "Locksmith",
+   "iri": "https://schema.org/Locksmith"
+  },
+  {
+   "name": "LodgingBusiness",
+   "iri": "https://schema.org/LodgingBusiness"
+  },
+  {
+   "name": "LodgingReservation",
+   "iri": "https://schema.org/LodgingReservation"
+  },
+  {
+   "name": "Longitudinal",
+   "iri": "https://schema.org/Longitudinal"
+  },
+  {
+   "name": "LoseAction",
+   "iri": "https://schema.org/LoseAction"
+  },
+  {
+   "name": "LowCalorieDiet",
+   "iri": "https://schema.org/LowCalorieDiet"
+  },
+  {
+   "name": "LowFatDiet",
+   "iri": "https://schema.org/LowFatDiet"
+  },
+  {
+   "name": "LowLactoseDiet",
+   "iri": "https://schema.org/LowLactoseDiet"
+  },
+  {
+   "name": "LowSaltDiet",
+   "iri": "https://schema.org/LowSaltDiet"
+  },
+  {
+   "name": "Lung",
+   "iri": "https://schema.org/Lung"
+  },
+  {
+   "name": "LymphaticVessel",
+   "iri": "https://schema.org/LymphaticVessel"
+  },
+  {
+   "name": "MRI",
+   "iri": "https://schema.org/MRI"
+  },
+  {
+   "name": "Male",
+   "iri": "https://schema.org/Male"
+  },
+  {
+   "name": "Manuscript",
+   "iri": "https://schema.org/Manuscript"
+  },
+  {
+   "name": "Map",
+   "iri": "https://schema.org/Map"
+  },
+  {
+   "name": "MapCategoryType",
+   "iri": "https://schema.org/MapCategoryType"
+  },
+  {
+   "name": "MarryAction",
+   "iri": "https://schema.org/MarryAction"
+  },
+  {
+   "name": "Mass",
+   "iri": "https://schema.org/Mass"
+  },
+  {
+   "name": "MaximumDoseSchedule",
+   "iri": "https://schema.org/MaximumDoseSchedule"
+  },
+  {
+   "name": "MayTreatHealthAspect",
+   "iri": "https://schema.org/MayTreatHealthAspect"
+  },
+  {
+   "name": "MediaGallery",
+   "iri": "https://schema.org/MediaGallery"
+  },
+  {
+   "name": "MediaManipulationRatingEnumeration",
+   "iri": "https://schema.org/MediaManipulationRatingEnumeration"
+  },
+  {
+   "name": "MediaObject",
+   "iri": "https://schema.org/MediaObject"
+  },
+  {
+   "name": "MediaReview",
+   "iri": "https://schema.org/MediaReview"
+  },
+  {
+   "name": "MediaSubscription",
+   "iri": "https://schema.org/MediaSubscription"
+  },
+  {
+   "name": "MedicalAudience",
+   "iri": "https://schema.org/MedicalAudience"
+  },
+  {
+   "name": "MedicalAudienceType",
+   "iri": "https://schema.org/MedicalAudienceType"
+  },
+  {
+   "name": "MedicalBusiness",
+   "iri": "https://schema.org/MedicalBusiness"
+  },
+  {
+   "name": "MedicalCause",
+   "iri": "https://schema.org/MedicalCause"
+  },
+  {
+   "name": "MedicalClinic",
+   "iri": "https://schema.org/MedicalClinic"
+  },
+  {
+   "name": "MedicalCode",
+   "iri": "https://schema.org/MedicalCode"
+  },
+  {
+   "name": "MedicalCondition",
+   "iri": "https://schema.org/MedicalCondition"
+  },
+  {
+   "name": "MedicalConditionStage",
+   "iri": "https://schema.org/MedicalConditionStage"
+  },
+  {
+   "name": "MedicalContraindication",
+   "iri": "https://schema.org/MedicalContraindication"
+  },
+  {
+   "name": "MedicalDevice",
+   "iri": "https://schema.org/MedicalDevice"
+  },
+  {
+   "name": "MedicalDevicePurpose",
+   "iri": "https://schema.org/MedicalDevicePurpose"
+  },
+  {
+   "name": "MedicalEntity",
+   "iri": "https://schema.org/MedicalEntity"
+  },
+  {
+   "name": "MedicalEnumeration",
+   "iri": "https://schema.org/MedicalEnumeration"
+  },
+  {
+   "name": "MedicalEvidenceLevel",
+   "iri": "https://schema.org/MedicalEvidenceLevel"
+  },
+  {
+   "name": "MedicalGuideline",
+   "iri": "https://schema.org/MedicalGuideline"
+  },
+  {
+   "name": "MedicalGuidelineContraindication",
+   "iri": "https://schema.org/MedicalGuidelineContraindication"
+  },
+  {
+   "name": "MedicalGuidelineRecommendation",
+   "iri": "https://schema.org/MedicalGuidelineRecommendation"
+  },
+  {
+   "name": "MedicalImagingTechnique",
+   "iri": "https://schema.org/MedicalImagingTechnique"
+  },
+  {
+   "name": "MedicalIndication",
+   "iri": "https://schema.org/MedicalIndication"
+  },
+  {
+   "name": "MedicalIntangible",
+   "iri": "https://schema.org/MedicalIntangible"
+  },
+  {
+   "name": "MedicalObservationalStudy",
+   "iri": "https://schema.org/MedicalObservationalStudy"
+  },
+  {
+   "name": "MedicalObservationalStudyDesign",
+   "iri": "https://schema.org/MedicalObservationalStudyDesign"
+  },
+  {
+   "name": "MedicalOrganization",
+   "iri": "https://schema.org/MedicalOrganization"
+  },
+  {
+   "name": "MedicalProcedure",
+   "iri": "https://schema.org/MedicalProcedure"
+  },
+  {
+   "name": "MedicalProcedureType",
+   "iri": "https://schema.org/MedicalProcedureType"
+  },
+  {
+   "name": "MedicalResearcher",
+   "iri": "https://schema.org/MedicalResearcher"
+  },
+  {
+   "name": "MedicalRiskCalculator",
+   "iri": "https://schema.org/MedicalRiskCalculator"
+  },
+  {
+   "name": "MedicalRiskEstimator",
+   "iri": "https://schema.org/MedicalRiskEstimator"
+  },
+  {
+   "name": "MedicalRiskFactor",
+   "iri": "https://schema.org/MedicalRiskFactor"
+  },
+  {
+   "name": "MedicalRiskScore",
+   "iri": "https://schema.org/MedicalRiskScore"
+  },
+  {
+   "name": "MedicalScholarlyArticle",
+   "iri": "https://schema.org/MedicalScholarlyArticle"
+  },
+  {
+   "name": "MedicalSign",
+   "iri": "https://schema.org/MedicalSign"
+  },
+  {
+   "name": "MedicalSignOrSymptom",
+   "iri": "https://schema.org/MedicalSignOrSymptom"
+  },
+  {
+   "name": "MedicalSpecialty",
+   "iri": "https://schema.org/MedicalSpecialty"
+  },
+  {
+   "name": "MedicalStudy",
+   "iri": "https://schema.org/MedicalStudy"
+  },
+  {
+   "name": "MedicalStudyStatus",
+   "iri": "https://schema.org/MedicalStudyStatus"
+  },
+  {
+   "name": "MedicalSymptom",
+   "iri": "https://schema.org/MedicalSymptom"
+  },
+  {
+   "name": "MedicalTest",
+   "iri": "https://schema.org/MedicalTest"
+  },
+  {
+   "name": "MedicalTestPanel",
+   "iri": "https://schema.org/MedicalTestPanel"
+  },
+  {
+   "name": "MedicalTherapy",
+   "iri": "https://schema.org/MedicalTherapy"
+  },
+  {
+   "name": "MedicalTrial",
+   "iri": "https://schema.org/MedicalTrial"
+  },
+  {
+   "name": "MedicalTrialDesign",
+   "iri": "https://schema.org/MedicalTrialDesign"
+  },
+  {
+   "name": "MedicalWebPage",
+   "iri": "https://schema.org/MedicalWebPage"
+  },
+  {
+   "name": "MedicineSystem",
+   "iri": "https://schema.org/MedicineSystem"
+  },
+  {
+   "name": "MeetingRoom",
+   "iri": "https://schema.org/MeetingRoom"
+  },
+  {
+   "name": "MensClothingStore",
+   "iri": "https://schema.org/MensClothingStore"
+  },
+  {
+   "name": "Menu",
+   "iri": "https://schema.org/Menu"
+  },
+  {
+   "name": "MenuItem",
+   "iri": "https://schema.org/MenuItem"
+  },
+  {
+   "name": "MenuSection",
+   "iri": "https://schema.org/MenuSection"
+  },
+  {
+   "name": "MerchantReturnEnumeration",
+   "iri": "https://schema.org/MerchantReturnEnumeration"
+  },
+  {
+   "name": "MerchantReturnFiniteReturnWindow",
+   "iri": "https://schema.org/MerchantReturnFiniteReturnWindow"
+  },
+  {
+   "name": "MerchantReturnNotPermitted",
+   "iri": "https://schema.org/MerchantReturnNotPermitted"
+  },
+  {
+   "name": "MerchantReturnPolicy",
+   "iri": "https://schema.org/MerchantReturnPolicy"
+  },
+  {
+   "name": "MerchantReturnUnlimitedWindow",
+   "iri": "https://schema.org/MerchantReturnUnlimitedWindow"
+  },
+  {
+   "name": "MerchantReturnUnspecified",
+   "iri": "https://schema.org/MerchantReturnUnspecified"
+  },
+  {
+   "name": "Message",
+   "iri": "https://schema.org/Message"
+  },
+  {
+   "name": "MiddleSchool",
+   "iri": "https://schema.org/MiddleSchool"
+  },
+  {
+   "name": "Midwifery",
+   "iri": "https://schema.org/Midwifery"
+  },
+  {
+   "name": "MisconceptionsHealthAspect",
+   "iri": "https://schema.org/MisconceptionsHealthAspect"
+  },
+  {
+   "name": "MissingContext",
+   "iri": "https://schema.org/MissingContext"
+  },
+  {
+   "name": "MixedEventAttendanceMode",
+   "iri": "https://schema.org/MixedEventAttendanceMode"
+  },
+  {
+   "name": "MixtapeAlbum",
+   "iri": "https://schema.org/MixtapeAlbum"
+  },
+  {
+   "name": "MobileApplication",
+   "iri": "https://schema.org/MobileApplication"
+  },
+  {
+   "name": "MobilePhoneStore",
+   "iri": "https://schema.org/MobilePhoneStore"
+  },
+  {
+   "name": "Monday",
+   "iri": "https://schema.org/Monday"
+  },
+  {
+   "name": "MonetaryAmount",
+   "iri": "https://schema.org/MonetaryAmount"
+  },
+  {
+   "name": "MonetaryAmountDistribution",
+   "iri": "https://schema.org/MonetaryAmountDistribution"
+  },
+  {
+   "name": "MonetaryGrant",
+   "iri": "https://schema.org/MonetaryGrant"
+  },
+  {
+   "name": "MoneyTransfer",
+   "iri": "https://schema.org/MoneyTransfer"
+  },
+  {
+   "name": "MortgageLoan",
+   "iri": "https://schema.org/MortgageLoan"
+  },
+  {
+   "name": "Mosque",
+   "iri": "https://schema.org/Mosque"
+  },
+  {
+   "name": "Motel",
+   "iri": "https://schema.org/Motel"
+  },
+  {
+   "name": "Motorcycle",
+   "iri": "https://schema.org/Motorcycle"
+  },
+  {
+   "name": "MotorcycleDealer",
+   "iri": "https://schema.org/MotorcycleDealer"
+  },
+  {
+   "name": "MotorcycleRepair",
+   "iri": "https://schema.org/MotorcycleRepair"
+  },
+  {
+   "name": "MotorizedBicycle",
+   "iri": "https://schema.org/MotorizedBicycle"
+  },
+  {
+   "name": "Mountain",
+   "iri": "https://schema.org/Mountain"
+  },
+  {
+   "name": "MoveAction",
+   "iri": "https://schema.org/MoveAction"
+  },
+  {
+   "name": "Movie",
+   "iri": "https://schema.org/Movie"
+  },
+  {
+   "name": "MovieClip",
+   "iri": "https://schema.org/MovieClip"
+  },
+  {
+   "name": "MovieRentalStore",
+   "iri": "https://schema.org/MovieRentalStore"
+  },
+  {
+   "name": "MovieSeries",
+   "iri": "https://schema.org/MovieSeries"
+  },
+  {
+   "name": "MovieTheater",
+   "iri": "https://schema.org/MovieTheater"
+  },
+  {
+   "name": "MovingCompany",
+   "iri": "https://schema.org/MovingCompany"
+  },
+  {
+   "name": "MultiCenterTrial",
+   "iri": "https://schema.org/MultiCenterTrial"
+  },
+  {
+   "name": "MultiPlayer",
+   "iri": "https://schema.org/MultiPlayer"
+  },
+  {
+   "name": "MulticellularParasite",
+   "iri": "https://schema.org/MulticellularParasite"
+  },
+  {
+   "name": "Muscle",
+   "iri": "https://schema.org/Muscle"
+  },
+  {
+   "name": "Musculoskeletal",
+   "iri": "https://schema.org/Musculoskeletal"
+  },
+  {
+   "name": "MusculoskeletalExam",
+   "iri": "https://schema.org/MusculoskeletalExam"
+  },
+  {
+   "name": "Museum",
+   "iri": "https://schema.org/Museum"
+  },
+  {
+   "name": "MusicAlbum",
+   "iri": "https://schema.org/MusicAlbum"
+  },
+  {
+   "name": "MusicAlbumProductionType",
+   "iri": "https://schema.org/MusicAlbumProductionType"
+  },
+  {
+   "name": "MusicAlbumReleaseType",
+   "iri": "https://schema.org/MusicAlbumReleaseType"
+  },
+  {
+   "name": "MusicComposition",
+   "iri": "https://schema.org/MusicComposition"
+  },
+  {
+   "name": "MusicEvent",
+   "iri": "https://schema.org/MusicEvent"
+  },
+  {
+   "name": "MusicGroup",
+   "iri": "https://schema.org/MusicGroup"
+  },
+  {
+   "name": "MusicPlaylist",
+   "iri": "https://schema.org/MusicPlaylist"
+  },
+  {
+   "name": "MusicRecording",
+   "iri": "https://schema.org/MusicRecording"
+  },
+  {
+   "name": "MusicRelease",
+   "iri": "https://schema.org/MusicRelease"
+  },
+  {
+   "name": "MusicReleaseFormatType",
+   "iri": "https://schema.org/MusicReleaseFormatType"
+  },
+  {
+   "name": "MusicStore",
+   "iri": "https://schema.org/MusicStore"
+  },
+  {
+   "name": "MusicVenue",
+   "iri": "https://schema.org/MusicVenue"
+  },
+  {
+   "name": "MusicVideoObject",
+   "iri": "https://schema.org/MusicVideoObject"
+  },
+  {
+   "name": "NGO",
+   "iri": "https://schema.org/NGO"
+  },
+  {
+   "name": "NLNonprofitType",
+   "iri": "https://schema.org/NLNonprofitType"
+  },
+  {
+   "name": "NailSalon",
+   "iri": "https://schema.org/NailSalon"
+  },
+  {
+   "name": "Neck",
+   "iri": "https://schema.org/Neck"
+  },
+  {
+   "name": "Nerve",
+   "iri": "https://schema.org/Nerve"
+  },
+  {
+   "name": "Neuro",
+   "iri": "https://schema.org/Neuro"
+  },
+  {
+   "name": "Neurologic",
+   "iri": "https://schema.org/Neurologic"
+  },
+  {
+   "name": "NewCondition",
+   "iri": "https://schema.org/NewCondition"
+  },
+  {
+   "name": "NewsArticle",
+   "iri": "https://schema.org/NewsArticle"
+  },
+  {
+   "name": "NewsMediaOrganization",
+   "iri": "https://schema.org/NewsMediaOrganization"
+  },
+  {
+   "name": "Newspaper",
+   "iri": "https://schema.org/Newspaper"
+  },
+  {
+   "name": "NightClub",
+   "iri": "https://schema.org/NightClub"
+  },
+  {
+   "name": "NoninvasiveProcedure",
+   "iri": "https://schema.org/NoninvasiveProcedure"
+  },
+  {
+   "name": "Nonprofit501a",
+   "iri": "https://schema.org/Nonprofit501a"
+  },
+  {
+   "name": "Nonprofit501c1",
+   "iri": "https://schema.org/Nonprofit501c1"
+  },
+  {
+   "name": "Nonprofit501c10",
+   "iri": "https://schema.org/Nonprofit501c10"
+  },
+  {
+   "name": "Nonprofit501c11",
+   "iri": "https://schema.org/Nonprofit501c11"
+  },
+  {
+   "name": "Nonprofit501c12",
+   "iri": "https://schema.org/Nonprofit501c12"
+  },
+  {
+   "name": "Nonprofit501c13",
+   "iri": "https://schema.org/Nonprofit501c13"
+  },
+  {
+   "name": "Nonprofit501c14",
+   "iri": "https://schema.org/Nonprofit501c14"
+  },
+  {
+   "name": "Nonprofit501c15",
+   "iri": "https://schema.org/Nonprofit501c15"
+  },
+  {
+   "name": "Nonprofit501c16",
+   "iri": "https://schema.org/Nonprofit501c16"
+  },
+  {
+   "name": "Nonprofit501c17",
+   "iri": "https://schema.org/Nonprofit501c17"
+  },
+  {
+   "name": "Nonprofit501c18",
+   "iri": "https://schema.org/Nonprofit501c18"
+  },
+  {
+   "name": "Nonprofit501c19",
+   "iri": "https://schema.org/Nonprofit501c19"
+  },
+  {
+   "name": "Nonprofit501c2",
+   "iri": "https://schema.org/Nonprofit501c2"
+  },
+  {
+   "name": "Nonprofit501c20",
+   "iri": "https://schema.org/Nonprofit501c20"
+  },
+  {
+   "name": "Nonprofit501c21",
+   "iri": "https://schema.org/Nonprofit501c21"
+  },
+  {
+   "name": "Nonprofit501c22",
+   "iri": "https://schema.org/Nonprofit501c22"
+  },
+  {
+   "name": "Nonprofit501c23",
+   "iri": "https://schema.org/Nonprofit501c23"
+  },
+  {
+   "name": "Nonprofit501c24",
+   "iri": "https://schema.org/Nonprofit501c24"
+  },
+  {
+   "name": "Nonprofit501c25",
+   "iri": "https://schema.org/Nonprofit501c25"
+  },
+  {
+   "name": "Nonprofit501c26",
+   "iri": "https://schema.org/Nonprofit501c26"
+  },
+  {
+   "name": "Nonprofit501c27",
+   "iri": "https://schema.org/Nonprofit501c27"
+  },
+  {
+   "name": "Nonprofit501c28",
+   "iri": "https://schema.org/Nonprofit501c28"
+  },
+  {
+   "name": "Nonprofit501c3",
+   "iri": "https://schema.org/Nonprofit501c3"
+  },
+  {
+   "name": "Nonprofit501c4",
+   "iri": "https://schema.org/Nonprofit501c4"
+  },
+  {
+   "name": "Nonprofit501c5",
+   "iri": "https://schema.org/Nonprofit501c5"
+  },
+  {
+   "name": "Nonprofit501c6",
+   "iri": "https://schema.org/Nonprofit501c6"
+  },
+  {
+   "name": "Nonprofit501c7",
+   "iri": "https://schema.org/Nonprofit501c7"
+  },
+  {
+   "name": "Nonprofit501c8",
+   "iri": "https://schema.org/Nonprofit501c8"
+  },
+  {
+   "name": "Nonprofit501c9",
+   "iri": "https://schema.org/Nonprofit501c9"
+  },
+  {
+   "name": "Nonprofit501d",
+   "iri": "https://schema.org/Nonprofit501d"
+  },
+  {
+   "name": "Nonprofit501e",
+   "iri": "https://schema.org/Nonprofit501e"
+  },
+  {
+   "name": "Nonprofit501f",
+   "iri": "https://schema.org/Nonprofit501f"
+  },
+  {
+   "name": "Nonprofit501k",
+   "iri": "https://schema.org/Nonprofit501k"
+  },
+  {
+   "name": "Nonprofit501n",
+   "iri": "https://schema.org/Nonprofit501n"
+  },
+  {
+   "name": "Nonprofit501q",
+   "iri": "https://schema.org/Nonprofit501q"
+  },
+  {
+   "name": "Nonprofit527",
+   "iri": "https://schema.org/Nonprofit527"
+  },
+  {
+   "name": "NonprofitANBI",
+   "iri": "https://schema.org/NonprofitANBI"
+  },
+  {
+   "name": "NonprofitSBBI",
+   "iri": "https://schema.org/NonprofitSBBI"
+  },
+  {
+   "name": "NonprofitType",
+   "iri": "https://schema.org/NonprofitType"
+  },
+  {
+   "name": "Nose",
+   "iri": "https://schema.org/Nose"
+  },
+  {
+   "name": "NotInForce",
+   "iri": "https://schema.org/NotInForce"
+  },
+  {
+   "name": "NotYetRecruiting",
+   "iri": "https://schema.org/NotYetRecruiting"
+  },
+  {
+   "name": "Notary",
+   "iri": "https://schema.org/Notary"
+  },
+  {
+   "name": "NoteDigitalDocument",
+   "iri": "https://schema.org/NoteDigitalDocument"
+  },
+  {
+   "name": "Number",
+   "iri": "https://schema.org/Number"
+  },
+  {
+   "name": "Nursing",
+   "iri": "https://schema.org/Nursing"
+  },
+  {
+   "name": "NutritionInformation",
+   "iri": "https://schema.org/NutritionInformation"
+  },
+  {
+   "name": "OTC",
+   "iri": "https://schema.org/OTC"
+  },
+  {
+   "name": "Observation",
+   "iri": "https://schema.org/Observation"
+  },
+  {
+   "name": "Observational",
+   "iri": "https://schema.org/Observational"
+  },
+  {
+   "name": "Obstetric",
+   "iri": "https://schema.org/Obstetric"
+  },
+  {
+   "name": "Occupation",
+   "iri": "https://schema.org/Occupation"
+  },
+  {
+   "name": "OccupationalActivity",
+   "iri": "https://schema.org/OccupationalActivity"
+  },
+  {
+   "name": "OccupationalTherapy",
+   "iri": "https://schema.org/OccupationalTherapy"
+  },
+  {
+   "name": "OceanBodyOfWater",
+   "iri": "https://schema.org/OceanBodyOfWater"
+  },
+  {
+   "name": "Offer",
+   "iri": "https://schema.org/Offer"
+  },
+  {
+   "name": "OfferCatalog",
+   "iri": "https://schema.org/OfferCatalog"
+  },
+  {
+   "name": "OfferForLease",
+   "iri": "https://schema.org/OfferForLease"
+  },
+  {
+   "name": "OfferForPurchase",
+   "iri": "https://schema.org/OfferForPurchase"
+  },
+  {
+   "name": "OfferItemCondition",
+   "iri": "https://schema.org/OfferItemCondition"
+  },
+  {
+   "name": "OfferShippingDetails",
+   "iri": "https://schema.org/OfferShippingDetails"
+  },
+  {
+   "name": "OfficeEquipmentStore",
+   "iri": "https://schema.org/OfficeEquipmentStore"
+  },
+  {
+   "name": "OfficialLegalValue",
+   "iri": "https://schema.org/OfficialLegalValue"
+  },
+  {
+   "name": "OfflineEventAttendanceMode",
+   "iri": "https://schema.org/OfflineEventAttendanceMode"
+  },
+  {
+   "name": "OfflinePermanently",
+   "iri": "https://schema.org/OfflinePermanently"
+  },
+  {
+   "name": "OfflineTemporarily",
+   "iri": "https://schema.org/OfflineTemporarily"
+  },
+  {
+   "name": "OnDemandEvent",
+   "iri": "https://schema.org/OnDemandEvent"
+  },
+  {
+   "name": "OnSitePickup",
+   "iri": "https://schema.org/OnSitePickup"
+  },
+  {
+   "name": "Oncologic",
+   "iri": "https://schema.org/Oncologic"
+  },
+  {
+   "name": "OneTimePayments",
+   "iri": "https://schema.org/OneTimePayments"
+  },
+  {
+   "name": "Online",
+   "iri": "https://schema.org/Online"
+  },
+  {
+   "name": "OnlineEventAttendanceMode",
+   "iri": "https://schema.org/OnlineEventAttendanceMode"
+  },
+  {
+   "name": "OnlineFull",
+   "iri": "https://schema.org/OnlineFull"
+  },
+  {
+   "name": "OnlineOnly",
+   "iri": "https://schema.org/OnlineOnly"
+  },
+  {
+   "name": "OpenTrial",
+   "iri": "https://schema.org/OpenTrial"
+  },
+  {
+   "name": "OpeningHoursSpecification",
+   "iri": "https://schema.org/OpeningHoursSpecification"
+  },
+  {
+   "name": "OpinionNewsArticle",
+   "iri": "https://schema.org/OpinionNewsArticle"
+  },
+  {
+   "name": "Optician",
+   "iri": "https://schema.org/Optician"
+  },
+  {
+   "name": "Optometric",
+   "iri": "https://schema.org/Optometric"
+  },
+  {
+   "name": "Order",
+   "iri": "https://schema.org/Order"
+  },
+  {
+   "name": "OrderAction",
+   "iri": "https://schema.org/OrderAction"
+  },
+  {
+   "name": "OrderCancelled",
+   "iri": "https://schema.org/OrderCancelled"
+  },
+  {
+   "name": "OrderDelivered",
+   "iri": "https://schema.org/OrderDelivered"
+  },
+  {
+   "name": "OrderInTransit",
+   "iri": "https://schema.org/OrderInTransit"
+  },
+  {
+   "name": "OrderItem",
+   "iri": "https://schema.org/OrderItem"
+  },
+  {
+   "name": "OrderPaymentDue",
+   "iri": "https://schema.org/OrderPaymentDue"
+  },
+  {
+   "name": "OrderPickupAvailable",
+   "iri": "https://schema.org/OrderPickupAvailable"
+  },
+  {
+   "name": "OrderProblem",
+   "iri": "https://schema.org/OrderProblem"
+  },
+  {
+   "name": "OrderProcessing",
+   "iri": "https://schema.org/OrderProcessing"
+  },
+  {
+   "name": "OrderReturned",
+   "iri": "https://schema.org/OrderReturned"
+  },
+  {
+   "name": "OrderStatus",
+   "iri": "https://schema.org/OrderStatus"
+  },
+  {
+   "name": "Organization",
+   "iri": "https://schema.org/Organization"
+  },
+  {
+   "name": "OrganizationRole",
+   "iri": "https://schema.org/OrganizationRole"
+  },
+  {
+   "name": "OrganizeAction",
+   "iri": "https://schema.org/OrganizeAction"
+  },
+  {
+   "name": "OriginalShippingFees",
+   "iri": "https://schema.org/OriginalShippingFees"
+  },
+  {
+   "name": "Osteopathic",
+   "iri": "https://schema.org/Osteopathic"
+  },
+  {
+   "name": "Otolaryngologic",
+   "iri": "https://schema.org/Otolaryngologic"
+  },
+  {
+   "name": "OutOfStock",
+   "iri": "https://schema.org/OutOfStock"
+  },
+  {
+   "name": "OutletStore",
+   "iri": "https://schema.org/OutletStore"
+  },
+  {
+   "name": "OverviewHealthAspect",
+   "iri": "https://schema.org/OverviewHealthAspect"
+  },
+  {
+   "name": "OwnershipInfo",
+   "iri": "https://schema.org/OwnershipInfo"
+  },
+  {
+   "name": "PET",
+   "iri": "https://schema.org/PET"
+  },
+  {
+   "name": "PaidLeave",
+   "iri": "https://schema.org/PaidLeave"
+  },
+  {
+   "name": "PaintAction",
+   "iri": "https://schema.org/PaintAction"
+  },
+  {
+   "name": "Painting",
+   "iri": "https://schema.org/Painting"
+  },
+  {
+   "name": "PalliativeProcedure",
+   "iri": "https://schema.org/PalliativeProcedure"
+  },
+  {
+   "name": "Paperback",
+   "iri": "https://schema.org/Paperback"
+  },
+  {
+   "name": "ParcelDelivery",
+   "iri": "https://schema.org/ParcelDelivery"
+  },
+  {
+   "name": "ParcelService",
+   "iri": "https://schema.org/ParcelService"
+  },
+  {
+   "name": "ParentAudience",
+   "iri": "https://schema.org/ParentAudience"
+  },
+  {
+   "name": "ParentalSupport",
+   "iri": "https://schema.org/ParentalSupport"
+  },
+  {
+   "name": "Park",
+   "iri": "https://schema.org/Park"
+  },
+  {
+   "name": "ParkingFacility",
+   "iri": "https://schema.org/ParkingFacility"
+  },
+  {
+   "name": "ParkingMap",
+   "iri": "https://schema.org/ParkingMap"
+  },
+  {
+   "name": "PartiallyInForce",
+   "iri": "https://schema.org/PartiallyInForce"
+  },
+  {
+   "name": "Pathology",
+   "iri": "https://schema.org/Pathology"
+  },
+  {
+   "name": "PathologyTest",
+   "iri": "https://schema.org/PathologyTest"
+  },
+  {
+   "name": "Patient",
+   "iri": "https://schema.org/Patient"
+  },
+  {
+   "name": "PatientExperienceHealthAspect",
+   "iri": "https://schema.org/PatientExperienceHealthAspect"
+  },
+  {
+   "name": "PawnShop",
+   "iri": "https://schema.org/PawnShop"
+  },
+  {
+   "name": "PayAction",
+   "iri": "https://schema.org/PayAction"
+  },
+  {
+   "name": "PaymentAutomaticallyApplied",
+   "iri": "https://schema.org/PaymentAutomaticallyApplied"
+  },
+  {
+   "name": "PaymentCard",
+   "iri": "https://schema.org/PaymentCard"
+  },
+  {
+   "name": "PaymentChargeSpecification",
+   "iri": "https://schema.org/PaymentChargeSpecification"
+  },
+  {
+   "name": "PaymentComplete",
+   "iri": "https://schema.org/PaymentComplete"
+  },
+  {
+   "name": "PaymentDeclined",
+   "iri": "https://schema.org/PaymentDeclined"
+  },
+  {
+   "name": "PaymentDue",
+   "iri": "https://schema.org/PaymentDue"
+  },
+  {
+   "name": "PaymentMethod",
+   "iri": "https://schema.org/PaymentMethod"
+  },
+  {
+   "name": "PaymentPastDue",
+   "iri": "https://schema.org/PaymentPastDue"
+  },
+  {
+   "name": "PaymentService",
+   "iri": "https://schema.org/PaymentService"
+  },
+  {
+   "name": "PaymentStatusType",
+   "iri": "https://schema.org/PaymentStatusType"
+  },
+  {
+   "name": "Pediatric",
+   "iri": "https://schema.org/Pediatric"
+  },
+  {
+   "name": "PeopleAudience",
+   "iri": "https://schema.org/PeopleAudience"
+  },
+  {
+   "name": "PercutaneousProcedure",
+   "iri": "https://schema.org/PercutaneousProcedure"
+  },
+  {
+   "name": "PerformAction",
+   "iri": "https://schema.org/PerformAction"
+  },
+  {
+   "name": "PerformanceRole",
+   "iri": "https://schema.org/PerformanceRole"
+  },
+  {
+   "name": "PerformingArtsTheater",
+   "iri": "https://schema.org/PerformingArtsTheater"
+  },
+  {
+   "name": "PerformingGroup",
+   "iri": "https://schema.org/PerformingGroup"
+  },
+  {
+   "name": "Periodical",
+   "iri": "https://schema.org/Periodical"
+  },
+  {
+   "name": "Permit",
+   "iri": "https://schema.org/Permit"
+  },
+  {
+   "name": "Person",
+   "iri": "https://schema.org/Person"
+  },
+  {
+   "name": "PetStore",
+   "iri": "https://schema.org/PetStore"
+  },
+  {
+   "name": "Pharmacy",
+   "iri": "https://schema.org/Pharmacy"
+  },
+  {
+   "name": "PharmacySpecialty",
+   "iri": "https://schema.org/PharmacySpecialty"
+  },
+  {
+   "name": "Photograph",
+   "iri": "https://schema.org/Photograph"
+  },
+  {
+   "name": "PhotographAction",
+   "iri": "https://schema.org/PhotographAction"
+  },
+  {
+   "name": "PhysicalActivity",
+   "iri": "https://schema.org/PhysicalActivity"
+  },
+  {
+   "name": "PhysicalActivityCategory",
+   "iri": "https://schema.org/PhysicalActivityCategory"
+  },
+  {
+   "name": "PhysicalExam",
+   "iri": "https://schema.org/PhysicalExam"
+  },
+  {
+   "name": "PhysicalTherapy",
+   "iri": "https://schema.org/PhysicalTherapy"
+  },
+  {
+   "name": "Physician",
+   "iri": "https://schema.org/Physician"
+  },
+  {
+   "name": "Physiotherapy",
+   "iri": "https://schema.org/Physiotherapy"
+  },
+  {
+   "name": "Place",
+   "iri": "https://schema.org/Place"
+  },
+  {
+   "name": "PlaceOfWorship",
+   "iri": "https://schema.org/PlaceOfWorship"
+  },
+  {
+   "name": "PlaceboControlledTrial",
+   "iri": "https://schema.org/PlaceboControlledTrial"
+  },
+  {
+   "name": "PlanAction",
+   "iri": "https://schema.org/PlanAction"
+  },
+  {
+   "name": "PlasticSurgery",
+   "iri": "https://schema.org/PlasticSurgery"
+  },
+  {
+   "name": "Play",
+   "iri": "https://schema.org/Play"
+  },
+  {
+   "name": "PlayAction",
+   "iri": "https://schema.org/PlayAction"
+  },
+  {
+   "name": "Playground",
+   "iri": "https://schema.org/Playground"
+  },
+  {
+   "name": "Plumber",
+   "iri": "https://schema.org/Plumber"
+  },
+  {
+   "name": "PodcastEpisode",
+   "iri": "https://schema.org/PodcastEpisode"
+  },
+  {
+   "name": "PodcastSeason",
+   "iri": "https://schema.org/PodcastSeason"
+  },
+  {
+   "name": "PodcastSeries",
+   "iri": "https://schema.org/PodcastSeries"
+  },
+  {
+   "name": "Podiatric",
+   "iri": "https://schema.org/Podiatric"
+  },
+  {
+   "name": "PoliceStation",
+   "iri": "https://schema.org/PoliceStation"
+  },
+  {
+   "name": "Pond",
+   "iri": "https://schema.org/Pond"
+  },
+  {
+   "name": "PostOffice",
+   "iri": "https://schema.org/PostOffice"
+  },
+  {
+   "name": "PostalAddress",
+   "iri": "https://schema.org/PostalAddress"
+  },
+  {
+   "name": "PostalCodeRangeSpecification",
+   "iri": "https://schema.org/PostalCodeRangeSpecification"
+  },
+  {
+   "name": "Poster",
+   "iri": "https://schema.org/Poster"
+  },
+  {
+   "name": "PotentialActionStatus",
+   "iri": "https://schema.org/PotentialActionStatus"
+  },
+  {
+   "name": "PreOrder",
+   "iri": "https://schema.org/PreOrder"
+  },
+  {
+   "name": "PreOrderAction",
+   "iri": "https://schema.org/PreOrderAction"
+  },
+  {
+   "name": "PreSale",
+   "iri": "https://schema.org/PreSale"
+  },
+  {
+   "name": "PrependAction",
+   "iri": "https://schema.org/PrependAction"
+  },
+  {
+   "name": "Preschool",
+   "iri": "https://schema.org/Preschool"
+  },
+  {
+   "name": "PrescriptionOnly",
+   "iri": "https://schema.org/PrescriptionOnly"
+  },
+  {
+   "name": "PresentationDigitalDocument",
+   "iri": "https://schema.org/PresentationDigitalDocument"
+  },
+  {
+   "name": "PreventionHealthAspect",
+   "iri": "https://schema.org/PreventionHealthAspect"
+  },
+  {
+   "name": "PreventionIndication",
+   "iri": "https://schema.org/PreventionIndication"
+  },
+  {
+   "name": "PriceSpecification",
+   "iri": "https://schema.org/PriceSpecification"
+  },
+  {
+   "name": "PrimaryCare",
+   "iri": "https://schema.org/PrimaryCare"
+  },
+  {
+   "name": "Prion",
+   "iri": "https://schema.org/Prion"
+  },
+  {
+   "name": "Product",
+   "iri": "https://schema.org/Product"
+  },
+  {
+   "name": "ProductCollection",
+   "iri": "https://schema.org/ProductCollection"
+  },
+  {
+   "name": "ProductGroup",
+   "iri": "https://schema.org/ProductGroup"
+  },
+  {
+   "name": "ProductModel",
+   "iri": "https://schema.org/ProductModel"
+  },
+  {
+   "name": "ProfessionalService",
+   "iri": "https://schema.org/ProfessionalService"
+  },
+  {
+   "name": "ProfilePage",
+   "iri": "https://schema.org/ProfilePage"
+  },
+  {
+   "name": "PrognosisHealthAspect",
+   "iri": "https://schema.org/PrognosisHealthAspect"
+  },
+  {
+   "name": "ProgramMembership",
+   "iri": "https://schema.org/ProgramMembership"
+  },
+  {
+   "name": "Project",
+   "iri": "https://schema.org/Project"
+  },
+  {
+   "name": "PronounceableText",
+   "iri": "https://schema.org/PronounceableText"
+  },
+  {
+   "name": "Property",
+   "iri": "https://schema.org/Property"
+  },
+  {
+   "name": "PropertyValue",
+   "iri": "https://schema.org/PropertyValue"
+  },
+  {
+   "name": "PropertyValueSpecification",
+   "iri": "https://schema.org/PropertyValueSpecification"
+  },
+  {
+   "name": "Protozoa",
+   "iri": "https://schema.org/Protozoa"
+  },
+  {
+   "name": "Psychiatric",
+   "iri": "https://schema.org/Psychiatric"
+  },
+  {
+   "name": "PsychologicalTreatment",
+   "iri": "https://schema.org/PsychologicalTreatment"
+  },
+  {
+   "name": "PublicHealth",
+   "iri": "https://schema.org/PublicHealth"
+  },
+  {
+   "name": "PublicHolidays",
+   "iri": "https://schema.org/PublicHolidays"
+  },
+  {
+   "name": "PublicSwimmingPool",
+   "iri": "https://schema.org/PublicSwimmingPool"
+  },
+  {
+   "name": "PublicToilet",
+   "iri": "https://schema.org/PublicToilet"
+  },
+  {
+   "name": "PublicationEvent",
+   "iri": "https://schema.org/PublicationEvent"
+  },
+  {
+   "name": "PublicationIssue",
+   "iri": "https://schema.org/PublicationIssue"
+  },
+  {
+   "name": "PublicationVolume",
+   "iri": "https://schema.org/PublicationVolume"
+  },
+  {
+   "name": "Pulmonary",
+   "iri": "https://schema.org/Pulmonary"
+  },
+  {
+   "name": "QAPage",
+   "iri": "https://schema.org/QAPage"
+  },
+  {
+   "name": "QualitativeValue",
+   "iri": "https://schema.org/QualitativeValue"
+  },
+  {
+   "name": "QuantitativeValue",
+   "iri": "https://schema.org/QuantitativeValue"
+  },
+  {
+   "name": "QuantitativeValueDistribution",
+   "iri": "https://schema.org/QuantitativeValueDistribution"
+  },
+  {
+   "name": "Quantity",
+   "iri": "https://schema.org/Quantity"
+  },
+  {
+   "name": "Question",
+   "iri": "https://schema.org/Question"
+  },
+  {
+   "name": "Quiz",
+   "iri": "https://schema.org/Quiz"
+  },
+  {
+   "name": "Quotation",
+   "iri": "https://schema.org/Quotation"
+  },
+  {
+   "name": "QuoteAction",
+   "iri": "https://schema.org/QuoteAction"
+  },
+  {
+   "name": "RVPark",
+   "iri": "https://schema.org/RVPark"
+  },
+  {
+   "name": "RadiationTherapy",
+   "iri": "https://schema.org/RadiationTherapy"
+  },
+  {
+   "name": "RadioBroadcastService",
+   "iri": "https://schema.org/RadioBroadcastService"
+  },
+  {
+   "name": "RadioChannel",
+   "iri": "https://schema.org/RadioChannel"
+  },
+  {
+   "name": "RadioClip",
+   "iri": "https://schema.org/RadioClip"
+  },
+  {
+   "name": "RadioEpisode",
+   "iri": "https://schema.org/RadioEpisode"
+  },
+  {
+   "name": "RadioSeason",
+   "iri": "https://schema.org/RadioSeason"
+  },
+  {
+   "name": "RadioSeries",
+   "iri": "https://schema.org/RadioSeries"
+  },
+  {
+   "name": "RadioStation",
+   "iri": "https://schema.org/RadioStation"
+  },
+  {
+   "name": "Radiography",
+   "iri": "https://schema.org/Radiography"
+  },
+  {
+   "name": "RandomizedTrial",
+   "iri": "https://schema.org/RandomizedTrial"
+  },
+  {
+   "name": "Rating",
+   "iri": "https://schema.org/Rating"
+  },
+  {
+   "name": "ReactAction",
+   "iri": "https://schema.org/ReactAction"
+  },
+  {
+   "name": "ReadAction",
+   "iri": "https://schema.org/ReadAction"
+  },
+  {
+   "name": "ReadPermission",
+   "iri": "https://schema.org/ReadPermission"
+  },
+  {
+   "name": "RealEstateAgent",
+   "iri": "https://schema.org/RealEstateAgent"
+  },
+  {
+   "name": "RealEstateListing",
+   "iri": "https://schema.org/RealEstateListing"
+  },
+  {
+   "name": "RearWheelDriveConfiguration",
+   "iri": "https://schema.org/RearWheelDriveConfiguration"
+  },
+  {
+   "name": "ReceiveAction",
+   "iri": "https://schema.org/ReceiveAction"
+  },
+  {
+   "name": "Recipe",
+   "iri": "https://schema.org/Recipe"
+  },
+  {
+   "name": "Recommendation",
+   "iri": "https://schema.org/Recommendation"
+  },
+  {
+   "name": "RecommendedDoseSchedule",
+   "iri": "https://schema.org/RecommendedDoseSchedule"
+  },
+  {
+   "name": "Recruiting",
+   "iri": "https://schema.org/Recruiting"
+  },
+  {
+   "name": "RecyclingCenter",
+   "iri": "https://schema.org/RecyclingCenter"
+  },
+  {
+   "name": "RefundTypeEnumeration",
+   "iri": "https://schema.org/RefundTypeEnumeration"
+  },
+  {
+   "name": "RefurbishedCondition",
+   "iri": "https://schema.org/RefurbishedCondition"
+  },
+  {
+   "name": "RegisterAction",
+   "iri": "https://schema.org/RegisterAction"
+  },
+  {
+   "name": "Registry",
+   "iri": "https://schema.org/Registry"
+  },
+  {
+   "name": "ReimbursementCap",
+   "iri": "https://schema.org/ReimbursementCap"
+  },
+  {
+   "name": "RejectAction",
+   "iri": "https://schema.org/RejectAction"
+  },
+  {
+   "name": "RelatedTopicsHealthAspect",
+   "iri": "https://schema.org/RelatedTopicsHealthAspect"
+  },
+  {
+   "name": "RemixAlbum",
+   "iri": "https://schema.org/RemixAlbum"
+  },
+  {
+   "name": "Renal",
+   "iri": "https://schema.org/Renal"
+  },
+  {
+   "name": "RentAction",
+   "iri": "https://schema.org/RentAction"
+  },
+  {
+   "name": "RentalCarReservation",
+   "iri": "https://schema.org/RentalCarReservation"
+  },
+  {
+   "name": "RentalVehicleUsage",
+   "iri": "https://schema.org/RentalVehicleUsage"
+  },
+  {
+   "name": "RepaymentSpecification",
+   "iri": "https://schema.org/RepaymentSpecification"
+  },
+  {
+   "name": "ReplaceAction",
+   "iri": "https://schema.org/ReplaceAction"
+  },
+  {
+   "name": "ReplyAction",
+   "iri": "https://schema.org/ReplyAction"
+  },
+  {
+   "name": "Report",
+   "iri": "https://schema.org/Report"
+  },
+  {
+   "name": "ReportageNewsArticle",
+   "iri": "https://schema.org/ReportageNewsArticle"
+  },
+  {
+   "name": "ReportedDoseSchedule",
+   "iri": "https://schema.org/ReportedDoseSchedule"
+  },
+  {
+   "name": "ResearchProject",
+   "iri": "https://schema.org/ResearchProject"
+  },
+  {
+   "name": "Researcher",
+   "iri": "https://schema.org/Researcher"
+  },
+  {
+   "name": "Reservation",
+   "iri": "https://schema.org/Reservation"
+  },
+  {
+   "name": "ReservationCancelled",
+   "iri": "https://schema.org/ReservationCancelled"
+  },
+  {
+   "name": "ReservationConfirmed",
+   "iri": "https://schema.org/ReservationConfirmed"
+  },
+  {
+   "name": "ReservationHold",
+   "iri": "https://schema.org/ReservationHold"
+  },
+  {
+   "name": "ReservationPackage",
+   "iri": "https://schema.org/ReservationPackage"
+  },
+  {
+   "name": "ReservationPending",
+   "iri": "https://schema.org/ReservationPending"
+  },
+  {
+   "name": "ReservationStatusType",
+   "iri": "https://schema.org/ReservationStatusType"
+  },
+  {
+   "name": "ReserveAction",
+   "iri": "https://schema.org/ReserveAction"
+  },
+  {
+   "name": "Reservoir",
+   "iri": "https://schema.org/Reservoir"
+  },
+  {
+   "name": "Residence",
+   "iri": "https://schema.org/Residence"
+  },
+  {
+   "name": "Resort",
+   "iri": "https://schema.org/Resort"
+  },
+  {
+   "name": "RespiratoryTherapy",
+   "iri": "https://schema.org/RespiratoryTherapy"
+  },
+  {
+   "name": "Restaurant",
+   "iri": "https://schema.org/Restaurant"
+  },
+  {
+   "name": "RestockingFees",
+   "iri": "https://schema.org/RestockingFees"
+  },
+  {
+   "name": "RestrictedDiet",
+   "iri": "https://schema.org/RestrictedDiet"
+  },
+  {
+   "name": "ResultsAvailable",
+   "iri": "https://schema.org/ResultsAvailable"
+  },
+  {
+   "name": "ResultsNotAvailable",
+   "iri": "https://schema.org/ResultsNotAvailable"
+  },
+  {
+   "name": "ResumeAction",
+   "iri": "https://schema.org/ResumeAction"
+  },
+  {
+   "name": "Retail",
+   "iri": "https://schema.org/Retail"
+  },
+  {
+   "name": "ReturnAction",
+   "iri": "https://schema.org/ReturnAction"
+  },
+  {
+   "name": "ReturnFeesEnumeration",
+   "iri": "https://schema.org/ReturnFeesEnumeration"
+  },
+  {
+   "name": "ReturnShippingFees",
+   "iri": "https://schema.org/ReturnShippingFees"
+  },
+  {
+   "name": "Review",
+   "iri": "https://schema.org/Review"
+  },
+  {
+   "name": "ReviewAction",
+   "iri": "https://schema.org/ReviewAction"
+  },
+  {
+   "name": "ReviewNewsArticle",
+   "iri": "https://schema.org/ReviewNewsArticle"
+  },
+  {
+   "name": "Rheumatologic",
+   "iri": "https://schema.org/Rheumatologic"
+  },
+  {
+   "name": "RightHandDriving",
+   "iri": "https://schema.org/RightHandDriving"
+  },
+  {
+   "name": "RisksOrComplicationsHealthAspect",
+   "iri": "https://schema.org/RisksOrComplicationsHealthAspect"
+  },
+  {
+   "name": "RiverBodyOfWater",
+   "iri": "https://schema.org/RiverBodyOfWater"
+  },
+  {
+   "name": "Role",
+   "iri": "https://schema.org/Role"
+  },
+  {
+   "name": "RoofingContractor",
+   "iri": "https://schema.org/RoofingContractor"
+  },
+  {
+   "name": "Room",
+   "iri": "https://schema.org/Room"
+  },
+  {
+   "name": "RsvpAction",
+   "iri": "https://schema.org/RsvpAction"
+  },
+  {
+   "name": "RsvpResponseMaybe",
+   "iri": "https://schema.org/RsvpResponseMaybe"
+  },
+  {
+   "name": "RsvpResponseNo",
+   "iri": "https://schema.org/RsvpResponseNo"
+  },
+  {
+   "name": "RsvpResponseType",
+   "iri": "https://schema.org/RsvpResponseType"
+  },
+  {
+   "name": "RsvpResponseYes",
+   "iri": "https://schema.org/RsvpResponseYes"
+  },
+  {
+   "name": "SaleEvent",
+   "iri": "https://schema.org/SaleEvent"
+  },
+  {
+   "name": "SatiricalArticle",
+   "iri": "https://schema.org/SatiricalArticle"
+  },
+  {
+   "name": "Saturday",
+   "iri": "https://schema.org/Saturday"
+  },
+  {
+   "name": "Schedule",
+   "iri": "https://schema.org/Schedule"
+  },
+  {
+   "name": "ScheduleAction",
+   "iri": "https://schema.org/ScheduleAction"
+  },
+  {
+   "name": "ScholarlyArticle",
+   "iri": "https://schema.org/ScholarlyArticle"
+  },
+  {
+   "name": "School",
+   "iri": "https://schema.org/School"
+  },
+  {
+   "name": "SchoolDistrict",
+   "iri": "https://schema.org/SchoolDistrict"
+  },
+  {
+   "name": "ScreeningEvent",
+   "iri": "https://schema.org/ScreeningEvent"
+  },
+  {
+   "name": "ScreeningHealthAspect",
+   "iri": "https://schema.org/ScreeningHealthAspect"
+  },
+  {
+   "name": "Sculpture",
+   "iri": "https://schema.org/Sculpture"
+  },
+  {
+   "name": "SeaBodyOfWater",
+   "iri": "https://schema.org/SeaBodyOfWater"
+  },
+  {
+   "name": "SearchAction",
+   "iri": "https://schema.org/SearchAction"
+  },
+  {
+   "name": "SearchResultsPage",
+   "iri": "https://schema.org/SearchResultsPage"
+  },
+  {
+   "name": "Season",
+   "iri": "https://schema.org/Season"
+  },
+  {
+   "name": "Seat",
+   "iri": "https://schema.org/Seat"
+  },
+  {
+   "name": "SeatingMap",
+   "iri": "https://schema.org/SeatingMap"
+  },
+  {
+   "name": "SeeDoctorHealthAspect",
+   "iri": "https://schema.org/SeeDoctorHealthAspect"
+  },
+  {
+   "name": "SelfCareHealthAspect",
+   "iri": "https://schema.org/SelfCareHealthAspect"
+  },
+  {
+   "name": "SelfStorage",
+   "iri": "https://schema.org/SelfStorage"
+  },
+  {
+   "name": "SellAction",
+   "iri": "https://schema.org/SellAction"
+  },
+  {
+   "name": "SendAction",
+   "iri": "https://schema.org/SendAction"
+  },
+  {
+   "name": "Series",
+   "iri": "https://schema.org/Series"
+  },
+  {
+   "name": "Service",
+   "iri": "https://schema.org/Service"
+  },
+  {
+   "name": "ServiceChannel",
+   "iri": "https://schema.org/ServiceChannel"
+  },
+  {
+   "name": "ShareAction",
+   "iri": "https://schema.org/ShareAction"
+  },
+  {
+   "name": "SheetMusic",
+   "iri": "https://schema.org/SheetMusic"
+  },
+  {
+   "name": "ShippingDeliveryTime",
+   "iri": "https://schema.org/ShippingDeliveryTime"
+  },
+  {
+   "name": "ShippingRateSettings",
+   "iri": "https://schema.org/ShippingRateSettings"
+  },
+  {
+   "name": "ShoeStore",
+   "iri": "https://schema.org/ShoeStore"
+  },
+  {
+   "name": "ShoppingCenter",
+   "iri": "https://schema.org/ShoppingCenter"
+  },
+  {
+   "name": "ShortStory",
+   "iri": "https://schema.org/ShortStory"
+  },
+  {
+   "name": "SideEffectsHealthAspect",
+   "iri": "https://schema.org/SideEffectsHealthAspect"
+  },
+  {
+   "name": "SingleBlindedTrial",
+   "iri": "https://schema.org/SingleBlindedTrial"
+  },
+  {
+   "name": "SingleCenterTrial",
+   "iri": "https://schema.org/SingleCenterTrial"
+  },
+  {
+   "name": "SingleFamilyResidence",
+   "iri": "https://schema.org/SingleFamilyResidence"
+  },
+  {
+   "name": "SinglePlayer",
+   "iri": "https://schema.org/SinglePlayer"
+  },
+  {
+   "name": "SingleRelease",
+   "iri": "https://schema.org/SingleRelease"
+  },
+  {
+   "name": "SiteNavigationElement",
+   "iri": "https://schema.org/SiteNavigationElement"
+  },
+  {
+   "name": "SkiResort",
+   "iri": "https://schema.org/SkiResort"
+  },
+  {
+   "name": "Skin",
+   "iri": "https://schema.org/Skin"
+  },
+  {
+   "name": "SocialEvent",
+   "iri": "https://schema.org/SocialEvent"
+  },
+  {
+   "name": "SocialMediaPosting",
+   "iri": "https://schema.org/SocialMediaPosting"
+  },
+  {
+   "name": "SoftwareApplication",
+   "iri": "https://schema.org/SoftwareApplication"
+  },
+  {
+   "name": "SoftwareSourceCode",
+   "iri": "https://schema.org/SoftwareSourceCode"
+  },
+  {
+   "name": "SoldOut",
+   "iri": "https://schema.org/SoldOut"
+  },
+  {
+   "name": "SomeProducts",
+   "iri": "https://schema.org/SomeProducts"
+  },
+  {
+   "name": "SoundtrackAlbum",
+   "iri": "https://schema.org/SoundtrackAlbum"
+  },
+  {
+   "name": "SpeakableSpecification",
+   "iri": "https://schema.org/SpeakableSpecification"
+  },
+  {
+   "name": "SpecialAnnouncement",
+   "iri": "https://schema.org/SpecialAnnouncement"
+  },
+  {
+   "name": "Specialty",
+   "iri": "https://schema.org/Specialty"
+  },
+  {
+   "name": "SpeechPathology",
+   "iri": "https://schema.org/SpeechPathology"
+  },
+  {
+   "name": "SpokenWordAlbum",
+   "iri": "https://schema.org/SpokenWordAlbum"
+  },
+  {
+   "name": "SportingGoodsStore",
+   "iri": "https://schema.org/SportingGoodsStore"
+  },
+  {
+   "name": "SportsActivityLocation",
+   "iri": "https://schema.org/SportsActivityLocation"
+  },
+  {
+   "name": "SportsClub",
+   "iri": "https://schema.org/SportsClub"
+  },
+  {
+   "name": "SportsEvent",
+   "iri": "https://schema.org/SportsEvent"
+  },
+  {
+   "name": "SportsOrganization",
+   "iri": "https://schema.org/SportsOrganization"
+  },
+  {
+   "name": "SportsTeam",
+   "iri": "https://schema.org/SportsTeam"
+  },
+  {
+   "name": "SpreadsheetDigitalDocument",
+   "iri": "https://schema.org/SpreadsheetDigitalDocument"
+  },
+  {
+   "name": "StadiumOrArena",
+   "iri": "https://schema.org/StadiumOrArena"
+  },
+  {
+   "name": "StagesHealthAspect",
+   "iri": "https://schema.org/StagesHealthAspect"
+  },
+  {
+   "name": "State",
+   "iri": "https://schema.org/State"
+  },
+  {
+   "name": "StatisticalPopulation",
+   "iri": "https://schema.org/StatisticalPopulation"
+  },
+  {
+   "name": "StatusEnumeration",
+   "iri": "https://schema.org/StatusEnumeration"
+  },
+  {
+   "name": "SteeringPositionValue",
+   "iri": "https://schema.org/SteeringPositionValue"
+  },
+  {
+   "name": "Store",
+   "iri": "https://schema.org/Store"
+  },
+  {
+   "name": "StoreCreditRefund",
+   "iri": "https://schema.org/StoreCreditRefund"
+  },
+  {
+   "name": "StrengthTraining",
+   "iri": "https://schema.org/StrengthTraining"
+  },
+  {
+   "name": "StructuredValue",
+   "iri": "https://schema.org/StructuredValue"
+  },
+  {
+   "name": "StudioAlbum",
+   "iri": "https://schema.org/StudioAlbum"
+  },
+  {
+   "name": "SubscribeAction",
+   "iri": "https://schema.org/SubscribeAction"
+  },
+  {
+   "name": "Substance",
+   "iri": "https://schema.org/Substance"
+  },
+  {
+   "name": "SubwayStation",
+   "iri": "https://schema.org/SubwayStation"
+  },
+  {
+   "name": "Suite",
+   "iri": "https://schema.org/Suite"
+  },
+  {
+   "name": "Sunday",
+   "iri": "https://schema.org/Sunday"
+  },
+  {
+   "name": "SuperficialAnatomy",
+   "iri": "https://schema.org/SuperficialAnatomy"
+  },
+  {
+   "name": "Surgical",
+   "iri": "https://schema.org/Surgical"
+  },
+  {
+   "name": "SurgicalProcedure",
+   "iri": "https://schema.org/SurgicalProcedure"
+  },
+  {
+   "name": "SuspendAction",
+   "iri": "https://schema.org/SuspendAction"
+  },
+  {
+   "name": "Suspended",
+   "iri": "https://schema.org/Suspended"
+  },
+  {
+   "name": "SymptomsHealthAspect",
+   "iri": "https://schema.org/SymptomsHealthAspect"
+  },
+  {
+   "name": "Synagogue",
+   "iri": "https://schema.org/Synagogue"
+  },
+  {
+   "name": "TVClip",
+   "iri": "https://schema.org/TVClip"
+  },
+  {
+   "name": "TVEpisode",
+   "iri": "https://schema.org/TVEpisode"
+  },
+  {
+   "name": "TVSeason",
+   "iri": "https://schema.org/TVSeason"
+  },
+  {
+   "name": "TVSeries",
+   "iri": "https://schema.org/TVSeries"
+  },
+  {
+   "name": "Table",
+   "iri": "https://schema.org/Table"
+  },
+  {
+   "name": "TakeAction",
+   "iri": "https://schema.org/TakeAction"
+  },
+  {
+   "name": "TattooParlor",
+   "iri": "https://schema.org/TattooParlor"
+  },
+  {
+   "name": "Taxi",
+   "iri": "https://schema.org/Taxi"
+  },
+  {
+   "name": "TaxiReservation",
+   "iri": "https://schema.org/TaxiReservation"
+  },
+  {
+   "name": "TaxiService",
+   "iri": "https://schema.org/TaxiService"
+  },
+  {
+   "name": "TaxiStand",
+   "iri": "https://schema.org/TaxiStand"
+  },
+  {
+   "name": "TaxiVehicleUsage",
+   "iri": "https://schema.org/TaxiVehicleUsage"
+  },
+  {
+   "name": "TechArticle",
+   "iri": "https://schema.org/TechArticle"
+  },
+  {
+   "name": "TelevisionChannel",
+   "iri": "https://schema.org/TelevisionChannel"
+  },
+  {
+   "name": "TelevisionStation",
+   "iri": "https://schema.org/TelevisionStation"
+  },
+  {
+   "name": "TennisComplex",
+   "iri": "https://schema.org/TennisComplex"
+  },
+  {
+   "name": "Terminated",
+   "iri": "https://schema.org/Terminated"
+  },
+  {
+   "name": "Text",
+   "iri": "https://schema.org/Text"
+  },
+  {
+   "name": "TextDigitalDocument",
+   "iri": "https://schema.org/TextDigitalDocument"
+  },
+  {
+   "name": "TheaterEvent",
+   "iri": "https://schema.org/TheaterEvent"
+  },
+  {
+   "name": "TheaterGroup",
+   "iri": "https://schema.org/TheaterGroup"
+  },
+  {
+   "name": "Therapeutic",
+   "iri": "https://schema.org/Therapeutic"
+  },
+  {
+   "name": "TherapeuticProcedure",
+   "iri": "https://schema.org/TherapeuticProcedure"
+  },
+  {
+   "name": "Thesis",
+   "iri": "https://schema.org/Thesis"
+  },
+  {
+   "name": "Thing",
+   "iri": "https://schema.org/Thing"
+  },
+  {
+   "name": "Throat",
+   "iri": "https://schema.org/Throat"
+  },
+  {
+   "name": "Thursday",
+   "iri": "https://schema.org/Thursday"
+  },
+  {
+   "name": "Ticket",
+   "iri": "https://schema.org/Ticket"
+  },
+  {
+   "name": "TieAction",
+   "iri": "https://schema.org/TieAction"
+  },
+  {
+   "name": "Time",
+   "iri": "https://schema.org/Time"
+  },
+  {
+   "name": "TipAction",
+   "iri": "https://schema.org/TipAction"
+  },
+  {
+   "name": "TireShop",
+   "iri": "https://schema.org/TireShop"
+  },
+  {
+   "name": "TollFree",
+   "iri": "https://schema.org/TollFree"
+  },
+  {
+   "name": "TouristAttraction",
+   "iri": "https://schema.org/TouristAttraction"
+  },
+  {
+   "name": "TouristDestination",
+   "iri": "https://schema.org/TouristDestination"
+  },
+  {
+   "name": "TouristInformationCenter",
+   "iri": "https://schema.org/TouristInformationCenter"
+  },
+  {
+   "name": "TouristTrip",
+   "iri": "https://schema.org/TouristTrip"
+  },
+  {
+   "name": "Toxicologic",
+   "iri": "https://schema.org/Toxicologic"
+  },
+  {
+   "name": "ToyStore",
+   "iri": "https://schema.org/ToyStore"
+  },
+  {
+   "name": "TrackAction",
+   "iri": "https://schema.org/TrackAction"
+  },
+  {
+   "name": "TradeAction",
+   "iri": "https://schema.org/TradeAction"
+  },
+  {
+   "name": "TraditionalChinese",
+   "iri": "https://schema.org/TraditionalChinese"
+  },
+  {
+   "name": "TrainReservation",
+   "iri": "https://schema.org/TrainReservation"
+  },
+  {
+   "name": "TrainStation",
+   "iri": "https://schema.org/TrainStation"
+  },
+  {
+   "name": "TrainTrip",
+   "iri": "https://schema.org/TrainTrip"
+  },
+  {
+   "name": "TransferAction",
+   "iri": "https://schema.org/TransferAction"
+  },
+  {
+   "name": "TransitMap",
+   "iri": "https://schema.org/TransitMap"
+  },
+  {
+   "name": "TravelAction",
+   "iri": "https://schema.org/TravelAction"
+  },
+  {
+   "name": "TravelAgency",
+   "iri": "https://schema.org/TravelAgency"
+  },
+  {
+   "name": "TreatmentIndication",
+   "iri": "https://schema.org/TreatmentIndication"
+  },
+  {
+   "name": "TreatmentsHealthAspect",
+   "iri": "https://schema.org/TreatmentsHealthAspect"
+  },
+  {
+   "name": "Trip",
+   "iri": "https://schema.org/Trip"
+  },
+  {
+   "name": "TripleBlindedTrial",
+   "iri": "https://schema.org/TripleBlindedTrial"
+  },
+  {
+   "name": "True",
+   "iri": "https://schema.org/True"
+  },
+  {
+   "name": "Tuesday",
+   "iri": "https://schema.org/Tuesday"
+  },
+  {
+   "name": "TypeAndQuantityNode",
+   "iri": "https://schema.org/TypeAndQuantityNode"
+  },
+  {
+   "name": "TypesHealthAspect",
+   "iri": "https://schema.org/TypesHealthAspect"
+  },
+  {
+   "name": "UKNonprofitType",
+   "iri": "https://schema.org/UKNonprofitType"
+  },
+  {
+   "name": "UKTrust",
+   "iri": "https://schema.org/UKTrust"
+  },
+  {
+   "name": "URL",
+   "iri": "https://schema.org/URL"
+  },
+  {
+   "name": "USNonprofitType",
+   "iri": "https://schema.org/USNonprofitType"
+  },
+  {
+   "name": "Ultrasound",
+   "iri": "https://schema.org/Ultrasound"
+  },
+  {
+   "name": "UnRegisterAction",
+   "iri": "https://schema.org/UnRegisterAction"
+  },
+  {
+   "name": "UnemploymentSupport",
+   "iri": "https://schema.org/UnemploymentSupport"
+  },
+  {
+   "name": "UnincorporatedAssociationCharity",
+   "iri": "https://schema.org/UnincorporatedAssociationCharity"
+  },
+  {
+   "name": "UnitPriceSpecification",
+   "iri": "https://schema.org/UnitPriceSpecification"
+  },
+  {
+   "name": "UnofficialLegalValue",
+   "iri": "https://schema.org/UnofficialLegalValue"
+  },
+  {
+   "name": "UpdateAction",
+   "iri": "https://schema.org/UpdateAction"
+  },
+  {
+   "name": "Urologic",
+   "iri": "https://schema.org/Urologic"
+  },
+  {
+   "name": "UsageOrScheduleHealthAspect",
+   "iri": "https://schema.org/UsageOrScheduleHealthAspect"
+  },
+  {
+   "name": "UseAction",
+   "iri": "https://schema.org/UseAction"
+  },
+  {
+   "name": "UsedCondition",
+   "iri": "https://schema.org/UsedCondition"
+  },
+  {
+   "name": "UserBlocks",
+   "iri": "https://schema.org/UserBlocks"
+  },
+  {
+   "name": "UserCheckins",
+   "iri": "https://schema.org/UserCheckins"
+  },
+  {
+   "name": "UserComments",
+   "iri": "https://schema.org/UserComments"
+  },
+  {
+   "name": "UserDownloads",
+   "iri": "https://schema.org/UserDownloads"
+  },
+  {
+   "name": "UserInteraction",
+   "iri": "https://schema.org/UserInteraction"
+  },
+  {
+   "name": "UserLikes",
+   "iri": "https://schema.org/UserLikes"
+  },
+  {
+   "name": "UserPageVisits",
+   "iri": "https://schema.org/UserPageVisits"
+  },
+  {
+   "name": "UserPlays",
+   "iri": "https://schema.org/UserPlays"
+  },
+  {
+   "name": "UserPlusOnes",
+   "iri": "https://schema.org/UserPlusOnes"
+  },
+  {
+   "name": "UserReview",
+   "iri": "https://schema.org/UserReview"
+  },
+  {
+   "name": "UserTweets",
+   "iri": "https://schema.org/UserTweets"
+  },
+  {
+   "name": "VeganDiet",
+   "iri": "https://schema.org/VeganDiet"
+  },
+  {
+   "name": "VegetarianDiet",
+   "iri": "https://schema.org/VegetarianDiet"
+  },
+  {
+   "name": "Vehicle",
+   "iri": "https://schema.org/Vehicle"
+  },
+  {
+   "name": "Vein",
+   "iri": "https://schema.org/Vein"
+  },
+  {
+   "name": "VenueMap",
+   "iri": "https://schema.org/VenueMap"
+  },
+  {
+   "name": "Vessel",
+   "iri": "https://schema.org/Vessel"
+  },
+  {
+   "name": "VeterinaryCare",
+   "iri": "https://schema.org/VeterinaryCare"
+  },
+  {
+   "name": "VideoGallery",
+   "iri": "https://schema.org/VideoGallery"
+  },
+  {
+   "name": "VideoGame",
+   "iri": "https://schema.org/VideoGame"
+  },
+  {
+   "name": "VideoGameClip",
+   "iri": "https://schema.org/VideoGameClip"
+  },
+  {
+   "name": "VideoGameSeries",
+   "iri": "https://schema.org/VideoGameSeries"
+  },
+  {
+   "name": "VideoObject",
+   "iri": "https://schema.org/VideoObject"
+  },
+  {
+   "name": "ViewAction",
+   "iri": "https://schema.org/ViewAction"
+  },
+  {
+   "name": "VinylFormat",
+   "iri": "https://schema.org/VinylFormat"
+  },
+  {
+   "name": "VirtualLocation",
+   "iri": "https://schema.org/VirtualLocation"
+  },
+  {
+   "name": "Virus",
+   "iri": "https://schema.org/Virus"
+  },
+  {
+   "name": "VisualArtsEvent",
+   "iri": "https://schema.org/VisualArtsEvent"
+  },
+  {
+   "name": "VisualArtwork",
+   "iri": "https://schema.org/VisualArtwork"
+  },
+  {
+   "name": "VitalSign",
+   "iri": "https://schema.org/VitalSign"
+  },
+  {
+   "name": "Volcano",
+   "iri": "https://schema.org/Volcano"
+  },
+  {
+   "name": "VoteAction",
+   "iri": "https://schema.org/VoteAction"
+  },
+  {
+   "name": "WPAdBlock",
+   "iri": "https://schema.org/WPAdBlock"
+  },
+  {
+   "name": "WPFooter",
+   "iri": "https://schema.org/WPFooter"
+  },
+  {
+   "name": "WPHeader",
+   "iri": "https://schema.org/WPHeader"
+  },
+  {
+   "name": "WPSideBar",
+   "iri": "https://schema.org/WPSideBar"
+  },
+  {
+   "name": "WantAction",
+   "iri": "https://schema.org/WantAction"
+  },
+  {
+   "name": "WarrantyPromise",
+   "iri": "https://schema.org/WarrantyPromise"
+  },
+  {
+   "name": "WarrantyScope",
+   "iri": "https://schema.org/WarrantyScope"
+  },
+  {
+   "name": "WatchAction",
+   "iri": "https://schema.org/WatchAction"
+  },
+  {
+   "name": "Waterfall",
+   "iri": "https://schema.org/Waterfall"
+  },
+  {
+   "name": "WearAction",
+   "iri": "https://schema.org/WearAction"
+  },
+  {
+   "name": "WebAPI",
+   "iri": "https://schema.org/WebAPI"
+  },
+  {
+   "name": "WebApplication",
+   "iri": "https://schema.org/WebApplication"
+  },
+  {
+   "name": "WebContent",
+   "iri": "https://schema.org/WebContent"
+  },
+  {
+   "name": "WebPage",
+   "iri": "https://schema.org/WebPage"
+  },
+  {
+   "name": "WebPageElement",
+   "iri": "https://schema.org/WebPageElement"
+  },
+  {
+   "name": "WebSite",
+   "iri": "https://schema.org/WebSite"
+  },
+  {
+   "name": "Wednesday",
+   "iri": "https://schema.org/Wednesday"
+  },
+  {
+   "name": "WesternConventional",
+   "iri": "https://schema.org/WesternConventional"
+  },
+  {
+   "name": "Wholesale",
+   "iri": "https://schema.org/Wholesale"
+  },
+  {
+   "name": "WholesaleStore",
+   "iri": "https://schema.org/WholesaleStore"
+  },
+  {
+   "name": "WinAction",
+   "iri": "https://schema.org/WinAction"
+  },
+  {
+   "name": "Winery",
+   "iri": "https://schema.org/Winery"
+  },
+  {
+   "name": "Withdrawn",
+   "iri": "https://schema.org/Withdrawn"
+  },
+  {
+   "name": "WorkBasedProgram",
+   "iri": "https://schema.org/WorkBasedProgram"
+  },
+  {
+   "name": "WorkersUnion",
+   "iri": "https://schema.org/WorkersUnion"
+  },
+  {
+   "name": "WriteAction",
+   "iri": "https://schema.org/WriteAction"
+  },
+  {
+   "name": "WritePermission",
+   "iri": "https://schema.org/WritePermission"
+  },
+  {
+   "name": "XPathType",
+   "iri": "https://schema.org/XPathType"
+  },
+  {
+   "name": "XRay",
+   "iri": "https://schema.org/XRay"
+  },
+  {
+   "name": "ZoneBoardingPolicy",
+   "iri": "https://schema.org/ZoneBoardingPolicy"
+  },
+  {
+   "name": "Zoo",
+   "iri": "https://schema.org/Zoo"
+  }
+ ]
+}
