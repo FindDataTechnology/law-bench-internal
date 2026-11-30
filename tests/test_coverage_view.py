@@ -56,7 +56,8 @@ def test_denominator_excludes_relationships_and_assets(conn):
     _unit(conn, "company", "c2")
     _unit(conn, "clause", "a1")
     _unit(conn, "clause", "a2")
-    _unit(conn, "belongs_to", "r1")            # relationship kind: not an entity
+    authoring.authoring_create_relationship(conn, domain_key="legal", kind="belongs_to",
+                                            from_key="c1", to_key="c2", body="r1", operator="t")
     _unit(conn, "fact", "f1")
     conn.execute(
         "INSERT INTO asset_publications (domain_id, asset_kind, version, digest, shape_version,"
@@ -76,15 +77,19 @@ def test_denominator_excludes_relationships_and_assets(conn):
     assert cov["basis"] == "template_entity_types"
 
 
-def test_all_deliberate_is_not_applicable(conn, monkeypatch):
+def test_all_deliberate_is_not_applicable(conn):
     # domain whose whole universe is deliberate -> denominator 0, ratio None
-    conn.execute("UPDATE domains SET key='fd-observatory' WHERE key='legal'")
-    conn.execute("UPDATE knowledge_units SET namespace='fd-observatory'")
-    conn.commit()
-    conn.execute("UPDATE ontology_templates SET schema=%s WHERE name='tpl-cov'",
-                 (json.dumps({"entity_types": ["concept"], "relationship_kinds": ["part_of"]}),))
-    conn.commit()
-    _unit(conn, "concept", "v1")
+    t = templates.create_template(conn=conn, name="tpl-obs",
+                                  schema={"entity_types": ["concept"], "concept_structures": {},
+                                          "relationship_kinds": ["belongs_to"],
+                                          "tier_vocabulary": list(TIERS),
+                                          "sensitivity_vocabulary": list(SENSITIVITY_LEVELS),
+                                          "corpus_declaration": {}}, created_by="t")
+    workspaces.instantiate_domain(conn=conn, key="fd-observatory", name="观测",
+                                  template_name="tpl-obs", template_version=t["version"],
+                                  created_by="t")
+    authoring.authoring_create_unit(conn, domain_key="fd-observatory", kind="concept",
+                                    external_key="v1", body="b", operator="t")
     cov = coverage_view.domain_coverage(
         conn, domain=workspaces.get_domain(conn, domain_key="fd-observatory"))
     assert cov["denominator"] == 0 and cov["ratio"] is None
