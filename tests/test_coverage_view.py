@@ -11,7 +11,7 @@ from src.eval.store import ensure_schema
 
 
 def _schema():
-    return {"entity_types": ["company", "clause"], "concept_structures": {},
+    return {"entity_types": ["company", "clause", "fact"], "concept_structures": {},
             "relationship_kinds": ["belongs_to"], "tier_vocabulary": list(TIERS),
             "sensitivity_vocabulary": list(SENSITIVITY_LEVELS),
             "corpus_declaration": {}}

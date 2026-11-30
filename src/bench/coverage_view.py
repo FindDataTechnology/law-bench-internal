@@ -75,8 +75,11 @@ def domain_coverage(conn: Any, *, domain: dict) -> dict:
             deliberate_map[f"{r['kind']}:{r['external_key']}"] = reason
             by_kind[r["kind"]] = by_kind.get(r["kind"], 0) + 1
 
+    # Deliberate entities leave the universe entirely: they are neither a gap nor
+    # a denominator entry (design D2 rule 4).
+    scored = [e for e in entities if e not in deliberate_map]
     ledger = sa.coverage_from_domain(
-        conn, domain_key=domain["key"], entities=entities, deliberate=deliberate_map,
+        conn, domain_key=domain["key"], entities=scored,
     )
 
     per_standard: dict[str, int] = {}
@@ -84,13 +87,13 @@ def domain_coverage(conn: Any, *, domain: dict) -> dict:
         if a.get("standard") and a.get("entity") in set(entities):
             per_standard[a["standard"]] = per_standard.get(a["standard"], 0) + 1
 
-    denominator = ledger["denominator"]
+    denominator = ledger["denominator"]  # already excludes deliberate
     return {
         "basis": BASIS,
         "aligned": len(ledger["aligned"]),
         "denominator": denominator,
         "ratio": round(ledger["coverage"], 4) if denominator else None,
-        "deliberate": {"count": len(ledger["deliberate_not_aligned"]),
+        "deliberate": {"count": len(deliberate_map),
                        "by_kind": dict(sorted(by_kind.items()))},
         "unaligned_gap": sorted(ledger["unaligned"]),
         "stale": sorted(ledger["stale"]),
