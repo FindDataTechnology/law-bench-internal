@@ -83,7 +83,10 @@ def main(argv=None) -> int:
     for c in iso["countries"]:
         add("country", c["alpha2"].lower(), c["name"], "ISO-3166-1")
     for p in gb26["provinces"]:
-        add("place", p["code"], p["name"], "GB-T-2260")
+        # prefix 'p' so provincial codes (e.g. '12') cannot collide with GB/T 4754
+        # industry 2-digit codes ('12') in the same domain — manifest identity is
+        # external_key, so two kinds sharing a bare code corrupts the publication.
+        add("place", "p" + p["code"], p["name"], "GB-T-2260")
     for i in gb47["industries"]:
         add("industry", i["code"], i["name"], "GB-T-4754")
     for t in sorted({a["our_type"] for a in schemaorg["alignments"]}
@@ -94,6 +97,32 @@ def main(argv=None) -> int:
     for u in plan["new"]:
         authoring.authoring_create_unit(conn, domain_key=args.domain, kind=u["kind"], external_key=u["external_key"],
             body=u["body"], operator="import:standards", provenance=u["provenance"])
+    conn.commit()
+
+    # 2b. GB/T 4754 industry hierarchy as part_of edges (门→大→中→小), so the
+    # relationship graph has real structure. Derived deterministically from the
+    # code sequence (letter=门, 2-digit=大类, 3=中类, 4=小类).
+    men = da = zh = None
+    edges = []
+    for it in gb47["industries"]:
+        c = it["code"]
+        if c.isalpha():
+            men, da, zh = c, None, None
+        elif len(c) == 2:
+            if men: edges.append((c, men))
+            da, zh = c, None
+        elif len(c) == 3:
+            if da: edges.append((c, da))
+            zh = c
+        elif len(c) == 4:
+            if zh: edges.append((c, zh))
+    for child, parent in edges:
+        try:
+            authoring.authoring_create_relationship(conn, domain_key=args.domain, kind="part_of",
+                from_key=child, to_key=parent, body=f"{child} part_of {parent}",
+                operator="import:standards")
+        except Exception:  # noqa: BLE001 - endpoint may be absent on a partial seed
+            pass
     conn.commit()
 
     # 3. register standards
@@ -112,7 +141,7 @@ def main(argv=None) -> int:
     for c in iso["countries"]:
         align("country", c["alpha2"].lower(), "ISO-3166-1", c["alpha2"], "exact", f"{c['alpha2']}={c['name']}")
     for p in gb26["provinces"]:
-        align("place", p["code"], "GB-T-2260", p["code"], "exact", f"{p['code']}={p['name']}")
+        align("place", "p" + p["code"], "GB-T-2260", p["code"], "exact", f"{p['code']}={p['name']}")
     for i in gb47["industries"]:
         align("industry", i["code"], "GB-T-4754", i["code"], "exact", f"{i['code']}={i['name']}")
     for a in schemaorg["alignments"]:
