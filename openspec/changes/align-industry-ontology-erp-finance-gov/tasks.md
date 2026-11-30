@@ -2,9 +2,9 @@
 
 ## 1. 公开行业本体：取数、登记、真实术语
 
-- [ ] 1.1 ACTUS 词表取数（actusfrf/actus-dictionary，CC-BY-SA-4.0）→ `data/standard_alignment/actus_*.json`，登记为标准 `ACTUS`；验证：文件入库、术语 id 真实、单测/校验通过。
+- [x] 1.1 ACTUS 取数+登记：真实 `actus_dictionary.json`（32 合约类型+124 术语+states/events，CC-BY-SA-4.0），登记 `ACTUS`；loader 已加载并临时库验证（concept 4049/standard 9/alignment 6026）。
 - [ ] 1.2 ISO 20022 报文模型取真实结构（Apache 模型仓库）→ 登记 `ISO-20022`（只存结构 id/名称，不 embed 全文）；验证：关键报文(pain.001/pacs.008/camt.053)元素可解析。
-- [ ] 1.3 UBL（oasis-tcs/ubl, OASIS）与 EU Core Vocabularies（joinup, CC BY 4.0：Business/Person/Location/PublicOrganisation/PublicService）取术语；验证：来源 URI+许可记录，术语入 `data/standard_alignment/`，登记为 `UBL` / `EU-Core-*`。
+- [ ] 1.3 UBL 已取（`ubl_entities.json` 2221 实体,OASIS,登记 `UBL`）；EU Core Vocabularies(joinup,CC BY 4.0) 待取数与登记。
 - [ ] 1.4 受限本体（UNSPSC/GS1）只建 crosswalk 骨架，不 embed 正文；验证：只产生映射行。
 
 ## 2. 金融域（finance-market）对齐 + 实例化
@@ -49,6 +49,8 @@
 - [ ] 8.2 `openspec validate align-industry-ontology-erp-finance-gov --strict` 绿。
 
 ## Workflow follow-up
+
+- **2026-11-30 状态**：公开本体 ACTUS/UBL 已取数登记并入 loader（临时库验证绿，提交 main 491d321）。生产舔入被 **cheap 集群 apiserver(100.64.0.13:6443) 拒绝连接**（控制面故障）阻塞；集群恢复后 pod 内重跑 `python /app/scripts/load_standard_library.py --domain standards`（幂等）+ erp/gov 实例对齐脚本即可。
 
 - 落地后生产 smoke 对账，再 `/opsx:archive`。
 - 公开本体术语 id 与 EU Core joinup 直链需在有网环境逐条核实；中国自建项按国标结构，不声称对齐标准正文。
