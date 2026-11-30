@@ -57,6 +57,20 @@ python /app/scripts/load_standard_library.py --domain standards
 python -c "..."  # distribution.publish_domain(domain_key='standards')
 ```
 
+## 跨域引用（change cross-domain-links，2026-12-01）
+
+关系端点可以是本地键（`stock:600519`）或限定跨域引用 `<domain>/<key>`（如 `finance/stock:600519`）。
+`/` 不出现在任何既有键里，所以含 `/` 即限定引用；域前缀必须是已存在的 `domains.key`
+（解析器：`src/bench/cross_ref.py`，纯函数）。
+
+写入校验（`authoring_create_relationship`）：两端都必须可解析——本地端点须是本域活单元或待审提案，
+跨域端点须在**存在且未归档**的目标域中是活单元/待审提案；否则拒绝。历史关系从未校验，
+台账 `bench_estate_ledger` 报 `dangling_edges` / `dangling_cross_ref` / `cross_ref_to_private_domain`（`--strict` 红）。
+
+发布形态：关系 `attrs` 携带 `from_scope`/`to_scope`（本地也写）；`from_key/to_key` 原样（可含前缀）。
+消费者解析规则：在同一拉取时点、到目标域的**最新发布**解析；跨域边不隐式携带目标域内容。
+`/ontology` 形状与 shape_version 不变。
+
 ## finance 业务图（change deepen-finance-graph，2026-12-01）
 
 finance 域的 6433 条关系来自 canonical `entity_relationships`（真数据，端点全部可解析）：
