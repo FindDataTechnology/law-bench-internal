@@ -227,48 +227,6 @@ def pull_domain_ontology(
     manifest = publication.get("manifest") or {}
     domain_row = workspaces.get_domain(db, domain_key=domain_key)
 
-    # Standards + coverage projection (change redesign-facet-bench-resources):
-    # surface WHICH public standards this domain is aligned to and how much of it
-    # is covered — read from the SAME standard-alignment KUs the console/CLI use,
-    # never recomputed. Additive keys; old consumers ignore them.
-    from ...bench import standard_alignment as _sa
-
-    registry = _sa.load_registry(db, domain_key=domain_key)
-    alignments = _sa.load_alignments(db, domain_key=domain_key)
-    _per_std: dict[str, int] = {}
-    for a in alignments:
-        sid = a.get("standard")
-        if sid:
-            _per_std[sid] = _per_std.get(sid, 0) + 1
-    standards = [
-        {
-            "id": sid,
-            "edition": (registry.get(sid) or {}).get("edition"),
-            "alignments": n,
-        }
-        for sid, n in sorted(_per_std.items(), key=lambda kv: (-kv[1], kv[0]))
-    ]
-    _ent_rows = db.execute(
-        "SELECT kind, external_key FROM knowledge_units WHERE namespace=%s "
-        "AND (tags->>'deleted') IS NULL "
-        "AND kind NOT IN ('standard','standard-alignment')",
-        (domain_key,),
-    ).fetchall()
-    _entities = [f"{r['kind']}:{r['external_key']}" for r in _ent_rows]
-    _ledger = _sa.coverage_from_domain(
-        db, domain_key=domain_key, entities=_entities, threshold=0.5
-    )
-    coverage = {
-        "ratio": round(_ledger["coverage"], 4),
-        "aligned": len(_ledger["aligned"]),
-        "denominator": _ledger["denominator"],
-        "unaligned": len(_ledger["unaligned"]),
-        "deliberate_unanchored": len(_ledger["deliberate_not_aligned"]),
-        "stale": len(_ledger["stale"]),
-        "unregistered": len(_ledger["unregistered"]),
-        "as_of": publication.get("published_at"),
-    }
-
     # C5 pull footprint: record the successful pull (append-only; the consumer
     # row itself is never updated). Only a pull that actually resolved a
     # publication reaches this line — a rejected credential or a 404 above
@@ -295,14 +253,71 @@ def pull_domain_ontology(
         "digest": publication["digest"],
         "entities": manifest.get("entities") or [],
         "relationships": manifest.get("relationships") or [],
-        "standards": standards,
-        "coverage": coverage,
         "changelog": publication.get("changelog"),
     }
     if fmt == "yaml":
         body = yaml.safe_dump(payload, allow_unicode=True, sort_keys=False)
         return Response(content=body, media_type="application/x-yaml")
     return JSONResponse(content=payload)
+
+
+@read_only_router.get(
+    "/api/v1/distribution/{domain_key}/standards", name="distribution_pull_standards",
+)
+def pull_domain_standards(
+    domain_key: str,
+    request: Request,
+    db: DbConn = Depends(get_db),
+):
+    """Standards alignment + coverage summary for one domain (machine face).
+
+    Separate from ``/ontology`` on purpose: the ontology pull payload is a frozen,
+    byte-stable contract (fd-wire codes against it), so alignment/coverage is a NEW
+    additive endpoint rather than extra keys on the frozen shape. Reads the SAME
+    ``standard-alignment`` KUs the console/CLI use — never recomputed.
+
+    Auth: the same consumer-token check as the other distribution routes.
+    """
+    consumer = _authenticate_consumer(request, db, domain_key)
+    from ...bench import standard_alignment as _sa
+
+    registry = _sa.load_registry(db, domain_key=domain_key)
+    alignments = _sa.load_alignments(db, domain_key=domain_key)
+    per_std: dict[str, int] = {}
+    for a in alignments:
+        sid = a.get("standard")
+        if sid:
+            per_std[sid] = per_std.get(sid, 0) + 1
+    standards = [
+        {"id": sid, "edition": (registry.get(sid) or {}).get("edition"), "alignments": n}
+        for sid, n in sorted(per_std.items(), key=lambda kv: (-kv[1], kv[0]))
+    ]
+    ent_rows = db.execute(
+        "SELECT kind, external_key FROM knowledge_units WHERE namespace=%s "
+        "AND (tags->>'deleted') IS NULL "
+        "AND kind NOT IN ('standard','standard-alignment')",
+        (domain_key,),
+    ).fetchall()
+    entities = [f"{r['kind']}:{r['external_key']}" for r in ent_rows]
+    ledger = _sa.coverage_from_domain(db, domain_key=domain_key, entities=entities, threshold=0.5)
+
+    publication = distribution.get_publication(db, domain_key=domain_key)
+    return JSONResponse(content={
+        "domain": domain_key,
+        "publication_version": (publication or {}).get("version"),
+        "digest": (publication or {}).get("digest"),
+        "as_of": (publication or {}).get("published_at"),
+        "standards": standards,
+        "coverage": {
+            "ratio": round(ledger["coverage"], 4),
+            "aligned": len(ledger["aligned"]),
+            "denominator": ledger["denominator"],
+            "unaligned": len(ledger["unaligned"]),
+            "deliberate_unanchored": len(ledger["deliberate_not_aligned"]),
+            "stale": len(ledger["stale"]),
+            "unregistered": len(ledger["unregistered"]),
+        },
+    })
 
 
 @read_only_router.get(
