@@ -36,10 +36,10 @@ def test_fd_observatory_dry_run_then_idempotent(empty_db, mod, monkeypatch):
     assert empty_db.execute("SELECT count(*) c FROM domains").fetchone()["c"] == 0
 
     mod.main([plan])
-    assert _units(empty_db, "fd-observatory") == {"family": 12, "concept": 154}
+    assert _units(empty_db, "fd-observatory") == {"family": 12, "concept": 154, "belongs_to": 154}
 
     mod.main([plan])  # idempotent: same node counts
-    assert _units(empty_db, "fd-observatory") == {"family": 12, "concept": 154}
+    assert _units(empty_db, "fd-observatory") == {"family": 12, "concept": 154, "belongs_to": 154}
     close_shared_conn()
 
 
