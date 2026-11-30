@@ -67,7 +67,7 @@ python -c "..."  # distribution.publish_domain(domain_key='standards')
 跨域端点须在**存在且未归档**的目标域中是活单元/待审提案；否则拒绝。历史关系从未校验，
 台账 `bench_estate_ledger` 报 `dangling_edges` / `dangling_cross_ref` / `cross_ref_to_private_domain`（`--strict` 红）。
 
-发布形态：关系 `attrs` 携带 `from_scope`/`to_scope`（本地也写）；`from_key/to_key` 原样（可含前缀）。
+发布形态：关系 `attrs` 在限定引用时携带 `from_scope`/`to_scope`（本地键不写，保持跨域内容 digest 一致）；`from_key/to_key` 原样（可含前缀）。
 消费者解析规则：在同一拉取时点、到目标域的**最新发布**解析；跨域边不隐式携带目标域内容。
 `/ontology` 形状与 shape_version 不变。
 

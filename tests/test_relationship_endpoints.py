@@ -42,7 +42,8 @@ def test_local_ok_and_scope_recorded(conn):
     row = authoring.authoring_create_relationship(
         conn, domain_key="a", kind="belongs_to", from_key="c1", to_key="c2",
         body="x", operator="t")
-    assert row["attrs"]["from_scope"] == "a" and row["attrs"]["to_scope"] == "a"
+    # local endpoints do not carry scope attrs (content purity across domains)
+    assert "from_scope" not in row["attrs"] and "to_scope" not in row["attrs"]
 
 
 def test_cross_domain_ok(conn):

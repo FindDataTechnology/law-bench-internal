@@ -29,8 +29,8 @@ external_key（允许再含 `:`）。纯函数 `parse_ref(ref, known_domains) ->
   `authoring_live_keys`。目标域不存在 → 拒绝；目标域私有/归档 → 按 D4 处理。
 理由：历史数据可能有悬空边（从未校验），一步切成拒绝会让调用方突然报错且无法解释历史。
 
-**D3 发布形态 additive。** 关系 entry 保持 `external_key/body/attrs` 不变；`attrs` 增加
-`from_scope/to_scope`（本地键时等于本域，显式写出来便于消费者解析）；`from_key/to_key` 原样
+**D3 发布形态 additive。** 关系 entry 保持 `external_key/body/attrs` 不变；`attrs` 仅在限定引用时增加
+`from_scope/to_scope`（本地键不写：本地即本域，写进去会让两个域的相同内容 digest 不同）；`from_key/to_key` 原样
 （可能含 `domain/` 前缀）。不改 shape_version（新增 attrs 不改变 entry 键集）。
 
 **D4 可见性与归档。**

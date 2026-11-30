@@ -1163,10 +1163,15 @@ def authoring_create_relationship(
     external_key = relationship_external_key(from_key=from_key, kind=kind, to_key=to_key)
     merged_attrs = dict(attrs or {})
     merged_attrs.update(
-        {"from": from_key, "to": to_key, "from_key": from_key, "to_key": to_key,
-         "from_scope": from_scope or domain["key"],
-         "to_scope": to_scope or domain["key"]}
+        {"from": from_key, "to": to_key, "from_key": from_key, "to_key": to_key}
     )
+    # Scope attrs only for qualified refs: a bare key is local by construction, and
+    # writing the domain key into every local edge would make identical content in
+    # two domains digest differently (manifest purity).
+    if from_scope:
+        merged_attrs["from_scope"] = from_scope
+    if to_scope:
+        merged_attrs["to_scope"] = to_scope
     return _create_unit(
         conn,
         domain=domain,

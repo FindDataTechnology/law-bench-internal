@@ -214,7 +214,13 @@ def test_relationship_kind_gated_against_relationship_kinds_vocab(db_conn):
     assert event_count(db_conn, domain["id"]) == 0
 
     # positive control: an in-vocab relationship lands with the deterministic
-    # external key and structured endpoints (the gate uses the right vocab)
+    # external key and structured endpoints (the gate uses the right vocab).
+    # Endpoints must exist now (change cross-domain-links).
+    for key, name in (("co-1", "公司一"), ("co-2", "公司二")):
+        authoring.authoring_create_unit(
+            db_conn, domain_key="dom-vocab-rel", kind="company",
+            external_key=key, body=name, operator="expert-1",
+        )
     rel = authoring.authoring_create_relationship(
         db_conn,
         domain_key="dom-vocab-rel",
