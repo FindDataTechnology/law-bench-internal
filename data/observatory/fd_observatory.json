@@ -1,0 +1,4086 @@
+{
+ "domain": "fd-observatory",
+ "name": "fd-open-data 观测",
+ "template": "fd-open-data-observatory",
+ "entity_types": [
+  "concept",
+  "family"
+ ],
+ "relationship_kinds": [
+  "belongs_to"
+ ],
+ "operator": "ops:fd-open-data",
+ "units": [
+  {
+   "kind": "family",
+   "external_key": "agriculture_food",
+   "body": "农业与食品 (Agriculture & Food)",
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "family:agriculture_food"
+   }
+  },
+  {
+   "kind": "family",
+   "external_key": "climate_environment",
+   "body": "气候与环境 (Climate & Environment)",
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "family:climate_environment"
+   }
+  },
+  {
+   "kind": "family",
+   "external_key": "commodities_energy",
+   "body": "大宗与能源 (Commodities & Energy)",
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "family:commodities_energy"
+   }
+  },
+  {
+   "kind": "family",
+   "external_key": "finance",
+   "body": "金融 (Finance)",
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "family:finance"
+   }
+  },
+  {
+   "kind": "family",
+   "external_key": "industry_assets",
+   "body": "行业与资产 (Industry & Assets)",
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "family:industry_assets"
+   }
+  },
+  {
+   "kind": "family",
+   "external_key": "macro_economy",
+   "body": "宏观经济 (Macro Economy)",
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "family:macro_economy"
+   }
+  },
+  {
+   "kind": "family",
+   "external_key": "market_price",
+   "body": "市场与价格 (Market & Price)",
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "family:market_price"
+   }
+  },
+  {
+   "kind": "family",
+   "external_key": "media_entertainment",
+   "body": "文娱 (Media & Entertainment)",
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "family:media_entertainment"
+   }
+  },
+  {
+   "kind": "family",
+   "external_key": "organization_document",
+   "body": "组织与文档 (Organization & Document)",
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "family:organization_document"
+   }
+  },
+  {
+   "kind": "family",
+   "external_key": "research",
+   "body": "研究 (Research)",
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "family:research"
+   }
+  },
+  {
+   "kind": "family",
+   "external_key": "restaurant",
+   "body": "餐饮 (Restaurant)",
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "family:restaurant"
+   }
+  },
+  {
+   "kind": "family",
+   "external_key": "trade_logistics",
+   "body": "贸易与物流 (Trade & Logistics)",
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "family:trade_logistics"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "industry.monthly_operation_metric",
+   "body": "industry.monthly_operation_metric",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "count",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "industry_assets"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "industry.monthly_operation_metric"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "emission.co2",
+   "body": "emission.co2",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "gigagram",
+    "measure": "value",
+    "frequency": "yearly",
+    "family": "climate_environment"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "emission.co2"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "infrastructure.urban_rural_construction",
+   "body": "infrastructure.urban_rural_construction",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "string",
+    "measure": "value",
+    "frequency": "yearly",
+    "family": "industry_assets"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "infrastructure.urban_rural_construction"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "commodity.price",
+   "body": "commodity.price",
+   "attrs": {
+    "entity_type": "industry",
+    "unit": "currency_cny",
+    "measure": "price",
+    "frequency": "daily",
+    "family": "commodities_energy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "commodity.price"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "commodity.avg_price",
+   "body": "commodity.avg_price",
+   "attrs": {
+    "entity_type": "industry",
+    "unit": "currency_cny",
+    "measure": "price",
+    "frequency": "daily",
+    "family": "commodities_energy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "commodity.avg_price"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "commodity.volume",
+   "body": "commodity.volume",
+   "attrs": {
+    "entity_type": "industry",
+    "unit": "string",
+    "measure": "volume",
+    "frequency": "daily",
+    "family": "commodities_energy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "commodity.volume"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "economic.exchange_rate",
+   "body": "economic.exchange_rate",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "rate",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "macro_economy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "economic.exchange_rate"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "trade.flow_value",
+   "body": "trade.flow_value",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "usd",
+    "measure": "value",
+    "frequency": "annual",
+    "family": "trade_logistics"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "trade.flow_value"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "animal_disease.outbreaks",
+   "body": "animal_disease.outbreaks",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "count",
+    "measure": "value",
+    "frequency": "weekly",
+    "family": "agriculture_food"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "animal_disease.outbreaks"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "document.title",
+   "body": "document.title",
+   "attrs": {
+    "entity_type": "organization",
+    "unit": "string",
+    "measure": "value",
+    "frequency": "on_demand",
+    "family": "organization_document"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "document.title"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "economic.series_title",
+   "body": "economic.series_title",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "string",
+    "measure": "value",
+    "frequency": "quarterly",
+    "family": "macro_economy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "economic.series_title"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "organization.name",
+   "body": "organization.name",
+   "attrs": {
+    "entity_type": "organization",
+    "unit": "string",
+    "measure": "value",
+    "frequency": "on_demand",
+    "family": "organization_document"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "organization.name"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "entertainment.box_office_gross",
+   "body": "entertainment.box_office_gross",
+   "attrs": {
+    "entity_type": "movie",
+    "unit": "usd",
+    "measure": "value",
+    "frequency": "weekly",
+    "family": "media_entertainment"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "entertainment.box_office_gross"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "entertainment.game_online_population",
+   "body": "entertainment.game_online_population",
+   "attrs": {
+    "entity_type": "product",
+    "unit": "players",
+    "measure": "ccu",
+    "frequency": "daily",
+    "family": "media_entertainment"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "entertainment.game_online_population"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "price.coffee.ico.daily",
+   "body": "price.coffee.ico.daily",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "us_cents_per_lb",
+    "measure": "value",
+    "frequency": "daily",
+    "family": "market_price"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "price.coffee.ico.daily"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "banking.credit_rating",
+   "body": "banking.credit_rating",
+   "attrs": {
+    "entity_type": "bank",
+    "unit": "rating_grade",
+    "measure": "rating",
+    "frequency": "irregular",
+    "family": "finance"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "banking.credit_rating"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "energy.electricity_actual",
+   "body": "energy.electricity_actual",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "MW",
+    "measure": "value",
+    "frequency": "hourly",
+    "family": "commodities_energy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "energy.electricity_actual"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "trade.tariff_rate",
+   "body": "trade.tariff_rate",
+   "attrs": {
+    "entity_type": "product",
+    "unit": "percent",
+    "measure": "rate",
+    "frequency": "annual",
+    "family": "trade_logistics"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "trade.tariff_rate"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "industry.vehicle_market_analysis",
+   "body": "industry.vehicle_market_analysis",
+   "attrs": {
+    "entity_type": "industry",
+    "unit": "string",
+    "measure": "text",
+    "frequency": "daily",
+    "family": "industry_assets"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "industry.vehicle_market_analysis"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "industry.report_title",
+   "body": "industry.report_title",
+   "attrs": {
+    "entity_type": "industry",
+    "unit": "string",
+    "measure": "value",
+    "frequency": "on_demand",
+    "family": "industry_assets"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "industry.report_title"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "trade.notification_id",
+   "body": "trade.notification_id",
+   "attrs": {
+    "entity_type": "organization",
+    "unit": "string",
+    "measure": "value",
+    "frequency": "daily",
+    "family": "trade_logistics"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "trade.notification_id"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "industry.monthly_operation_metric",
+   "body": "industry.monthly_operation_metric",
+   "attrs": {
+    "entity_type": "stock",
+    "unit": "twd_thousand",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "industry_assets"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "industry.monthly_operation_metric"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "infrastructure.ev_charging_power",
+   "body": "infrastructure.ev_charging_power",
+   "attrs": {
+    "entity_type": "location",
+    "unit": "kw",
+    "measure": "value",
+    "frequency": "weekly",
+    "family": "industry_assets"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "infrastructure.ev_charging_power"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "biologic.batch_release",
+   "body": "biologic.batch_release",
+   "attrs": {
+    "entity_type": "organization",
+    "unit": "string",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "agriculture_food"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "biologic.batch_release"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "hydrology.streamflow",
+   "body": "hydrology.streamflow",
+   "attrs": {
+    "entity_type": "location",
+    "unit": "cfs",
+    "measure": "value",
+    "frequency": "daily",
+    "family": "climate_environment"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "hydrology.streamflow"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "banking.issuer_credit_rating",
+   "body": "banking.issuer_credit_rating",
+   "attrs": {
+    "entity_type": "bank",
+    "unit": "grade",
+    "measure": "rating",
+    "frequency": "irregular",
+    "family": "finance"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "banking.issuer_credit_rating"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "government.obligated_amount",
+   "body": "government.obligated_amount",
+   "attrs": {
+    "entity_type": "industry",
+    "unit": "USD",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "macro_economy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "government.obligated_amount"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "disaster.affected_person",
+   "body": "disaster.affected_person",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "ten_thousand_person",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "climate_environment"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "disaster.affected_person"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "futures.dce.meal.settle.daily",
+   "body": "futures.dce.meal.settle.daily",
+   "attrs": {
+    "entity_type": "contract",
+    "unit": "cny_per_ton",
+    "measure": "price",
+    "frequency": "daily",
+    "family": "market_price"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "futures.dce.meal.settle.daily"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "futures.dce.corn.settle.daily",
+   "body": "futures.dce.corn.settle.daily",
+   "attrs": {
+    "entity_type": "contract",
+    "unit": "cny_per_ton",
+    "measure": "price",
+    "frequency": "daily",
+    "family": "market_price"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "futures.dce.corn.settle.daily"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "banking.credit_rating",
+   "body": "banking.credit_rating",
+   "attrs": {
+    "entity_type": "organization",
+    "unit": "string",
+    "measure": "text",
+    "frequency": "irregular",
+    "family": "finance"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "banking.credit_rating"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "media_work.title",
+   "body": "media_work.title",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "string",
+    "measure": "value",
+    "frequency": "daily",
+    "family": "media_entertainment"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "media_work.title"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "media.box_office",
+   "body": "media.box_office",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "万元",
+    "measure": "value",
+    "frequency": "daily",
+    "family": "media_entertainment"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "media.box_office"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "weather.temperature",
+   "body": "weather.temperature",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "celsius",
+    "measure": "value",
+    "frequency": "daily",
+    "family": "climate_environment"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "weather.temperature"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "weather.precipitation",
+   "body": "weather.precipitation",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "mm",
+    "measure": "value",
+    "frequency": "daily",
+    "family": "climate_environment"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "weather.precipitation"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "economic.index_value",
+   "body": "economic.index_value",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "index",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "macro_economy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "economic.index_value"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "economic.trade_value",
+   "body": "economic.trade_value",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "EUR",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "macro_economy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "economic.trade_value"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "hicp.eu.catering.monthly",
+   "body": "hicp.eu.catering.monthly",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "index_2015_100",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "macro_economy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "hicp.eu.catering.monthly"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "food_price.index",
+   "body": "food_price.index",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "index",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "agriculture_food"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "food_price.index"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "organization.registrations_count",
+   "body": "organization.registrations_count",
+   "attrs": {
+    "entity_type": "world",
+    "unit": "count",
+    "measure": "count",
+    "frequency": "monthly",
+    "family": "organization_document"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "organization.registrations_count"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "infrastructure.airport_count",
+   "body": "infrastructure.airport_count",
+   "attrs": {
+    "entity_type": "world",
+    "unit": "count",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "industry_assets"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "infrastructure.airport_count"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "financials.revenue",
+   "body": "financials.revenue",
+   "attrs": {
+    "entity_type": "stock",
+    "unit": "usd",
+    "measure": "value",
+    "frequency": "quarterly",
+    "family": "finance"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "financials.revenue"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "financials.operating_profit",
+   "body": "financials.operating_profit",
+   "attrs": {
+    "entity_type": "stock",
+    "unit": "usd",
+    "measure": "value",
+    "frequency": "quarterly",
+    "family": "finance"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "financials.operating_profit"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "financials.net_income",
+   "body": "financials.net_income",
+   "attrs": {
+    "entity_type": "stock",
+    "unit": "usd",
+    "measure": "value",
+    "frequency": "quarterly",
+    "family": "finance"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "financials.net_income"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "money_market.lpr",
+   "body": "money_market.lpr",
+   "attrs": {
+    "entity_type": "market",
+    "unit": "percent",
+    "measure": "rate",
+    "frequency": "monthly",
+    "family": "finance"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "money_market.lpr"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "economy.leading_indicator",
+   "body": "economy.leading_indicator",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "index",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "macro_economy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "economy.leading_indicator"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "market.margin_rz_balance",
+   "body": "market.margin_rz_balance",
+   "attrs": {
+    "entity_type": "market",
+    "unit": "currency_cny",
+    "measure": "balance",
+    "frequency": "daily",
+    "family": "market_price"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "market.margin_rz_balance"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "market.margin_rq_balance",
+   "body": "market.margin_rq_balance",
+   "attrs": {
+    "entity_type": "market",
+    "unit": "currency_cny",
+    "measure": "balance",
+    "frequency": "daily",
+    "family": "market_price"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "market.margin_rq_balance"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "market.margin_total",
+   "body": "market.margin_total",
+   "attrs": {
+    "entity_type": "market",
+    "unit": "currency_cny",
+    "measure": "balance",
+    "frequency": "daily",
+    "family": "market_price"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "market.margin_total"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "banking.penalty_amount",
+   "body": "banking.penalty_amount",
+   "attrs": {
+    "entity_type": "organization",
+    "unit": "万元",
+    "measure": "amount",
+    "frequency": "daily",
+    "family": "finance"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "banking.penalty_amount"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "economic.indicator_value",
+   "body": "economic.indicator_value",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "cny_hundred_million",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "macro_economy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "economic.indicator_value"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "procurement.notices_count",
+   "body": "procurement.notices_count",
+   "attrs": {
+    "entity_type": "world",
+    "unit": "count",
+    "measure": "count",
+    "frequency": "daily",
+    "family": "trade_logistics"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "procurement.notices_count"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "logistics.port_calls",
+   "body": "logistics.port_calls",
+   "attrs": {
+    "entity_type": "location",
+    "unit": "count",
+    "measure": "value",
+    "frequency": "daily",
+    "family": "trade_logistics"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "logistics.port_calls"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "bond.custody_and_investor_holdings",
+   "body": "bond.custody_and_investor_holdings",
+   "attrs": {
+    "entity_type": "bond_aggregate",
+    "unit": "hundred_million_cny",
+    "measure": "amount",
+    "frequency": "monthly",
+    "family": "finance"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "bond.custody_and_investor_holdings"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "metal.nonferrous_price",
+   "body": "metal.nonferrous_price",
+   "attrs": {
+    "entity_type": "industry",
+    "unit": "usd",
+    "measure": "price",
+    "frequency": "daily",
+    "family": "commodities_energy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "metal.nonferrous_price"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "research.citations",
+   "body": "research.citations",
+   "attrs": {
+    "entity_type": "work",
+    "unit": "count",
+    "measure": "count",
+    "frequency": "yearly",
+    "family": "research"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "research.citations"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "research.publications",
+   "body": "research.publications",
+   "attrs": {
+    "entity_type": "work",
+    "unit": "count",
+    "measure": "count",
+    "frequency": "yearly",
+    "family": "research"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "research.publications"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "bond.capital_instrument_yield_curve",
+   "body": "bond.capital_instrument_yield_curve",
+   "attrs": {
+    "entity_type": "bond_rating_bucket",
+    "unit": "percent",
+    "measure": "rate",
+    "frequency": "daily",
+    "family": "finance"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "bond.capital_instrument_yield_curve"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "logistics.index_value",
+   "body": "logistics.index_value",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "point_or_percent",
+    "measure": "value",
+    "frequency": "weekly",
+    "family": "trade_logistics"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "logistics.index_value"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "weather.temperature",
+   "body": "weather.temperature",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "celsius",
+    "measure": "value",
+    "frequency": "hourly",
+    "family": "climate_environment"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "weather.temperature"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "price.cpi.us.food_away_from_home",
+   "body": "price.cpi.us.food_away_from_home",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "index_1982_84_100",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "market_price"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "price.cpi.us.food_away_from_home"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "price.cpi.us.food_at_home",
+   "body": "price.cpi.us.food_at_home",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "index_1982_84_100",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "market_price"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "price.cpi.us.food_at_home"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "environment.fire_hotspot",
+   "body": "environment.fire_hotspot",
+   "attrs": {
+    "entity_type": "location",
+    "unit": "megawatt",
+    "measure": "value",
+    "frequency": "daily",
+    "family": "climate_environment"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "environment.fire_hotspot"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "economic.indicator_value",
+   "body": "economic.indicator_value",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "mixed",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "macro_economy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "economic.indicator_value"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "agriculture.supply_demand_balance",
+   "body": "agriculture.supply_demand_balance",
+   "attrs": {
+    "entity_type": "industry",
+    "unit": "mixed",
+    "measure": "value",
+    "frequency": "month",
+    "family": "agriculture_food"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "agriculture.supply_demand_balance"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "document.title",
+   "body": "document.title",
+   "attrs": {
+    "entity_type": "organization",
+    "unit": "string",
+    "measure": "value",
+    "frequency": "daily",
+    "family": "organization_document"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "document.title"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "organization.name",
+   "body": "organization.name",
+   "attrs": {
+    "entity_type": "organization",
+    "unit": "string",
+    "measure": "value",
+    "frequency": "daily",
+    "family": "organization_document"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "organization.name"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "industry.real_estate_market_analysis",
+   "body": "industry.real_estate_market_analysis",
+   "attrs": {
+    "entity_type": "industry",
+    "unit": "string",
+    "measure": "text",
+    "frequency": "daily",
+    "family": "industry_assets"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "industry.real_estate_market_analysis"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "government.policy_document",
+   "body": "government.policy_document",
+   "attrs": {
+    "entity_type": "organization",
+    "unit": "string",
+    "measure": "value",
+    "frequency": "on_demand",
+    "family": "macro_economy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "government.policy_document"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "research.publications_count",
+   "body": "research.publications_count",
+   "attrs": {
+    "entity_type": "world",
+    "unit": "count",
+    "measure": "count",
+    "frequency": "monthly",
+    "family": "research"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "research.publications_count"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "oil.supply_demand",
+   "body": "oil.supply_demand",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "variable",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "commodities_energy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "oil.supply_demand"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "asset_management.wealth_return_index",
+   "body": "asset_management.wealth_return_index",
+   "attrs": {
+    "entity_type": "market",
+    "unit": "point",
+    "measure": "index",
+    "frequency": "monthly",
+    "family": "finance"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "asset_management.wealth_return_index"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "economic.index_value",
+   "body": "economic.index_value",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "index",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "macro_economy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "economic.index_value"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "trade.mofcom_indicator",
+   "body": "trade.mofcom_indicator",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "string",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "trade_logistics"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "trade.mofcom_indicator"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "industry.monthly_operation_metric",
+   "body": "industry.monthly_operation_metric",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "mixed",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "industry_assets"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "industry.monthly_operation_metric"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "npl_transfer.weighted_overdue_days",
+   "body": "npl_transfer.weighted_overdue_days",
+   "attrs": {
+    "entity_type": "npl_transfer",
+    "unit": "day",
+    "measure": "days",
+    "frequency": "daily",
+    "family": "finance"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "npl_transfer.weighted_overdue_days"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "npl_transfer.unpaid_principal",
+   "body": "npl_transfer.unpaid_principal",
+   "attrs": {
+    "entity_type": "npl_transfer",
+    "unit": "cny",
+    "measure": "amount",
+    "frequency": "daily",
+    "family": "finance"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "npl_transfer.unpaid_principal"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "demographics.population",
+   "body": "demographics.population",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "person",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "macro_economy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "demographics.population"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "industry.report_title",
+   "body": "industry.report_title",
+   "attrs": {
+    "entity_type": "industry",
+    "unit": "string",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "industry_assets"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "industry.report_title"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "industry.monthly_operation_metric",
+   "body": "industry.monthly_operation_metric",
+   "attrs": {
+    "entity_type": "organization",
+    "unit": "string",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "industry_assets"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "industry.monthly_operation_metric"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "economic.indicator_value",
+   "body": "economic.indicator_value",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "vehicles",
+    "measure": "value",
+    "frequency": "yearly",
+    "family": "macro_economy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "economic.indicator_value"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "metal.price",
+   "body": "metal.price",
+   "attrs": {
+    "entity_type": "industry",
+    "unit": "usd",
+    "measure": "price",
+    "frequency": "daily",
+    "family": "commodities_energy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "metal.price"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "food.safety_notice",
+   "body": "food.safety_notice",
+   "attrs": {
+    "entity_type": "organization",
+    "unit": "string",
+    "measure": "value",
+    "frequency": "weekly",
+    "family": "agriculture_food"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "food.safety_notice"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "transport.monthly_ridership",
+   "body": "transport.monthly_ridership",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "count",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "trade_logistics"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "transport.monthly_ridership"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "banking.credit_funds_balance",
+   "body": "banking.credit_funds_balance",
+   "attrs": {
+    "entity_type": "institution_category",
+    "unit": "亿元",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "finance"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "banking.credit_funds_balance"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "money_market.rate",
+   "body": "money_market.rate",
+   "attrs": {
+    "entity_type": "market",
+    "unit": "percent",
+    "measure": "rate",
+    "frequency": "daily",
+    "family": "finance"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "money_market.rate"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "gas.supply_demand",
+   "body": "gas.supply_demand",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "variable",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "commodities_energy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "gas.supply_demand"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "banking.regulatory_indicator",
+   "body": "banking.regulatory_indicator",
+   "attrs": {
+    "entity_type": "organization_category",
+    "unit": "mixed",
+    "measure": "value",
+    "frequency": "quarterly",
+    "family": "finance"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "banking.regulatory_indicator"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "area.flower.rose.planted",
+   "body": "area.flower.rose.planted",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "hectare",
+    "measure": "area",
+    "frequency": "annual",
+    "family": "agriculture_food"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "area.flower.rose.planted"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "area.flower.carnation.planted",
+   "body": "area.flower.carnation.planted",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "hectare",
+    "measure": "area",
+    "frequency": "annual",
+    "family": "agriculture_food"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "area.flower.carnation.planted"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "area.flower.orchid.planted",
+   "body": "area.flower.orchid.planted",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "hectare",
+    "measure": "area",
+    "frequency": "annual",
+    "family": "agriculture_food"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "area.flower.orchid.planted"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "area.flower.chrysanthemum.planted",
+   "body": "area.flower.chrysanthemum.planted",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "hectare",
+    "measure": "area",
+    "frequency": "annual",
+    "family": "agriculture_food"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "area.flower.chrysanthemum.planted"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "area.flower.lily.planted",
+   "body": "area.flower.lily.planted",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "hectare",
+    "measure": "area",
+    "frequency": "annual",
+    "family": "agriculture_food"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "area.flower.lily.planted"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "area.flower.christmas_tree.planted",
+   "body": "area.flower.christmas_tree.planted",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "hectare",
+    "measure": "area",
+    "frequency": "annual",
+    "family": "agriculture_food"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "area.flower.christmas_tree.planted"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "area.flower.cut_foliage.planted",
+   "body": "area.flower.cut_foliage.planted",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "hectare",
+    "measure": "area",
+    "frequency": "annual",
+    "family": "agriculture_food"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "area.flower.cut_foliage.planted"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "area.flower.flowering_plant.planted",
+   "body": "area.flower.flowering_plant.planted",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "hectare",
+    "measure": "area",
+    "frequency": "annual",
+    "family": "agriculture_food"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "area.flower.flowering_plant.planted"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "area.flower.green_foliage_plant.planted",
+   "body": "area.flower.green_foliage_plant.planted",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "hectare",
+    "measure": "area",
+    "frequency": "annual",
+    "family": "agriculture_food"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "area.flower.green_foliage_plant.planted"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "commodity.price_index",
+   "body": "commodity.price_index",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "index",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "commodities_energy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "commodity.price_index"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "price.palm_oil.imf.monthly",
+   "body": "price.palm_oil.imf.monthly",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "index_2016_100",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "market_price"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "price.palm_oil.imf.monthly"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "price.sugar.imf.monthly",
+   "body": "price.sugar.imf.monthly",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "index_2016_100",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "market_price"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "price.sugar.imf.monthly"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "economic.monetary_aggregate",
+   "body": "economic.monetary_aggregate",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "cny_hundred_million",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "macro_economy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "economic.monetary_aggregate"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "trade.customs_xborder_retail",
+   "body": "trade.customs_xborder_retail",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "string",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "trade_logistics"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "trade.customs_xborder_retail"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "standard.status",
+   "body": "standard.status",
+   "attrs": {
+    "entity_type": "standard",
+    "unit": "string",
+    "measure": "value",
+    "frequency": "weekly",
+    "family": "industry_assets"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "standard.status"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "property.average_price",
+   "body": "property.average_price",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "gbp",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "industry_assets"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "property.average_price"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "emission.co2_daily",
+   "body": "emission.co2_daily",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "MtCO2_per_day",
+    "measure": "value",
+    "frequency": "daily",
+    "family": "climate_environment"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "emission.co2_daily"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "agriculture.cotton_market_report",
+   "body": "agriculture.cotton_market_report",
+   "attrs": {
+    "entity_type": "product",
+    "unit": "mixed",
+    "measure": "value",
+    "frequency": "month",
+    "family": "agriculture_food"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "agriculture.cotton_market_report"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "finance.exchange_rate",
+   "body": "finance.exchange_rate",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "cny_per_eur",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "finance"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "finance.exchange_rate"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "restaurant.rpi.index",
+   "body": "restaurant.rpi.index",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "index_100_neutral",
+    "measure": "index",
+    "frequency": "monthly",
+    "family": "restaurant"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "restaurant.rpi.index"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "restaurant.rpi.current_situation_index",
+   "body": "restaurant.rpi.current_situation_index",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "index_100_neutral",
+    "measure": "index",
+    "frequency": "monthly",
+    "family": "restaurant"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "restaurant.rpi.current_situation_index"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "restaurant.rpi.current_situation.same_store_sales",
+   "body": "restaurant.rpi.current_situation.same_store_sales",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "index_100_neutral",
+    "measure": "index",
+    "frequency": "monthly",
+    "family": "restaurant"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "restaurant.rpi.current_situation.same_store_sales"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "restaurant.rpi.current_situation.customer_traffic",
+   "body": "restaurant.rpi.current_situation.customer_traffic",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "index_100_neutral",
+    "measure": "index",
+    "frequency": "monthly",
+    "family": "restaurant"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "restaurant.rpi.current_situation.customer_traffic"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "restaurant.rpi.current_situation.labor",
+   "body": "restaurant.rpi.current_situation.labor",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "index_100_neutral",
+    "measure": "index",
+    "frequency": "monthly",
+    "family": "restaurant"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "restaurant.rpi.current_situation.labor"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "restaurant.rpi.current_situation.capital_expenditures",
+   "body": "restaurant.rpi.current_situation.capital_expenditures",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "index_100_neutral",
+    "measure": "index",
+    "frequency": "monthly",
+    "family": "restaurant"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "restaurant.rpi.current_situation.capital_expenditures"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "restaurant.rpi.expectations_index",
+   "body": "restaurant.rpi.expectations_index",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "index_100_neutral",
+    "measure": "index",
+    "frequency": "monthly",
+    "family": "restaurant"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "restaurant.rpi.expectations_index"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "restaurant.rpi.expectations.same_store_sales",
+   "body": "restaurant.rpi.expectations.same_store_sales",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "index_100_neutral",
+    "measure": "index",
+    "frequency": "monthly",
+    "family": "restaurant"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "restaurant.rpi.expectations.same_store_sales"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "restaurant.rpi.expectations.staffing",
+   "body": "restaurant.rpi.expectations.staffing",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "index_100_neutral",
+    "measure": "index",
+    "frequency": "monthly",
+    "family": "restaurant"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "restaurant.rpi.expectations.staffing"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "restaurant.rpi.expectations.capital_expenditures",
+   "body": "restaurant.rpi.expectations.capital_expenditures",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "index_100_neutral",
+    "measure": "index",
+    "frequency": "monthly",
+    "family": "restaurant"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "restaurant.rpi.expectations.capital_expenditures"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "restaurant.rpi.expectations.business_conditions",
+   "body": "restaurant.rpi.expectations.business_conditions",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "index_100_neutral",
+    "measure": "index",
+    "frequency": "monthly",
+    "family": "restaurant"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "restaurant.rpi.expectations.business_conditions"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "weather.climate_daily",
+   "body": "weather.climate_daily",
+   "attrs": {
+    "entity_type": "location",
+    "unit": "variable",
+    "measure": "value",
+    "frequency": "daily",
+    "family": "climate_environment"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "weather.climate_daily"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "energy.electricity_grid_mwh",
+   "body": "energy.electricity_grid_mwh",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "megawatt_hour",
+    "measure": "value",
+    "frequency": "hourly",
+    "family": "commodities_energy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "energy.electricity_grid_mwh"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "market.lhb_net_buy",
+   "body": "market.lhb_net_buy",
+   "attrs": {
+    "entity_type": "stock",
+    "unit": "currency_cny",
+    "measure": "amount",
+    "frequency": "daily",
+    "family": "market_price"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "market.lhb_net_buy"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "market.lhb_buy",
+   "body": "market.lhb_buy",
+   "attrs": {
+    "entity_type": "stock",
+    "unit": "currency_cny",
+    "measure": "amount",
+    "frequency": "daily",
+    "family": "market_price"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "market.lhb_buy"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "market.lhb_sell",
+   "body": "market.lhb_sell",
+   "attrs": {
+    "entity_type": "stock",
+    "unit": "currency_cny",
+    "measure": "amount",
+    "frequency": "daily",
+    "family": "market_price"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "market.lhb_sell"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "energy.electricity_generation",
+   "body": "energy.electricity_generation",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "terawatt_hour",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "commodities_energy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "energy.electricity_generation"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "energy.electricity_generation_share",
+   "body": "energy.electricity_generation_share",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "percent",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "commodities_energy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "energy.electricity_generation_share"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "bond.capital_instrument_issuance",
+   "body": "bond.capital_instrument_issuance",
+   "attrs": {
+    "entity_type": "bond",
+    "unit": "hundred_million_cny",
+    "measure": "amount",
+    "frequency": "irregular",
+    "family": "finance"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "bond.capital_instrument_issuance"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "weather.temperature",
+   "body": "weather.temperature",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "celsius",
+    "measure": "max",
+    "frequency": "daily",
+    "family": "climate_environment"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "weather.temperature"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "weather.temperature",
+   "body": "weather.temperature",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "celsius",
+    "measure": "min",
+    "frequency": "daily",
+    "family": "climate_environment"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "weather.temperature"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "weather.precipitation",
+   "body": "weather.precipitation",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "millimeter",
+    "measure": "value",
+    "frequency": "daily",
+    "family": "climate_environment"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "weather.precipitation"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "agriculture.supply_demand_balance",
+   "body": "agriculture.supply_demand_balance",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "varies_by_attribute",
+    "measure": "value",
+    "frequency": "yearly",
+    "family": "agriculture_food"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "agriculture.supply_demand_balance"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "bond.market_outstanding_and_turnover",
+   "body": "bond.market_outstanding_and_turnover",
+   "attrs": {
+    "entity_type": "bond_aggregate",
+    "unit": "hundred_million_cny",
+    "measure": "amount",
+    "frequency": "monthly",
+    "family": "finance"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "bond.market_outstanding_and_turnover"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "industry.monthly_operation_metric",
+   "body": "industry.monthly_operation_metric",
+   "attrs": {
+    "entity_type": "company",
+    "unit": "twd_thousand",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "industry_assets"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "industry.monthly_operation_metric"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "disaster.alert_level",
+   "body": "disaster.alert_level",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "string",
+    "measure": "value",
+    "frequency": "daily",
+    "family": "climate_environment"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "disaster.alert_level"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "money_market.ncd_yield_curve",
+   "body": "money_market.ncd_yield_curve",
+   "attrs": {
+    "entity_type": "market",
+    "unit": "percent",
+    "measure": "rate",
+    "frequency": "daily",
+    "family": "finance"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "money_market.ncd_yield_curve"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "economic.indicator_value",
+   "body": "economic.indicator_value",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "mixed",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "macro_economy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "economic.indicator_value"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "economic.index_value",
+   "body": "economic.index_value",
+   "attrs": {
+    "entity_type": "city",
+    "unit": "index",
+    "measure": "index",
+    "frequency": "monthly",
+    "family": "macro_economy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "economic.index_value"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "market.food_price",
+   "body": "market.food_price",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "local_currency",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "market_price"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "market.food_price"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "market.food_price",
+   "body": "market.food_price",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "usd",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "market_price"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "market.food_price"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "price.flower.dounan.high",
+   "body": "price.flower.dounan.high",
+   "attrs": {
+    "entity_type": "commodity",
+    "unit": "currency_cny",
+    "measure": "price",
+    "frequency": "daily",
+    "family": "market_price"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "price.flower.dounan.high"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "price.flower.dounan.low",
+   "body": "price.flower.dounan.low",
+   "attrs": {
+    "entity_type": "commodity",
+    "unit": "currency_cny",
+    "measure": "price",
+    "frequency": "daily",
+    "family": "market_price"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "price.flower.dounan.low"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "price.flower.dounan.avg",
+   "body": "price.flower.dounan.avg",
+   "attrs": {
+    "entity_type": "commodity",
+    "unit": "currency_cny",
+    "measure": "price",
+    "frequency": "daily",
+    "family": "market_price"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "price.flower.dounan.avg"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "agriculture.aquatic_product_output",
+   "body": "agriculture.aquatic_product_output",
+   "attrs": {
+    "entity_type": "industry",
+    "unit": "ten_thousand_tonnes",
+    "measure": "value",
+    "frequency": "month",
+    "family": "agriculture_food"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "agriculture.aquatic_product_output"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "agriculture.aquatic_product_output_yoy",
+   "body": "agriculture.aquatic_product_output_yoy",
+   "attrs": {
+    "entity_type": "industry",
+    "unit": "percent",
+    "measure": "value",
+    "frequency": "month",
+    "family": "agriculture_food"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "agriculture.aquatic_product_output_yoy"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "economic.indicator_name",
+   "body": "economic.indicator_name",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "string",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "macro_economy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "economic.indicator_name"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "financials.main_business_income",
+   "body": "financials.main_business_income",
+   "attrs": {
+    "entity_type": "stock",
+    "unit": "currency_cny",
+    "measure": "amount",
+    "frequency": "quarterly",
+    "family": "finance"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "financials.main_business_income"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "financials.main_income_ratio",
+   "body": "financials.main_income_ratio",
+   "attrs": {
+    "entity_type": "stock",
+    "unit": "percent",
+    "measure": "ratio",
+    "frequency": "quarterly",
+    "family": "finance"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "financials.main_income_ratio"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "banking.loan_usage",
+   "body": "banking.loan_usage",
+   "attrs": {
+    "entity_type": "country",
+    "unit": "cny_trillion",
+    "measure": "value",
+    "frequency": "quarterly",
+    "family": "finance"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "banking.loan_usage"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "energy.fuel_price",
+   "body": "energy.fuel_price",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "usd_per_gallon",
+    "measure": "value",
+    "frequency": "weekly",
+    "family": "commodities_energy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "energy.fuel_price"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "energy.crude_price",
+   "body": "energy.crude_price",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "usd_per_barrel",
+    "measure": "value",
+    "frequency": "weekly",
+    "family": "commodities_energy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "energy.crude_price"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "logistics.express_cr8",
+   "body": "logistics.express_cr8",
+   "attrs": {
+    "entity_type": "industry",
+    "unit": "percent",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "trade_logistics"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "logistics.express_cr8"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "logistics.express_volume",
+   "body": "logistics.express_volume",
+   "attrs": {
+    "entity_type": "industry",
+    "unit": "100M_items",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "trade_logistics"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "logistics.express_volume"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "logistics.express_revenue",
+   "body": "logistics.express_revenue",
+   "attrs": {
+    "entity_type": "industry",
+    "unit": "100M_CNY",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "trade_logistics"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "logistics.express_revenue"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "document.title",
+   "body": "document.title",
+   "attrs": {
+    "entity_type": "industry",
+    "unit": "string",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "organization_document"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "document.title"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "agriculture.supply_demand",
+   "body": "agriculture.supply_demand",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "million tonnes",
+    "measure": "value",
+    "frequency": "yearly",
+    "family": "agriculture_food"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "agriculture.supply_demand"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "commodity.hog_price",
+   "body": "commodity.hog_price",
+   "attrs": {
+    "entity_type": "industry",
+    "unit": "currency_cny",
+    "measure": "price",
+    "frequency": "weekly",
+    "family": "commodities_energy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "commodity.hog_price"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "commodity.hog_price_mom",
+   "body": "commodity.hog_price_mom",
+   "attrs": {
+    "entity_type": "industry",
+    "unit": "percent",
+    "measure": "value",
+    "frequency": "weekly",
+    "family": "commodities_energy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "commodity.hog_price_mom"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "commodity.hog_price_yoy",
+   "body": "commodity.hog_price_yoy",
+   "attrs": {
+    "entity_type": "industry",
+    "unit": "percent",
+    "measure": "value",
+    "frequency": "weekly",
+    "family": "commodities_energy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "commodity.hog_price_yoy"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "banking.issuer_credit_rating",
+   "body": "banking.issuer_credit_rating",
+   "attrs": {
+    "entity_type": "organization",
+    "unit": null,
+    "measure": "rating",
+    "frequency": "irregular",
+    "family": "finance"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "banking.issuer_credit_rating"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "energy.alt_fuel_stations",
+   "body": "energy.alt_fuel_stations",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "count",
+    "measure": "value",
+    "frequency": "yearly",
+    "family": "commodities_energy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "energy.alt_fuel_stations"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "agriculture.crop_area",
+   "body": "agriculture.crop_area",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "acre",
+    "measure": "value",
+    "frequency": "yearly",
+    "family": "agriculture_food"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "agriculture.crop_area"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "restaurant.foodservice_jp.sales_yoy",
+   "body": "restaurant.foodservice_jp.sales_yoy",
+   "attrs": {
+    "entity_type": "industry",
+    "unit": "ratio_yoy",
+    "measure": "index",
+    "frequency": "monthly",
+    "family": "restaurant"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "restaurant.foodservice_jp.sales_yoy"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "restaurant.foodservice_jp.store_count_yoy",
+   "body": "restaurant.foodservice_jp.store_count_yoy",
+   "attrs": {
+    "entity_type": "industry",
+    "unit": "ratio_yoy",
+    "measure": "index",
+    "frequency": "monthly",
+    "family": "restaurant"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "restaurant.foodservice_jp.store_count_yoy"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "restaurant.foodservice_jp.customer_count_yoy",
+   "body": "restaurant.foodservice_jp.customer_count_yoy",
+   "attrs": {
+    "entity_type": "industry",
+    "unit": "ratio_yoy",
+    "measure": "index",
+    "frequency": "monthly",
+    "family": "restaurant"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "restaurant.foodservice_jp.customer_count_yoy"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "restaurant.foodservice_jp.spend_per_customer_yoy",
+   "body": "restaurant.foodservice_jp.spend_per_customer_yoy",
+   "attrs": {
+    "entity_type": "industry",
+    "unit": "ratio_yoy",
+    "measure": "index",
+    "frequency": "monthly",
+    "family": "restaurant"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "restaurant.foodservice_jp.spend_per_customer_yoy"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "economic.indicator_value",
+   "body": "economic.indicator_value",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "units",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "macro_economy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "economic.indicator_value"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "metal.precious_price",
+   "body": "metal.precious_price",
+   "attrs": {
+    "entity_type": "industry",
+    "unit": "usd",
+    "measure": "price",
+    "frequency": "daily",
+    "family": "commodities_energy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "metal.precious_price"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "market.hsgt_turnover",
+   "body": "market.hsgt_turnover",
+   "attrs": {
+    "entity_type": "market",
+    "unit": "currency_cny",
+    "measure": "amount",
+    "frequency": "daily",
+    "family": "market_price"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "market.hsgt_turnover"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "market.hsgt_buy_turnover",
+   "body": "market.hsgt_buy_turnover",
+   "attrs": {
+    "entity_type": "market",
+    "unit": "currency_cny",
+    "measure": "amount",
+    "frequency": "daily",
+    "family": "market_price"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "market.hsgt_buy_turnover"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "market.hsgt_sell_turnover",
+   "body": "market.hsgt_sell_turnover",
+   "attrs": {
+    "entity_type": "market",
+    "unit": "currency_cny",
+    "measure": "amount",
+    "frequency": "daily",
+    "family": "market_price"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "market.hsgt_sell_turnover"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "market.turnover_amount",
+   "body": "market.turnover_amount",
+   "attrs": {
+    "entity_type": "market",
+    "unit": "currency_cny",
+    "measure": "amount",
+    "frequency": "daily",
+    "family": "market_price"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "market.turnover_amount"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "market.turnover_volume",
+   "body": "market.turnover_volume",
+   "attrs": {
+    "entity_type": "market",
+    "unit": "share",
+    "measure": "volume",
+    "frequency": "daily",
+    "family": "market_price"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "market.turnover_volume"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "market.avg_pe",
+   "body": "market.avg_pe",
+   "attrs": {
+    "entity_type": "market",
+    "unit": "ratio",
+    "measure": "ratio",
+    "frequency": "daily",
+    "family": "market_price"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "market.avg_pe"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "energy.temperature_outturn",
+   "body": "energy.temperature_outturn",
+   "attrs": {
+    "entity_type": "region",
+    "unit": "celsius",
+    "measure": "value",
+    "frequency": "daily",
+    "family": "commodities_energy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "energy.temperature_outturn"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "commodity.volume",
+   "body": "commodity.volume",
+   "attrs": {
+    "entity_type": "product",
+    "unit": "万吨",
+    "measure": "volume",
+    "frequency": "monthly",
+    "family": "commodities_energy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "commodity.volume"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "trade.flow_value",
+   "body": "trade.flow_value",
+   "attrs": {
+    "entity_type": "product",
+    "unit": "usd",
+    "measure": "value",
+    "frequency": "monthly",
+    "family": "trade_logistics"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "trade.flow_value"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "commodity.avg_price",
+   "body": "commodity.avg_price",
+   "attrs": {
+    "entity_type": "product",
+    "unit": "usd/tonne",
+    "measure": "price",
+    "frequency": "monthly",
+    "family": "commodities_energy"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "commodity.avg_price"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "securities_industry.operating_revenue",
+   "body": "securities_industry.operating_revenue",
+   "attrs": {
+    "entity_type": "industry",
+    "unit": "currency_cny",
+    "measure": "amount",
+    "frequency": "monthly",
+    "family": "finance"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "securities_industry.operating_revenue"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "securities_industry.net_profit",
+   "body": "securities_industry.net_profit",
+   "attrs": {
+    "entity_type": "industry",
+    "unit": "currency_cny",
+    "measure": "amount",
+    "frequency": "monthly",
+    "family": "finance"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "securities_industry.net_profit"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "space.planetary_k_index",
+   "body": "space.planetary_k_index",
+   "attrs": {
+    "entity_type": "world",
+    "unit": "kp_index",
+    "measure": "max",
+    "frequency": "daily",
+    "family": "industry_assets"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "space.planetary_k_index"
+   }
+  },
+  {
+   "kind": "concept",
+   "external_key": "space.planetary_k_index",
+   "body": "space.planetary_k_index",
+   "attrs": {
+    "entity_type": "world",
+    "unit": "kp_index",
+    "measure": "value",
+    "frequency": "daily",
+    "family": "industry_assets"
+   },
+   "provenance": {
+    "source": "fd-open-data",
+    "locator": "space.planetary_k_index"
+   }
+  }
+ ],
+ "alignments": [],
+ "relationships": [
+  {
+   "from": "industry.monthly_operation_metric",
+   "kind": "belongs_to",
+   "to": "industry_assets",
+   "body": "industry.monthly_operation_metric belongs_to industry_assets"
+  },
+  {
+   "from": "emission.co2",
+   "kind": "belongs_to",
+   "to": "climate_environment",
+   "body": "emission.co2 belongs_to climate_environment"
+  },
+  {
+   "from": "infrastructure.urban_rural_construction",
+   "kind": "belongs_to",
+   "to": "industry_assets",
+   "body": "infrastructure.urban_rural_construction belongs_to industry_assets"
+  },
+  {
+   "from": "commodity.price",
+   "kind": "belongs_to",
+   "to": "commodities_energy",
+   "body": "commodity.price belongs_to commodities_energy"
+  },
+  {
+   "from": "commodity.avg_price",
+   "kind": "belongs_to",
+   "to": "commodities_energy",
+   "body": "commodity.avg_price belongs_to commodities_energy"
+  },
+  {
+   "from": "commodity.volume",
+   "kind": "belongs_to",
+   "to": "commodities_energy",
+   "body": "commodity.volume belongs_to commodities_energy"
+  },
+  {
+   "from": "economic.exchange_rate",
+   "kind": "belongs_to",
+   "to": "macro_economy",
+   "body": "economic.exchange_rate belongs_to macro_economy"
+  },
+  {
+   "from": "trade.flow_value",
+   "kind": "belongs_to",
+   "to": "trade_logistics",
+   "body": "trade.flow_value belongs_to trade_logistics"
+  },
+  {
+   "from": "animal_disease.outbreaks",
+   "kind": "belongs_to",
+   "to": "agriculture_food",
+   "body": "animal_disease.outbreaks belongs_to agriculture_food"
+  },
+  {
+   "from": "document.title",
+   "kind": "belongs_to",
+   "to": "organization_document",
+   "body": "document.title belongs_to organization_document"
+  },
+  {
+   "from": "economic.series_title",
+   "kind": "belongs_to",
+   "to": "macro_economy",
+   "body": "economic.series_title belongs_to macro_economy"
+  },
+  {
+   "from": "organization.name",
+   "kind": "belongs_to",
+   "to": "organization_document",
+   "body": "organization.name belongs_to organization_document"
+  },
+  {
+   "from": "entertainment.box_office_gross",
+   "kind": "belongs_to",
+   "to": "media_entertainment",
+   "body": "entertainment.box_office_gross belongs_to media_entertainment"
+  },
+  {
+   "from": "entertainment.game_online_population",
+   "kind": "belongs_to",
+   "to": "media_entertainment",
+   "body": "entertainment.game_online_population belongs_to media_entertainment"
+  },
+  {
+   "from": "price.coffee.ico.daily",
+   "kind": "belongs_to",
+   "to": "market_price",
+   "body": "price.coffee.ico.daily belongs_to market_price"
+  },
+  {
+   "from": "banking.credit_rating",
+   "kind": "belongs_to",
+   "to": "finance",
+   "body": "banking.credit_rating belongs_to finance"
+  },
+  {
+   "from": "energy.electricity_actual",
+   "kind": "belongs_to",
+   "to": "commodities_energy",
+   "body": "energy.electricity_actual belongs_to commodities_energy"
+  },
+  {
+   "from": "trade.tariff_rate",
+   "kind": "belongs_to",
+   "to": "trade_logistics",
+   "body": "trade.tariff_rate belongs_to trade_logistics"
+  },
+  {
+   "from": "industry.vehicle_market_analysis",
+   "kind": "belongs_to",
+   "to": "industry_assets",
+   "body": "industry.vehicle_market_analysis belongs_to industry_assets"
+  },
+  {
+   "from": "industry.report_title",
+   "kind": "belongs_to",
+   "to": "industry_assets",
+   "body": "industry.report_title belongs_to industry_assets"
+  },
+  {
+   "from": "trade.notification_id",
+   "kind": "belongs_to",
+   "to": "trade_logistics",
+   "body": "trade.notification_id belongs_to trade_logistics"
+  },
+  {
+   "from": "industry.monthly_operation_metric",
+   "kind": "belongs_to",
+   "to": "industry_assets",
+   "body": "industry.monthly_operation_metric belongs_to industry_assets"
+  },
+  {
+   "from": "infrastructure.ev_charging_power",
+   "kind": "belongs_to",
+   "to": "industry_assets",
+   "body": "infrastructure.ev_charging_power belongs_to industry_assets"
+  },
+  {
+   "from": "biologic.batch_release",
+   "kind": "belongs_to",
+   "to": "agriculture_food",
+   "body": "biologic.batch_release belongs_to agriculture_food"
+  },
+  {
+   "from": "hydrology.streamflow",
+   "kind": "belongs_to",
+   "to": "climate_environment",
+   "body": "hydrology.streamflow belongs_to climate_environment"
+  },
+  {
+   "from": "banking.issuer_credit_rating",
+   "kind": "belongs_to",
+   "to": "finance",
+   "body": "banking.issuer_credit_rating belongs_to finance"
+  },
+  {
+   "from": "government.obligated_amount",
+   "kind": "belongs_to",
+   "to": "macro_economy",
+   "body": "government.obligated_amount belongs_to macro_economy"
+  },
+  {
+   "from": "disaster.affected_person",
+   "kind": "belongs_to",
+   "to": "climate_environment",
+   "body": "disaster.affected_person belongs_to climate_environment"
+  },
+  {
+   "from": "futures.dce.meal.settle.daily",
+   "kind": "belongs_to",
+   "to": "market_price",
+   "body": "futures.dce.meal.settle.daily belongs_to market_price"
+  },
+  {
+   "from": "futures.dce.corn.settle.daily",
+   "kind": "belongs_to",
+   "to": "market_price",
+   "body": "futures.dce.corn.settle.daily belongs_to market_price"
+  },
+  {
+   "from": "banking.credit_rating",
+   "kind": "belongs_to",
+   "to": "finance",
+   "body": "banking.credit_rating belongs_to finance"
+  },
+  {
+   "from": "media_work.title",
+   "kind": "belongs_to",
+   "to": "media_entertainment",
+   "body": "media_work.title belongs_to media_entertainment"
+  },
+  {
+   "from": "media.box_office",
+   "kind": "belongs_to",
+   "to": "media_entertainment",
+   "body": "media.box_office belongs_to media_entertainment"
+  },
+  {
+   "from": "weather.temperature",
+   "kind": "belongs_to",
+   "to": "climate_environment",
+   "body": "weather.temperature belongs_to climate_environment"
+  },
+  {
+   "from": "weather.precipitation",
+   "kind": "belongs_to",
+   "to": "climate_environment",
+   "body": "weather.precipitation belongs_to climate_environment"
+  },
+  {
+   "from": "economic.index_value",
+   "kind": "belongs_to",
+   "to": "macro_economy",
+   "body": "economic.index_value belongs_to macro_economy"
+  },
+  {
+   "from": "economic.trade_value",
+   "kind": "belongs_to",
+   "to": "macro_economy",
+   "body": "economic.trade_value belongs_to macro_economy"
+  },
+  {
+   "from": "hicp.eu.catering.monthly",
+   "kind": "belongs_to",
+   "to": "macro_economy",
+   "body": "hicp.eu.catering.monthly belongs_to macro_economy"
+  },
+  {
+   "from": "food_price.index",
+   "kind": "belongs_to",
+   "to": "agriculture_food",
+   "body": "food_price.index belongs_to agriculture_food"
+  },
+  {
+   "from": "organization.registrations_count",
+   "kind": "belongs_to",
+   "to": "organization_document",
+   "body": "organization.registrations_count belongs_to organization_document"
+  },
+  {
+   "from": "infrastructure.airport_count",
+   "kind": "belongs_to",
+   "to": "industry_assets",
+   "body": "infrastructure.airport_count belongs_to industry_assets"
+  },
+  {
+   "from": "financials.revenue",
+   "kind": "belongs_to",
+   "to": "finance",
+   "body": "financials.revenue belongs_to finance"
+  },
+  {
+   "from": "financials.operating_profit",
+   "kind": "belongs_to",
+   "to": "finance",
+   "body": "financials.operating_profit belongs_to finance"
+  },
+  {
+   "from": "financials.net_income",
+   "kind": "belongs_to",
+   "to": "finance",
+   "body": "financials.net_income belongs_to finance"
+  },
+  {
+   "from": "money_market.lpr",
+   "kind": "belongs_to",
+   "to": "finance",
+   "body": "money_market.lpr belongs_to finance"
+  },
+  {
+   "from": "economy.leading_indicator",
+   "kind": "belongs_to",
+   "to": "macro_economy",
+   "body": "economy.leading_indicator belongs_to macro_economy"
+  },
+  {
+   "from": "market.margin_rz_balance",
+   "kind": "belongs_to",
+   "to": "market_price",
+   "body": "market.margin_rz_balance belongs_to market_price"
+  },
+  {
+   "from": "market.margin_rq_balance",
+   "kind": "belongs_to",
+   "to": "market_price",
+   "body": "market.margin_rq_balance belongs_to market_price"
+  },
+  {
+   "from": "market.margin_total",
+   "kind": "belongs_to",
+   "to": "market_price",
+   "body": "market.margin_total belongs_to market_price"
+  },
+  {
+   "from": "banking.penalty_amount",
+   "kind": "belongs_to",
+   "to": "finance",
+   "body": "banking.penalty_amount belongs_to finance"
+  },
+  {
+   "from": "economic.indicator_value",
+   "kind": "belongs_to",
+   "to": "macro_economy",
+   "body": "economic.indicator_value belongs_to macro_economy"
+  },
+  {
+   "from": "procurement.notices_count",
+   "kind": "belongs_to",
+   "to": "trade_logistics",
+   "body": "procurement.notices_count belongs_to trade_logistics"
+  },
+  {
+   "from": "logistics.port_calls",
+   "kind": "belongs_to",
+   "to": "trade_logistics",
+   "body": "logistics.port_calls belongs_to trade_logistics"
+  },
+  {
+   "from": "bond.custody_and_investor_holdings",
+   "kind": "belongs_to",
+   "to": "finance",
+   "body": "bond.custody_and_investor_holdings belongs_to finance"
+  },
+  {
+   "from": "metal.nonferrous_price",
+   "kind": "belongs_to",
+   "to": "commodities_energy",
+   "body": "metal.nonferrous_price belongs_to commodities_energy"
+  },
+  {
+   "from": "research.citations",
+   "kind": "belongs_to",
+   "to": "research",
+   "body": "research.citations belongs_to research"
+  },
+  {
+   "from": "research.publications",
+   "kind": "belongs_to",
+   "to": "research",
+   "body": "research.publications belongs_to research"
+  },
+  {
+   "from": "bond.capital_instrument_yield_curve",
+   "kind": "belongs_to",
+   "to": "finance",
+   "body": "bond.capital_instrument_yield_curve belongs_to finance"
+  },
+  {
+   "from": "logistics.index_value",
+   "kind": "belongs_to",
+   "to": "trade_logistics",
+   "body": "logistics.index_value belongs_to trade_logistics"
+  },
+  {
+   "from": "weather.temperature",
+   "kind": "belongs_to",
+   "to": "climate_environment",
+   "body": "weather.temperature belongs_to climate_environment"
+  },
+  {
+   "from": "price.cpi.us.food_away_from_home",
+   "kind": "belongs_to",
+   "to": "market_price",
+   "body": "price.cpi.us.food_away_from_home belongs_to market_price"
+  },
+  {
+   "from": "price.cpi.us.food_at_home",
+   "kind": "belongs_to",
+   "to": "market_price",
+   "body": "price.cpi.us.food_at_home belongs_to market_price"
+  },
+  {
+   "from": "environment.fire_hotspot",
+   "kind": "belongs_to",
+   "to": "climate_environment",
+   "body": "environment.fire_hotspot belongs_to climate_environment"
+  },
+  {
+   "from": "economic.indicator_value",
+   "kind": "belongs_to",
+   "to": "macro_economy",
+   "body": "economic.indicator_value belongs_to macro_economy"
+  },
+  {
+   "from": "agriculture.supply_demand_balance",
+   "kind": "belongs_to",
+   "to": "agriculture_food",
+   "body": "agriculture.supply_demand_balance belongs_to agriculture_food"
+  },
+  {
+   "from": "document.title",
+   "kind": "belongs_to",
+   "to": "organization_document",
+   "body": "document.title belongs_to organization_document"
+  },
+  {
+   "from": "organization.name",
+   "kind": "belongs_to",
+   "to": "organization_document",
+   "body": "organization.name belongs_to organization_document"
+  },
+  {
+   "from": "industry.real_estate_market_analysis",
+   "kind": "belongs_to",
+   "to": "industry_assets",
+   "body": "industry.real_estate_market_analysis belongs_to industry_assets"
+  },
+  {
+   "from": "government.policy_document",
+   "kind": "belongs_to",
+   "to": "macro_economy",
+   "body": "government.policy_document belongs_to macro_economy"
+  },
+  {
+   "from": "research.publications_count",
+   "kind": "belongs_to",
+   "to": "research",
+   "body": "research.publications_count belongs_to research"
+  },
+  {
+   "from": "oil.supply_demand",
+   "kind": "belongs_to",
+   "to": "commodities_energy",
+   "body": "oil.supply_demand belongs_to commodities_energy"
+  },
+  {
+   "from": "asset_management.wealth_return_index",
+   "kind": "belongs_to",
+   "to": "finance",
+   "body": "asset_management.wealth_return_index belongs_to finance"
+  },
+  {
+   "from": "economic.index_value",
+   "kind": "belongs_to",
+   "to": "macro_economy",
+   "body": "economic.index_value belongs_to macro_economy"
+  },
+  {
+   "from": "trade.mofcom_indicator",
+   "kind": "belongs_to",
+   "to": "trade_logistics",
+   "body": "trade.mofcom_indicator belongs_to trade_logistics"
+  },
+  {
+   "from": "industry.monthly_operation_metric",
+   "kind": "belongs_to",
+   "to": "industry_assets",
+   "body": "industry.monthly_operation_metric belongs_to industry_assets"
+  },
+  {
+   "from": "npl_transfer.weighted_overdue_days",
+   "kind": "belongs_to",
+   "to": "finance",
+   "body": "npl_transfer.weighted_overdue_days belongs_to finance"
+  },
+  {
+   "from": "npl_transfer.unpaid_principal",
+   "kind": "belongs_to",
+   "to": "finance",
+   "body": "npl_transfer.unpaid_principal belongs_to finance"
+  },
+  {
+   "from": "demographics.population",
+   "kind": "belongs_to",
+   "to": "macro_economy",
+   "body": "demographics.population belongs_to macro_economy"
+  },
+  {
+   "from": "industry.report_title",
+   "kind": "belongs_to",
+   "to": "industry_assets",
+   "body": "industry.report_title belongs_to industry_assets"
+  },
+  {
+   "from": "industry.monthly_operation_metric",
+   "kind": "belongs_to",
+   "to": "industry_assets",
+   "body": "industry.monthly_operation_metric belongs_to industry_assets"
+  },
+  {
+   "from": "economic.indicator_value",
+   "kind": "belongs_to",
+   "to": "macro_economy",
+   "body": "economic.indicator_value belongs_to macro_economy"
+  },
+  {
+   "from": "metal.price",
+   "kind": "belongs_to",
+   "to": "commodities_energy",
+   "body": "metal.price belongs_to commodities_energy"
+  },
+  {
+   "from": "food.safety_notice",
+   "kind": "belongs_to",
+   "to": "agriculture_food",
+   "body": "food.safety_notice belongs_to agriculture_food"
+  },
+  {
+   "from": "transport.monthly_ridership",
+   "kind": "belongs_to",
+   "to": "trade_logistics",
+   "body": "transport.monthly_ridership belongs_to trade_logistics"
+  },
+  {
+   "from": "banking.credit_funds_balance",
+   "kind": "belongs_to",
+   "to": "finance",
+   "body": "banking.credit_funds_balance belongs_to finance"
+  },
+  {
+   "from": "money_market.rate",
+   "kind": "belongs_to",
+   "to": "finance",
+   "body": "money_market.rate belongs_to finance"
+  },
+  {
+   "from": "gas.supply_demand",
+   "kind": "belongs_to",
+   "to": "commodities_energy",
+   "body": "gas.supply_demand belongs_to commodities_energy"
+  },
+  {
+   "from": "banking.regulatory_indicator",
+   "kind": "belongs_to",
+   "to": "finance",
+   "body": "banking.regulatory_indicator belongs_to finance"
+  },
+  {
+   "from": "area.flower.rose.planted",
+   "kind": "belongs_to",
+   "to": "agriculture_food",
+   "body": "area.flower.rose.planted belongs_to agriculture_food"
+  },
+  {
+   "from": "area.flower.carnation.planted",
+   "kind": "belongs_to",
+   "to": "agriculture_food",
+   "body": "area.flower.carnation.planted belongs_to agriculture_food"
+  },
+  {
+   "from": "area.flower.orchid.planted",
+   "kind": "belongs_to",
+   "to": "agriculture_food",
+   "body": "area.flower.orchid.planted belongs_to agriculture_food"
+  },
+  {
+   "from": "area.flower.chrysanthemum.planted",
+   "kind": "belongs_to",
+   "to": "agriculture_food",
+   "body": "area.flower.chrysanthemum.planted belongs_to agriculture_food"
+  },
+  {
+   "from": "area.flower.lily.planted",
+   "kind": "belongs_to",
+   "to": "agriculture_food",
+   "body": "area.flower.lily.planted belongs_to agriculture_food"
+  },
+  {
+   "from": "area.flower.christmas_tree.planted",
+   "kind": "belongs_to",
+   "to": "agriculture_food",
+   "body": "area.flower.christmas_tree.planted belongs_to agriculture_food"
+  },
+  {
+   "from": "area.flower.cut_foliage.planted",
+   "kind": "belongs_to",
+   "to": "agriculture_food",
+   "body": "area.flower.cut_foliage.planted belongs_to agriculture_food"
+  },
+  {
+   "from": "area.flower.flowering_plant.planted",
+   "kind": "belongs_to",
+   "to": "agriculture_food",
+   "body": "area.flower.flowering_plant.planted belongs_to agriculture_food"
+  },
+  {
+   "from": "area.flower.green_foliage_plant.planted",
+   "kind": "belongs_to",
+   "to": "agriculture_food",
+   "body": "area.flower.green_foliage_plant.planted belongs_to agriculture_food"
+  },
+  {
+   "from": "commodity.price_index",
+   "kind": "belongs_to",
+   "to": "commodities_energy",
+   "body": "commodity.price_index belongs_to commodities_energy"
+  },
+  {
+   "from": "price.palm_oil.imf.monthly",
+   "kind": "belongs_to",
+   "to": "market_price",
+   "body": "price.palm_oil.imf.monthly belongs_to market_price"
+  },
+  {
+   "from": "price.sugar.imf.monthly",
+   "kind": "belongs_to",
+   "to": "market_price",
+   "body": "price.sugar.imf.monthly belongs_to market_price"
+  },
+  {
+   "from": "economic.monetary_aggregate",
+   "kind": "belongs_to",
+   "to": "macro_economy",
+   "body": "economic.monetary_aggregate belongs_to macro_economy"
+  },
+  {
+   "from": "trade.customs_xborder_retail",
+   "kind": "belongs_to",
+   "to": "trade_logistics",
+   "body": "trade.customs_xborder_retail belongs_to trade_logistics"
+  },
+  {
+   "from": "standard.status",
+   "kind": "belongs_to",
+   "to": "industry_assets",
+   "body": "standard.status belongs_to industry_assets"
+  },
+  {
+   "from": "property.average_price",
+   "kind": "belongs_to",
+   "to": "industry_assets",
+   "body": "property.average_price belongs_to industry_assets"
+  },
+  {
+   "from": "emission.co2_daily",
+   "kind": "belongs_to",
+   "to": "climate_environment",
+   "body": "emission.co2_daily belongs_to climate_environment"
+  },
+  {
+   "from": "agriculture.cotton_market_report",
+   "kind": "belongs_to",
+   "to": "agriculture_food",
+   "body": "agriculture.cotton_market_report belongs_to agriculture_food"
+  },
+  {
+   "from": "finance.exchange_rate",
+   "kind": "belongs_to",
+   "to": "finance",
+   "body": "finance.exchange_rate belongs_to finance"
+  },
+  {
+   "from": "restaurant.rpi.index",
+   "kind": "belongs_to",
+   "to": "restaurant",
+   "body": "restaurant.rpi.index belongs_to restaurant"
+  },
+  {
+   "from": "restaurant.rpi.current_situation_index",
+   "kind": "belongs_to",
+   "to": "restaurant",
+   "body": "restaurant.rpi.current_situation_index belongs_to restaurant"
+  },
+  {
+   "from": "restaurant.rpi.current_situation.same_store_sales",
+   "kind": "belongs_to",
+   "to": "restaurant",
+   "body": "restaurant.rpi.current_situation.same_store_sales belongs_to restaurant"
+  },
+  {
+   "from": "restaurant.rpi.current_situation.customer_traffic",
+   "kind": "belongs_to",
+   "to": "restaurant",
+   "body": "restaurant.rpi.current_situation.customer_traffic belongs_to restaurant"
+  },
+  {
+   "from": "restaurant.rpi.current_situation.labor",
+   "kind": "belongs_to",
+   "to": "restaurant",
+   "body": "restaurant.rpi.current_situation.labor belongs_to restaurant"
+  },
+  {
+   "from": "restaurant.rpi.current_situation.capital_expenditures",
+   "kind": "belongs_to",
+   "to": "restaurant",
+   "body": "restaurant.rpi.current_situation.capital_expenditures belongs_to restaurant"
+  },
+  {
+   "from": "restaurant.rpi.expectations_index",
+   "kind": "belongs_to",
+   "to": "restaurant",
+   "body": "restaurant.rpi.expectations_index belongs_to restaurant"
+  },
+  {
+   "from": "restaurant.rpi.expectations.same_store_sales",
+   "kind": "belongs_to",
+   "to": "restaurant",
+   "body": "restaurant.rpi.expectations.same_store_sales belongs_to restaurant"
+  },
+  {
+   "from": "restaurant.rpi.expectations.staffing",
+   "kind": "belongs_to",
+   "to": "restaurant",
+   "body": "restaurant.rpi.expectations.staffing belongs_to restaurant"
+  },
+  {
+   "from": "restaurant.rpi.expectations.capital_expenditures",
+   "kind": "belongs_to",
+   "to": "restaurant",
+   "body": "restaurant.rpi.expectations.capital_expenditures belongs_to restaurant"
+  },
+  {
+   "from": "restaurant.rpi.expectations.business_conditions",
+   "kind": "belongs_to",
+   "to": "restaurant",
+   "body": "restaurant.rpi.expectations.business_conditions belongs_to restaurant"
+  },
+  {
+   "from": "weather.climate_daily",
+   "kind": "belongs_to",
+   "to": "climate_environment",
+   "body": "weather.climate_daily belongs_to climate_environment"
+  },
+  {
+   "from": "energy.electricity_grid_mwh",
+   "kind": "belongs_to",
+   "to": "commodities_energy",
+   "body": "energy.electricity_grid_mwh belongs_to commodities_energy"
+  },
+  {
+   "from": "market.lhb_net_buy",
+   "kind": "belongs_to",
+   "to": "market_price",
+   "body": "market.lhb_net_buy belongs_to market_price"
+  },
+  {
+   "from": "market.lhb_buy",
+   "kind": "belongs_to",
+   "to": "market_price",
+   "body": "market.lhb_buy belongs_to market_price"
+  },
+  {
+   "from": "market.lhb_sell",
+   "kind": "belongs_to",
+   "to": "market_price",
+   "body": "market.lhb_sell belongs_to market_price"
+  },
+  {
+   "from": "energy.electricity_generation",
+   "kind": "belongs_to",
+   "to": "commodities_energy",
+   "body": "energy.electricity_generation belongs_to commodities_energy"
+  },
+  {
+   "from": "energy.electricity_generation_share",
+   "kind": "belongs_to",
+   "to": "commodities_energy",
+   "body": "energy.electricity_generation_share belongs_to commodities_energy"
+  },
+  {
+   "from": "bond.capital_instrument_issuance",
+   "kind": "belongs_to",
+   "to": "finance",
+   "body": "bond.capital_instrument_issuance belongs_to finance"
+  },
+  {
+   "from": "weather.temperature",
+   "kind": "belongs_to",
+   "to": "climate_environment",
+   "body": "weather.temperature belongs_to climate_environment"
+  },
+  {
+   "from": "weather.temperature",
+   "kind": "belongs_to",
+   "to": "climate_environment",
+   "body": "weather.temperature belongs_to climate_environment"
+  },
+  {
+   "from": "weather.precipitation",
+   "kind": "belongs_to",
+   "to": "climate_environment",
+   "body": "weather.precipitation belongs_to climate_environment"
+  },
+  {
+   "from": "agriculture.supply_demand_balance",
+   "kind": "belongs_to",
+   "to": "agriculture_food",
+   "body": "agriculture.supply_demand_balance belongs_to agriculture_food"
+  },
+  {
+   "from": "bond.market_outstanding_and_turnover",
+   "kind": "belongs_to",
+   "to": "finance",
+   "body": "bond.market_outstanding_and_turnover belongs_to finance"
+  },
+  {
+   "from": "industry.monthly_operation_metric",
+   "kind": "belongs_to",
+   "to": "industry_assets",
+   "body": "industry.monthly_operation_metric belongs_to industry_assets"
+  },
+  {
+   "from": "disaster.alert_level",
+   "kind": "belongs_to",
+   "to": "climate_environment",
+   "body": "disaster.alert_level belongs_to climate_environment"
+  },
+  {
+   "from": "money_market.ncd_yield_curve",
+   "kind": "belongs_to",
+   "to": "finance",
+   "body": "money_market.ncd_yield_curve belongs_to finance"
+  },
+  {
+   "from": "economic.indicator_value",
+   "kind": "belongs_to",
+   "to": "macro_economy",
+   "body": "economic.indicator_value belongs_to macro_economy"
+  },
+  {
+   "from": "economic.index_value",
+   "kind": "belongs_to",
+   "to": "macro_economy",
+   "body": "economic.index_value belongs_to macro_economy"
+  },
+  {
+   "from": "market.food_price",
+   "kind": "belongs_to",
+   "to": "market_price",
+   "body": "market.food_price belongs_to market_price"
+  },
+  {
+   "from": "market.food_price",
+   "kind": "belongs_to",
+   "to": "market_price",
+   "body": "market.food_price belongs_to market_price"
+  },
+  {
+   "from": "price.flower.dounan.high",
+   "kind": "belongs_to",
+   "to": "market_price",
+   "body": "price.flower.dounan.high belongs_to market_price"
+  },
+  {
+   "from": "price.flower.dounan.low",
+   "kind": "belongs_to",
+   "to": "market_price",
+   "body": "price.flower.dounan.low belongs_to market_price"
+  },
+  {
+   "from": "price.flower.dounan.avg",
+   "kind": "belongs_to",
+   "to": "market_price",
+   "body": "price.flower.dounan.avg belongs_to market_price"
+  },
+  {
+   "from": "agriculture.aquatic_product_output",
+   "kind": "belongs_to",
+   "to": "agriculture_food",
+   "body": "agriculture.aquatic_product_output belongs_to agriculture_food"
+  },
+  {
+   "from": "agriculture.aquatic_product_output_yoy",
+   "kind": "belongs_to",
+   "to": "agriculture_food",
+   "body": "agriculture.aquatic_product_output_yoy belongs_to agriculture_food"
+  },
+  {
+   "from": "economic.indicator_name",
+   "kind": "belongs_to",
+   "to": "macro_economy",
+   "body": "economic.indicator_name belongs_to macro_economy"
+  },
+  {
+   "from": "financials.main_business_income",
+   "kind": "belongs_to",
+   "to": "finance",
+   "body": "financials.main_business_income belongs_to finance"
+  },
+  {
+   "from": "financials.main_income_ratio",
+   "kind": "belongs_to",
+   "to": "finance",
+   "body": "financials.main_income_ratio belongs_to finance"
+  },
+  {
+   "from": "banking.loan_usage",
+   "kind": "belongs_to",
+   "to": "finance",
+   "body": "banking.loan_usage belongs_to finance"
+  },
+  {
+   "from": "energy.fuel_price",
+   "kind": "belongs_to",
+   "to": "commodities_energy",
+   "body": "energy.fuel_price belongs_to commodities_energy"
+  },
+  {
+   "from": "energy.crude_price",
+   "kind": "belongs_to",
+   "to": "commodities_energy",
+   "body": "energy.crude_price belongs_to commodities_energy"
+  },
+  {
+   "from": "logistics.express_cr8",
+   "kind": "belongs_to",
+   "to": "trade_logistics",
+   "body": "logistics.express_cr8 belongs_to trade_logistics"
+  },
+  {
+   "from": "logistics.express_volume",
+   "kind": "belongs_to",
+   "to": "trade_logistics",
+   "body": "logistics.express_volume belongs_to trade_logistics"
+  },
+  {
+   "from": "logistics.express_revenue",
+   "kind": "belongs_to",
+   "to": "trade_logistics",
+   "body": "logistics.express_revenue belongs_to trade_logistics"
+  },
+  {
+   "from": "document.title",
+   "kind": "belongs_to",
+   "to": "organization_document",
+   "body": "document.title belongs_to organization_document"
+  },
+  {
+   "from": "agriculture.supply_demand",
+   "kind": "belongs_to",
+   "to": "agriculture_food",
+   "body": "agriculture.supply_demand belongs_to agriculture_food"
+  },
+  {
+   "from": "commodity.hog_price",
+   "kind": "belongs_to",
+   "to": "commodities_energy",
+   "body": "commodity.hog_price belongs_to commodities_energy"
+  },
+  {
+   "from": "commodity.hog_price_mom",
+   "kind": "belongs_to",
+   "to": "commodities_energy",
+   "body": "commodity.hog_price_mom belongs_to commodities_energy"
+  },
+  {
+   "from": "commodity.hog_price_yoy",
+   "kind": "belongs_to",
+   "to": "commodities_energy",
+   "body": "commodity.hog_price_yoy belongs_to commodities_energy"
+  },
+  {
+   "from": "banking.issuer_credit_rating",
+   "kind": "belongs_to",
+   "to": "finance",
+   "body": "banking.issuer_credit_rating belongs_to finance"
+  },
+  {
+   "from": "energy.alt_fuel_stations",
+   "kind": "belongs_to",
+   "to": "commodities_energy",
+   "body": "energy.alt_fuel_stations belongs_to commodities_energy"
+  },
+  {
+   "from": "agriculture.crop_area",
+   "kind": "belongs_to",
+   "to": "agriculture_food",
+   "body": "agriculture.crop_area belongs_to agriculture_food"
+  },
+  {
+   "from": "restaurant.foodservice_jp.sales_yoy",
+   "kind": "belongs_to",
+   "to": "restaurant",
+   "body": "restaurant.foodservice_jp.sales_yoy belongs_to restaurant"
+  },
+  {
+   "from": "restaurant.foodservice_jp.store_count_yoy",
+   "kind": "belongs_to",
+   "to": "restaurant",
+   "body": "restaurant.foodservice_jp.store_count_yoy belongs_to restaurant"
+  },
+  {
+   "from": "restaurant.foodservice_jp.customer_count_yoy",
+   "kind": "belongs_to",
+   "to": "restaurant",
+   "body": "restaurant.foodservice_jp.customer_count_yoy belongs_to restaurant"
+  },
+  {
+   "from": "restaurant.foodservice_jp.spend_per_customer_yoy",
+   "kind": "belongs_to",
+   "to": "restaurant",
+   "body": "restaurant.foodservice_jp.spend_per_customer_yoy belongs_to restaurant"
+  },
+  {
+   "from": "economic.indicator_value",
+   "kind": "belongs_to",
+   "to": "macro_economy",
+   "body": "economic.indicator_value belongs_to macro_economy"
+  },
+  {
+   "from": "metal.precious_price",
+   "kind": "belongs_to",
+   "to": "commodities_energy",
+   "body": "metal.precious_price belongs_to commodities_energy"
+  },
+  {
+   "from": "market.hsgt_turnover",
+   "kind": "belongs_to",
+   "to": "market_price",
+   "body": "market.hsgt_turnover belongs_to market_price"
+  },
+  {
+   "from": "market.hsgt_buy_turnover",
+   "kind": "belongs_to",
+   "to": "market_price",
+   "body": "market.hsgt_buy_turnover belongs_to market_price"
+  },
+  {
+   "from": "market.hsgt_sell_turnover",
+   "kind": "belongs_to",
+   "to": "market_price",
+   "body": "market.hsgt_sell_turnover belongs_to market_price"
+  },
+  {
+   "from": "market.turnover_amount",
+   "kind": "belongs_to",
+   "to": "market_price",
+   "body": "market.turnover_amount belongs_to market_price"
+  },
+  {
+   "from": "market.turnover_volume",
+   "kind": "belongs_to",
+   "to": "market_price",
+   "body": "market.turnover_volume belongs_to market_price"
+  },
+  {
+   "from": "market.avg_pe",
+   "kind": "belongs_to",
+   "to": "market_price",
+   "body": "market.avg_pe belongs_to market_price"
+  },
+  {
+   "from": "energy.temperature_outturn",
+   "kind": "belongs_to",
+   "to": "commodities_energy",
+   "body": "energy.temperature_outturn belongs_to commodities_energy"
+  },
+  {
+   "from": "commodity.volume",
+   "kind": "belongs_to",
+   "to": "commodities_energy",
+   "body": "commodity.volume belongs_to commodities_energy"
+  },
+  {
+   "from": "trade.flow_value",
+   "kind": "belongs_to",
+   "to": "trade_logistics",
+   "body": "trade.flow_value belongs_to trade_logistics"
+  },
+  {
+   "from": "commodity.avg_price",
+   "kind": "belongs_to",
+   "to": "commodities_energy",
+   "body": "commodity.avg_price belongs_to commodities_energy"
+  },
+  {
+   "from": "securities_industry.operating_revenue",
+   "kind": "belongs_to",
+   "to": "finance",
+   "body": "securities_industry.operating_revenue belongs_to finance"
+  },
+  {
+   "from": "securities_industry.net_profit",
+   "kind": "belongs_to",
+   "to": "finance",
+   "body": "securities_industry.net_profit belongs_to finance"
+  },
+  {
+   "from": "space.planetary_k_index",
+   "kind": "belongs_to",
+   "to": "industry_assets",
+   "body": "space.planetary_k_index belongs_to industry_assets"
+  },
+  {
+   "from": "space.planetary_k_index",
+   "kind": "belongs_to",
+   "to": "industry_assets",
+   "body": "space.planetary_k_index belongs_to industry_assets"
+  }
+ ]
+}

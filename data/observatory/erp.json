@@ -1,0 +1,327 @@
+{
+ "domain": "erp",
+ "name": "柏讯业务本体",
+ "template": null,
+ "entity_types": [
+  "organization",
+  "person",
+  "place",
+  "item",
+  "document",
+  "event",
+  "measurement",
+  "agreement",
+  "invoice",
+  "purchase_order",
+  "payment",
+  "warehouse",
+  "account",
+  "journal_entry"
+ ],
+ "relationship_kinds": [
+  "part_of",
+  "posts_to",
+  "settles"
+ ],
+ "operator": "ops:business-ontology",
+ "standards": [
+  "schema.org",
+  "UBL"
+ ],
+ "units": [
+  {
+   "kind": "organization",
+   "external_key": "organization",
+   "body": "组织",
+   "provenance": {
+    "source": "enterprise-base",
+    "locator": "type:organization"
+   }
+  },
+  {
+   "kind": "person",
+   "external_key": "person",
+   "body": "主体人",
+   "provenance": {
+    "source": "enterprise-base",
+    "locator": "type:person"
+   }
+  },
+  {
+   "kind": "place",
+   "external_key": "place",
+   "body": "地点",
+   "provenance": {
+    "source": "enterprise-base",
+    "locator": "type:place"
+   }
+  },
+  {
+   "kind": "item",
+   "external_key": "item",
+   "body": "商品/物料",
+   "provenance": {
+    "source": "enterprise-base",
+    "locator": "type:item"
+   }
+  },
+  {
+   "kind": "document",
+   "external_key": "document",
+   "body": "单据/记录",
+   "provenance": {
+    "source": "enterprise-base",
+    "locator": "type:document"
+   }
+  },
+  {
+   "kind": "event",
+   "external_key": "event",
+   "body": "事件",
+   "provenance": {
+    "source": "enterprise-base",
+    "locator": "type:event"
+   }
+  },
+  {
+   "kind": "measurement",
+   "external_key": "measurement",
+   "body": "度量",
+   "provenance": {
+    "source": "enterprise-base",
+    "locator": "type:measurement"
+   }
+  },
+  {
+   "kind": "agreement",
+   "external_key": "agreement",
+   "body": "合同/协议",
+   "provenance": {
+    "source": "enterprise-base",
+    "locator": "type:agreement"
+   }
+  },
+  {
+   "kind": "invoice",
+   "external_key": "invoice",
+   "body": "发票",
+   "provenance": {
+    "source": "enterprise-base",
+    "locator": "type:invoice"
+   }
+  },
+  {
+   "kind": "purchase_order",
+   "external_key": "purchase_order",
+   "body": "采购订单",
+   "provenance": {
+    "source": "enterprise-base",
+    "locator": "type:purchase_order"
+   }
+  },
+  {
+   "kind": "payment",
+   "external_key": "payment",
+   "body": "付款",
+   "provenance": {
+    "source": "enterprise-base",
+    "locator": "type:payment"
+   }
+  },
+  {
+   "kind": "warehouse",
+   "external_key": "warehouse",
+   "body": "仓库",
+   "provenance": {
+    "source": "enterprise-base",
+    "locator": "type:warehouse"
+   }
+  },
+  {
+   "kind": "account",
+   "external_key": "account",
+   "body": "会计科目",
+   "provenance": {
+    "source": "enterprise-base",
+    "locator": "type:account"
+   }
+  },
+  {
+   "kind": "journal_entry",
+   "external_key": "journal_entry",
+   "body": "记账凭证",
+   "provenance": {
+    "source": "enterprise-base",
+    "locator": "type:journal_entry"
+   }
+  }
+ ],
+ "alignments": [
+  {
+   "external_key": "organization:organization#schema.org:Organization",
+   "body": "组织",
+   "attrs": {
+    "standard": "schema.org",
+    "term": "Organization",
+    "relation": "close",
+    "confidence": 1.0,
+    "evidence": {
+     "source": "schema.org",
+     "quote": "organization ~ schema.org:Organization"
+    }
+   }
+  },
+  {
+   "external_key": "person:person#schema.org:Person",
+   "body": "主体人",
+   "attrs": {
+    "standard": "schema.org",
+    "term": "Person",
+    "relation": "close",
+    "confidence": 1.0,
+    "evidence": {
+     "source": "schema.org",
+     "quote": "person ~ schema.org:Person"
+    }
+   }
+  },
+  {
+   "external_key": "place:place#schema.org:Place",
+   "body": "地点",
+   "attrs": {
+    "standard": "schema.org",
+    "term": "Place",
+    "relation": "close",
+    "confidence": 1.0,
+    "evidence": {
+     "source": "schema.org",
+     "quote": "place ~ schema.org:Place"
+    }
+   }
+  },
+  {
+   "external_key": "item:item#schema.org:Product",
+   "body": "商品/物料",
+   "attrs": {
+    "standard": "schema.org",
+    "term": "Product",
+    "relation": "close",
+    "confidence": 1.0,
+    "evidence": {
+     "source": "schema.org",
+     "quote": "item ~ schema.org:Product"
+    }
+   }
+  },
+  {
+   "external_key": "document:document#schema.org:CreativeWork",
+   "body": "单据/记录",
+   "attrs": {
+    "standard": "schema.org",
+    "term": "CreativeWork",
+    "relation": "close",
+    "confidence": 1.0,
+    "evidence": {
+     "source": "schema.org",
+     "quote": "document ~ schema.org:CreativeWork"
+    }
+   }
+  },
+  {
+   "external_key": "event:event#schema.org:Event",
+   "body": "事件",
+   "attrs": {
+    "standard": "schema.org",
+    "term": "Event",
+    "relation": "close",
+    "confidence": 1.0,
+    "evidence": {
+     "source": "schema.org",
+     "quote": "event ~ schema.org:Event"
+    }
+   }
+  },
+  {
+   "external_key": "measurement:measurement#schema.org:QuantitativeValue",
+   "body": "度量",
+   "attrs": {
+    "standard": "schema.org",
+    "term": "QuantitativeValue",
+    "relation": "close",
+    "confidence": 1.0,
+    "evidence": {
+     "source": "schema.org",
+     "quote": "measurement ~ schema.org:QuantitativeValue"
+    }
+   }
+  },
+  {
+   "external_key": "invoice:invoice#UBL:Invoice",
+   "body": "发票",
+   "attrs": {
+    "standard": "UBL",
+    "term": "Invoice",
+    "relation": "close",
+    "confidence": 1.0,
+    "evidence": {
+     "source": "UBL",
+     "quote": "invoice ~ UBL:Invoice"
+    }
+   }
+  },
+  {
+   "external_key": "purchase_order:purchase_order#UBL:Order",
+   "body": "采购订单",
+   "attrs": {
+    "standard": "UBL",
+    "term": "Order",
+    "relation": "close",
+    "confidence": 1.0,
+    "evidence": {
+     "source": "UBL",
+     "quote": "purchase_order ~ UBL:Order"
+    }
+   }
+  },
+  {
+   "external_key": "payment:payment#UBL:Payment",
+   "body": "付款",
+   "attrs": {
+    "standard": "UBL",
+    "term": "Payment",
+    "relation": "close",
+    "confidence": 1.0,
+    "evidence": {
+     "source": "UBL",
+     "quote": "payment ~ UBL:Payment"
+    }
+   }
+  }
+ ],
+ "relationships": [
+  {
+   "from": "payment",
+   "kind": "settles",
+   "to": "invoice",
+   "body": "payment settles invoice"
+  },
+  {
+   "from": "journal_entry",
+   "kind": "posts_to",
+   "to": "account",
+   "body": "journal_entry posts_to account"
+  },
+  {
+   "from": "invoice",
+   "kind": "part_of",
+   "to": "agreement",
+   "body": "invoice part_of agreement"
+  },
+  {
+   "from": "purchase_order",
+   "kind": "part_of",
+   "to": "agreement",
+   "body": "purchase_order part_of agreement"
+  }
+ ]
+}
