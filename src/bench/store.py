@@ -45,6 +45,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS knowledge_units_upsert_uk
     ON knowledge_units (kind, namespace, external_key);
 CREATE INDEX IF NOT EXISTS knowledge_units_kind_idx
     ON knowledge_units (kind, tier);
+CREATE INDEX IF NOT EXISTS knowledge_units_namespace_kind_idx
+    ON knowledge_units (namespace, kind);
 """
 
 _UNIT_COLS = (

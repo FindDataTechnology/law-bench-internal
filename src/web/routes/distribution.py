@@ -280,26 +280,17 @@ def pull_domain_standards(
     """
     consumer = _authenticate_consumer(request, db, domain_key)
     from ...bench import standard_alignment as _sa
+    from ...bench import coverage_view as _cv
+    from ...bench import workspaces as _ws
 
     registry = _sa.load_registry(db, domain_key=domain_key)
-    alignments = _sa.load_alignments(db, domain_key=domain_key)
-    per_std: dict[str, int] = {}
-    for a in alignments:
-        sid = a.get("standard")
-        if sid:
-            per_std[sid] = per_std.get(sid, 0) + 1
+    domain = _ws.get_domain(db, domain_key=domain_key)
+    # One coverage口径 for every export (change bench-truthful-coverage).
+    cov = _cv.domain_coverage(db, domain=domain)
     standards = [
         {"id": sid, "edition": (registry.get(sid) or {}).get("edition"), "alignments": n}
-        for sid, n in sorted(per_std.items(), key=lambda kv: (-kv[1], kv[0]))
+        for sid, n in sorted(cov["per_standard"].items(), key=lambda kv: (-kv[1], kv[0]))
     ]
-    ent_rows = db.execute(
-        "SELECT kind, external_key FROM knowledge_units WHERE namespace=%s "
-        "AND (tags->>'deleted') IS NULL "
-        "AND kind NOT IN ('standard','standard-alignment')",
-        (domain_key,),
-    ).fetchall()
-    entities = [f"{r['kind']}:{r['external_key']}" for r in ent_rows]
-    ledger = _sa.coverage_from_domain(db, domain_key=domain_key, entities=entities, threshold=0.5)
 
     publication = distribution.get_publication(db, domain_key=domain_key)
     return JSONResponse(content={
@@ -309,13 +300,17 @@ def pull_domain_standards(
         "as_of": (publication or {}).get("published_at"),
         "standards": standards,
         "coverage": {
-            "ratio": round(ledger["coverage"], 4),
-            "aligned": len(ledger["aligned"]),
-            "denominator": ledger["denominator"],
-            "unaligned": len(ledger["unaligned"]),
-            "deliberate_unanchored": len(ledger["deliberate_not_aligned"]),
-            "stale": len(ledger["stale"]),
-            "unregistered": len(ledger["unregistered"]),
+            "ratio": cov["ratio"],
+            "aligned": cov["aligned"],
+            "denominator": cov["denominator"],
+            "unaligned": len(cov["unaligned_gap"]),
+            "deliberate_unanchored": cov["deliberate"]["count"],
+            "stale": len(cov["stale"]),
+            "unregistered": len(cov["unregistered"]),
+            # additive (change bench-truthful-coverage): basis + detail
+            "basis": cov["basis"],
+            "deliberate": cov["deliberate"],
+            "unaligned_gap": cov["unaligned_gap"],
         },
     })
 

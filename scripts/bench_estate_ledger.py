@@ -57,6 +57,16 @@ def check_estate(estate: dict) -> list[dict]:
     return findings
 
 
+def _cov_text(dom: dict) -> str:
+    cov = dom.get("coverage")
+    if not cov:
+        return ""
+    text = cov.get("ratio_text") or "n/a"
+    if cov.get("deliberate"):
+        text += f" (+{cov['deliberate']} deliberate)"
+    return text
+
+
 def render_markdown(estate: dict, findings: list[dict]) -> str:
     lines = ["# 知验台域资产台账", "",
              f"_生成于 {estate['generated_at']} · 域 {len(estate['domains'])} 个_", "",
@@ -68,7 +78,7 @@ def render_markdown(estate: dict, findings: list[dict]) -> str:
             f"| {d['key']} | {d['visibility']} | {'yes' if d.get('archived') else ''} | "
             f"{d['units']} | {len(d['kinds'])} | "
             f"{'v'+str(pub['version']) if pub else '—'} | {d.get('published_age_days', '')} | "
-            f"{d.get('coverage', {}).get('ratio_text', '') if d.get('coverage') else ''} |")
+            f"{_cov_text(d)} |")
     lines += ["", "## 卫生检查", ""]
     if not findings:
         lines.append("全部通过（0 findings）")
@@ -134,7 +144,6 @@ def _entity_types(conn, domain: dict) -> list[str]:
 
 def build_estate(conn, *, coverage: set[str] | None = None) -> dict:
     """Read the estate snapshot. Read-only."""
-    from src.bench import standard_alignment as sa
 
     pubs = _published_by_domain(conn)
     assets = _assets_by_domain(conn)
@@ -143,7 +152,7 @@ def build_estate(conn, *, coverage: set[str] | None = None) -> dict:
     now = datetime.now(timezone.utc)
     for row in conn.execute(
             "SELECT d.id, d.key, d.name, COALESCE(d.visibility,'public') AS visibility, "
-            "d.archived_at, t.name AS template_name, d.template_version "
+            "d.archived_at, d.template_id, d.template_version, t.name AS template_name "
             "FROM domains d LEFT JOIN ontology_templates t ON t.id = d.template_id "
             "ORDER BY d.key").fetchall():
         dom = dict(row)
@@ -175,21 +184,19 @@ def build_estate(conn, *, coverage: set[str] | None = None) -> dict:
                                   "published_at": published_at.isoformat()}
             entry["published_age_days"] = round((now - published_at).total_seconds() / 86400, 1)
         if coverage and dom["key"] in coverage:
-            ets = _entity_types(conn, dom)
-            # alignment keys are "<type>:<key>#<standard>:<term>"; entity_of()
-            # takes the part before "#", so the universe must use that form.
-            entities = [f"{r['kind']}:{r['external_key']}" for r in conn.execute(
-                "SELECT kind, external_key FROM knowledge_units WHERE namespace=%s "
-                "AND kind = ANY(%s) AND (tags->>'deleted') IS NULL",
-                (dom["key"], ets)).fetchall()] if ets else []
-            ledger = sa.coverage_from_domain(conn, domain_key=dom["key"], entities=entities)
-            aligned = len(ledger.get("aligned") or [])
+            from src.bench import coverage_view as cv
+            domain_dict = {"id": dom["id"], "key": dom["key"],
+                           "template_id": dom.get("template_id"),
+                           "template_name": dom.get("template_name")}
+            cov = cv.domain_coverage(conn, domain=domain_dict)
             entry["coverage"] = {
-                "aligned": aligned,
-                "denominator": ledger.get("denominator"),
-                "ratio": ledger.get("coverage"),
-                "ratio_text": (f"{aligned}/{ledger['denominator']}"
-                               if ledger.get("denominator") else ""),
+                "aligned": cov["aligned"],
+                "denominator": cov["denominator"],
+                "ratio": cov["ratio"],
+                "basis": cov["basis"],
+                "deliberate": cov["deliberate"]["count"],
+                "ratio_text": (f"{cov['aligned']}/{cov['denominator']}"
+                               if cov["denominator"] else "n/a"),
             }
         domains.append(entry)
 
