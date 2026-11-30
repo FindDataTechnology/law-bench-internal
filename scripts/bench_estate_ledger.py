@@ -54,7 +54,58 @@ def check_estate(estate: dict) -> list[dict]:
     for ns, n in estate["orphan_namespaces"].items():
         findings.append({"check": "orphan_namespace", "namespace": ns,
                          "detail": f"{n} units with no domain row"})
+    findings.extend(estate.get("relationship_issues") or [])
     return findings
+
+
+def _relationship_issues(conn) -> list[dict]:
+    """Dangling / cross-domain edge checks (change cross-domain-links). Read-only."""
+    from src.bench import cross_ref
+
+    issues: list[dict] = []
+    dom_rows = conn.execute(
+        "SELECT id, key, visibility, archived_at FROM domains").fetchall()
+    known = {r["key"]: r for r in dom_rows}
+    live: dict[str, set] = {}
+    for key in known:
+        live[key] = {r["external_key"] for r in conn.execute(
+            "SELECT external_key FROM knowledge_units WHERE namespace=%s "
+            "AND (tags->>'deleted') IS NULL", (key,)).fetchall()}
+    for r in conn.execute(
+            "SELECT namespace, external_key, attrs FROM knowledge_units "
+            "WHERE kind NOT IN ('standard','standard-alignment','crosswalk') "
+            "AND attrs ? 'from_key' AND (tags->>'deleted') IS NULL").fetchall():
+        ns = r["namespace"]
+        attrs = r["attrs"] or {}
+        for side in ("from_key", "to_key"):
+            ref = attrs.get(side)
+            if not ref:
+                continue
+            try:
+                scope, local = cross_ref.parse_ref(ref, known_domains=known)
+            except cross_ref.CrossRefError as exc:
+                issues.append({"check": "dangling_cross_ref", "domain": ns,
+                               "detail": f"{side}={ref}: {exc}"})
+                continue
+            if scope is None or scope == ns:
+                if local not in live.get(ns, set()):
+                    issues.append({"check": "dangling_edges", "domain": ns,
+                                   "detail": f"{side}={ref} not a live unit"})
+                continue
+            target = known[scope]
+            if target["archived_at"] is not None:
+                issues.append({"check": "dangling_cross_ref", "domain": ns,
+                               "detail": f"{side}={ref} targets archived domain"})
+                continue
+            if local not in live.get(scope, set()):
+                issues.append({"check": "dangling_cross_ref", "domain": ns,
+                               "detail": f"{side}={ref} not live in {scope}"})
+                continue
+            src_vis = (known[ns]["visibility"] or "public")
+            if src_vis != "private" and (target["visibility"] or "public") == "private":
+                issues.append({"check": "cross_ref_to_private_domain", "domain": ns,
+                               "detail": f"{side}={ref} references a private domain"})
+    return issues
 
 
 def _cov_text(dom: dict) -> str:
@@ -200,6 +251,7 @@ def build_estate(conn, *, coverage: set[str] | None = None) -> dict:
             }
         domains.append(entry)
 
+    issues = _relationship_issues(conn)
     consumers = [{"name": r["name"], "domains": list(r["domains"] or [])}
                  for r in conn.execute(
                      "SELECT name, domains FROM distribution_consumers "
@@ -207,7 +259,8 @@ def build_estate(conn, *, coverage: set[str] | None = None) -> dict:
     known = {d["key"] for d in domains}
     orphans = {ns: sum(k.values()) for ns, k in kinds.items() if ns not in known}
     return {"generated_at": now.isoformat(), "domains": domains,
-            "consumers": consumers, "orphan_namespaces": orphans}
+            "consumers": consumers, "orphan_namespaces": orphans,
+            "relationship_issues": issues}
 
 
 def main(argv=None) -> int:

@@ -1081,6 +1081,41 @@ def relationship_external_key(*, from_key: str, kind: str, to_key: str) -> str:
     return RELATIONSHIP_KEY_TEMPLATE.format(from_key=from_key, kind=kind, to_key=to_key)
 
 
+def _known_domain_rows(conn: Any) -> dict:
+    """``{domain_key: archived_at}`` for every domain — the qualified-ref scope set."""
+    rows = conn.execute("SELECT key, archived_at FROM domains").fetchall()
+    return {r["key"]: r.get("archived_at") for r in rows}
+
+
+def _require_endpoint(conn: Any, *, domain: dict, scope: Optional[str], key: str,
+                      ref: str, known: dict) -> None:
+    """An endpoint is either a live/pending unit here, or a unit in the target domain.
+
+    Change ``cross-domain-links``: relationships had NO endpoint check at all, so a
+    dangling edge could be written and published. Local endpoints now use the same
+    predicate alignments use; a qualified ref must name an existing, non-archived
+    domain whose key resolves to a live/pending unit there.
+    """
+    from . import crosswalk as crosswalk_mod
+
+    if scope is None or scope == domain["key"]:
+        missing = crosswalk_mod.endpoint_problem(
+            key, crosswalk_known_endpoints(conn, domain=domain))
+        if missing is not None:
+            raise ValueError(missing)
+        return
+    if scope not in known:
+        raise ValueError(f"relationship endpoint {ref!r} names unknown domain {scope!r}")
+    if known[scope] is not None:
+        raise ValueError(
+            f"relationship endpoint {ref!r} targets archived domain {scope!r}")
+    target = _load_domain(conn, domain_key=scope)
+    missing = crosswalk_mod.endpoint_problem(
+        key, crosswalk_known_endpoints(conn, domain=target))
+    if missing is not None:
+        raise ValueError(f"cross-domain {missing} (domain {scope!r})")
+
+
 def authoring_create_relationship(
     conn: Any,
     *,
@@ -1105,13 +1140,26 @@ def authoring_create_relationship(
     # 端点先归名，再算关系键、再进 attrs。三处必须用**同一个**写法：
     # 只归键不归 attrs，就会出现"键是归名后的写法、attrs 里还是原文"这种自相矛盾
     # 的行（实测 2026-11-11 造出过一条，导致遗留键对账脚本误判为无需处理）。
-    # 归名规则来自该域的 pack，没注册就什么都不折。
-    from_key, _ = _fold_write_key(domain=domain, external_key=from_key, attrs=None)
-    to_key, _ = _fold_write_key(domain=domain, external_key=to_key, attrs=None)
+    # 归名规则来自该域的 pack，没注册就什么都不折。限定跨域引用的 scope 不参与归名。
+    from . import cross_ref as cross_ref_mod
+
+    known = _known_domain_rows(conn)
+    from_scope, from_local = cross_ref_mod.parse_ref(from_key, known_domains=known)
+    to_scope, to_local = cross_ref_mod.parse_ref(to_key, known_domains=known)
+    from_local, _ = _fold_write_key(domain=domain, external_key=from_local, attrs=None)
+    to_local, _ = _fold_write_key(domain=domain, external_key=to_local, attrs=None)
+    _require_endpoint(conn, domain=domain, scope=from_scope, key=from_local,
+                      ref=from_key, known=known)
+    _require_endpoint(conn, domain=domain, scope=to_scope, key=to_local,
+                      ref=to_key, known=known)
+    from_key = cross_ref_mod.format_ref(from_scope, from_local)
+    to_key = cross_ref_mod.format_ref(to_scope, to_local)
     external_key = relationship_external_key(from_key=from_key, kind=kind, to_key=to_key)
     merged_attrs = dict(attrs or {})
     merged_attrs.update(
-        {"from": from_key, "to": to_key, "from_key": from_key, "to_key": to_key}
+        {"from": from_key, "to": to_key, "from_key": from_key, "to_key": to_key,
+         "from_scope": from_scope or domain["key"],
+         "to_scope": to_scope or domain["key"]}
     )
     return _create_unit(
         conn,
