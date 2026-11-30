@@ -68,6 +68,8 @@ def main(argv=None) -> int:
     iso, gb26, gb47 = _j("iso3166_countries.json"), _j("gbt2260_provinces.json"), _j("gbt4754_industries.json")
     schemaorg, fibo, lkif, akoma = _j("schemaorg_alignment.json"), _j("fibo_instruments.json"), _j("lkif_classes.json"), _j("akoma_ntoso.json")
     sg_types = _j("schemaorg_types.json")
+    actus = _j("actus_dictionary.json")
+    ubl = _j("ubl_entities.json")
     std = {e["id"]: e for e in _j("standards.json")["standards"]}
 
     # 2. seed instances
@@ -82,7 +84,9 @@ def main(argv=None) -> int:
         add("place", p["code"], p["name"], "GB-T-2260")
     for i in gb47["industries"]:
         add("industry", i["code"], i["name"], "GB-T-4754")
-    for t in sorted({a["our_type"] for a in schemaorg["alignments"]} | {"law", "clause", "instrument"}):
+    for t in sorted({a["our_type"] for a in schemaorg["alignments"]}
+                    | {"law", "clause", "instrument", "invoice", "purchase_order",
+                       "payment", "agency", "policy", "position", "quote"}):
         add("concept", t, t, "self:type")
     plan = isd.seed_plan(authoring.authoring_instance_sources(conn, domain_key=args.domain), units)
     for u in plan["new"]:
@@ -91,7 +95,7 @@ def main(argv=None) -> int:
     conn.commit()
 
     # 3. register standards
-    for sid in ("ISO-3166-1", "GB-T-2260", "GB-T-4754", "schema.org", "FIBO", "LKIF-Core", "Akoma-Ntoso"):
+    for sid in ("ISO-3166-1", "GB-T-2260", "GB-T-4754", "schema.org", "FIBO", "LKIF-Core", "Akoma-Ntoso", "ACTUS", "UBL"):
         if sid in std:
             authoring.authoring_create_standard(conn, domain_key=args.domain, standard_id=sid,
                 body=std[sid].get("label", sid), operator="import:standards", attrs=std[sid])
@@ -118,6 +122,14 @@ def main(argv=None) -> int:
     if "act" in akoma["elements"] and "article" in akoma["elements"]:
         align("concept", "law", "Akoma-Ntoso", "act", "close", "law~akn:act")
         align("concept", "clause", "Akoma-Ntoso", "article", "close", "clause~akn:article")
+    # industry type-level alignment to public business/finance vocabularies
+    ubl_names = set(ubl.get("entities", []))
+    sg_names = {t["name"] for t in sg_types.get("types", [])}
+    for ot, term in (("invoice", "Invoice"), ("purchase_order", "Order"), ("payment", "Payment")):
+        if term in ubl_names:
+            align("concept", ot, "UBL", term, "close", f"{ot}~UBL:{term}")
+    if "GovernmentOrganization" in sg_names:
+        align("concept", "agency", "schema.org", "GovernmentOrganization", "close", "agency~schema:GovernmentOrganization")
     conn.commit()
 
     # 5. full term tables
@@ -126,6 +138,11 @@ def main(argv=None) -> int:
         ("FIBO", "fibo_", fibo.get("classes", []), lambda c: (c["name"], c["name"], c["iri"])),
         ("LKIF-Core", "lkif_", lkif.get("classes", []), lambda c: (c, c, "lkif:" + c)),
         ("Akoma-Ntoso", "akn_", akoma.get("elements", []), lambda e: (e, e, "akn:" + e)),
+        ("ACTUS", "actus_",
+         actus.get("contract_types", []) + [{"name": x} for x in actus.get("terms", [])]
+         + [{"name": x} for x in actus.get("states", [])] + [{"name": x} for x in actus.get("events", [])],
+         lambda x: (x["name"], x["name"], "actus:" + str(x["name"]))),
+        ("UBL", "ubl_", [{"name": n} for n in ubl.get("entities", [])], lambda x: (x["name"], x["name"], "ubl:" + str(x["name"]))),
     ]
     for sid, prefix, items, ex in term_sets:
         for it in items:

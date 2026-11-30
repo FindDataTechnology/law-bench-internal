@@ -1,0 +1,362 @@
+{
+ "_provenance": {
+  "source_url": "https://raw.githubusercontent.com/actusfrf/actus-dictionary/master/actus-dictionary.json",
+  "publisher": "actusfrf/actus-dictionary",
+  "edition": "1.4 (2023-12-08)",
+  "fetched_at": "2026-11-30",
+  "license": "CC-BY-SA-4.0"
+ },
+ "standard": "ACTUS",
+ "contract_types": [
+  {
+   "id": "annuity",
+   "name": "Annuity",
+   "acronym": "ANN",
+   "family": "Basic"
+  },
+  {
+   "id": "boundaryControlledSwitch",
+   "name": "Boundary Controlled Switch",
+   "acronym": "BCS",
+   "family": "Combined"
+  },
+  {
+   "id": "callMoney",
+   "name": "Call Money",
+   "acronym": "CLM",
+   "family": "Basic"
+  },
+  {
+   "id": "capFloor",
+   "name": "Cap Floors",
+   "acronym": "CAPFL",
+   "family": "Combined"
+  },
+  {
+   "id": "cash",
+   "name": "Cash",
+   "acronym": "CSH",
+   "family": "Basic"
+  },
+  {
+   "id": "collateral",
+   "name": "Collateral",
+   "acronym": "CEC",
+   "family": "Credit Enhancement"
+  },
+  {
+   "id": "commodity",
+   "name": "Commodity",
+   "acronym": "COM",
+   "family": "Basic"
+  },
+  {
+   "id": "convertibleNote",
+   "name": "Convertible Note",
+   "acronym": "BNDCP",
+   "family": "Combined"
+  },
+  {
+   "id": "creditDefaultSwap",
+   "name": "Credit Default Swap",
+   "acronym": "CDSWP",
+   "family": "Combined"
+  },
+  {
+   "id": "creditLinkedNote",
+   "name": "Credit Linked Note",
+   "acronym": "CLNTE",
+   "family": "Combined"
+  },
+  {
+   "id": "eXOTi",
+   "name": "EXOTi",
+   "acronym": "EXOTi",
+   "family": "Combined"
+  },
+  {
+   "id": "exoticAnnuity",
+   "name": "Exotic Annuity",
+   "acronym": "ANX",
+   "family": "Basic"
+  },
+  {
+   "id": "exoticLinearAmortizer",
+   "name": "Exotic Linear Amortizer",
+   "acronym": "LAX",
+   "family": "Basic"
+  },
+  {
+   "id": "exoticNegativeAmortizer",
+   "name": "Exotic Negative Amortizer",
+   "acronym": "NAX",
+   "family": "Basic"
+  },
+  {
+   "id": "foreignExchangeOutright",
+   "name": "Foreign Ex-change Outright",
+   "acronym": "FXOUT",
+   "family": "Combined"
+  },
+  {
+   "id": "future",
+   "name": "Future",
+   "acronym": "FUTUR",
+   "family": "Combined"
+  },
+  {
+   "id": "guarantee",
+   "name": "Guarantee",
+   "acronym": "CEG",
+   "family": "Credit Enhancement"
+  },
+  {
+   "id": "linearAmortizer",
+   "name": "Linear Amortizer",
+   "acronym": "LAM",
+   "family": "Basic"
+  },
+  {
+   "id": "margining",
+   "name": "Margining",
+   "acronym": "MAR",
+   "family": "Credit Enhancement"
+  },
+  {
+   "id": "negativeAmortizer",
+   "name": "Negative Amortizer",
+   "acronym": "NAM",
+   "family": "Basic"
+  },
+  {
+   "id": "option",
+   "name": "Option",
+   "acronym": "OPTNS",
+   "family": "Combined"
+  },
+  {
+   "id": "perpetualBonds",
+   "name": "Perpetual Bonds",
+   "acronym": "PBN",
+   "family": "Basic"
+  },
+  {
+   "id": "plainVanillaSwap",
+   "name": "Plain Vanilla Swap",
+   "acronym": "SWPPV",
+   "family": "Combined"
+  },
+  {
+   "id": "principalAtMaturity",
+   "name": "Principal at Maturity",
+   "acronym": "PAM",
+   "family": "Basic"
+  },
+  {
+   "id": "repurchaseAgreement",
+   "name": "Repurchase Agreement",
+   "acronym": "REP",
+   "family": "Credit Enhancement"
+  },
+  {
+   "id": "securitizationCreditRisk",
+   "name": "Securitization Credit Risk",
+   "acronym": "SCRCR",
+   "family": "Combined"
+  },
+  {
+   "id": "securitizationMarketRisk",
+   "name": "Securitization Market Risk",
+   "acronym": "SCRMR",
+   "family": "Combined"
+  },
+  {
+   "id": "stock",
+   "name": "Stock",
+   "acronym": "STK",
+   "family": "Basic"
+  },
+  {
+   "id": "swap",
+   "name": "Swap",
+   "acronym": "SWAPS",
+   "family": "Combined"
+  },
+  {
+   "id": "totalReturnSwap",
+   "name": "Total Return Swap",
+   "acronym": "TRSWP",
+   "family": "Combined"
+  },
+  {
+   "id": "undefinedMaturityProfile",
+   "name": "Undefined Maturity Profile",
+   "acronym": "UMP",
+   "family": "Basic"
+  },
+  {
+   "id": "warrant",
+   "name": "Warrant",
+   "acronym": "BNDWR",
+   "family": "Combined"
+  }
+ ],
+ "terms": [
+  "accruedInterest",
+  "amortizationDate",
+  "arrayCycleAnchorDateOfInterestPayment",
+  "arrayCycleAnchorDateOfPrincipalRedemption",
+  "arrayCycleAnchorDateOfRateReset",
+  "arrayCycleOfInterestPayment",
+  "arrayCycleOfPrincipalRedemption",
+  "arrayCycleOfRateReset",
+  "arrayFixedVariable",
+  "arrayIncreaseDecrease",
+  "arrayNextPrincipalRedemptionPayment",
+  "arrayRate",
+  "boundaryCrossedFlag",
+  "boundaryDirection",
+  "boundaryEffect",
+  "boundaryLegInitiallyActive",
+  "boundaryMonitoringAnchorDate",
+  "boundaryMonitoringCycle",
+  "boundaryMonitoringEndDate",
+  "boundaryValue",
+  "businessDayConvention",
+  "calendar",
+  "capitalizationEndDate",
+  "clearingHouse",
+  "contractDealDate",
+  "contractID",
+  "contractPerformance",
+  "contractRole",
+  "contractStructure",
+  "contractType",
+  "counterpartyID",
+  "coverageOfCreditEnhancement",
+  "creatorID",
+  "creditEventTypeCovered",
+  "creditLineAmount",
+  "currency",
+  "currency2",
+  "cycleAnchorDateOfDividend",
+  "cycleAnchorDateOfFee",
+  "cycleAnchorDateOfInterestCalculationBase",
+  "cycleAnchorDateOfInterestPayment",
+  "cycleAnchorDateOfMargining",
+  "cycleAnchorDateOfOptionality",
+  "cycleAnchorDateOfPrincipalRedemption",
+  "cycleAnchorDateOfRateReset",
+  "cycleAnchorDateOfScalingIndex",
+  "cycleOfDividend",
+  "cycleOfFee",
+  "cycleOfInterestCalculationBase",
+  "cycleOfInterestPayment",
+  "cycleOfMargining",
+  "cycleOfOptionality",
+  "cycleOfPrincipalRedemption",
+  "cycleOfRateReset",
+  "cycleOfScalingIndex",
+  "cyclePointOfInterestPayment",
+  "cyclePointOfRateReset",
+  "dayCountConvention",
+  "delinquencyPeriod",
+  "delinquencyRate",
+  "deliverySettlement",
+  "endOfMonthConvention",
+  "exDividendDate",
+  "exerciseAmount",
+  "exerciseDate",
+  "feeAccrued",
+  "feeBasis",
+  "feeRate",
+  "fixingPeriod",
+  "futuresPrice",
+  "gracePeriod",
+  "guaranteedExposure",
+  "initialExchangeDate",
+  "initialMargin",
+  "interestCalculationBase",
+  "interestCalculationBaseAmount",
+  "interestScalingMultiplier",
+  "lifeCap",
+  "lifeFloor",
+  "maintenanceMarginLowerBound",
+  "maintenanceMarginUpperBound",
+  "marketObjectCode",
+  "marketObjectCodeOfRateReset",
+  "marketObjectCodeOfScalingIndex",
+  "marketValueObserved",
+  "maturityDate",
+  "maximumPenaltyFreeDisbursement",
+  "nextDividendPaymentAmount",
+  "nextPrincipalRedemptionPayment",
+  "nextResetRate",
+  "nominalInterestRate",
+  "nominalInterestRate2",
+  "nonPerformingDate",
+  "notionalPrincipal",
+  "notionalPrincipal2",
+  "notionalScalingMultiplier",
+  "optionExerciseEndDate",
+  "optionExerciseType",
+  "optionStrike1",
+  "optionStrike2",
+  "optionType",
+  "penaltyRate",
+  "penaltyType",
+  "periodCap",
+  "periodFloor",
+  "premiumDiscountAtIED",
+  "prepaymentEffect",
+  "prepaymentPeriod",
+  "priceAtPurchaseDate",
+  "priceAtTerminationDate",
+  "purchaseDate",
+  "quantity",
+  "rateMultiplier",
+  "rateSpread",
+  "scalingEffect",
+  "scalingIndexAtContractDealDate",
+  "seniority",
+  "settlementCurrency",
+  "settlementPeriod",
+  "statusDate",
+  "terminationDate",
+  "unit",
+  "variationMargin",
+  "xDayNotice"
+ ],
+ "states": [
+  "accruedInterest",
+  "accruedInterest2",
+  "boundaryCrossedFlag",
+  "boundaryLeg1ActiveFlag",
+  "boundaryLeg2ActiveFlag",
+  "contractPerformance",
+  "exerciseAmount",
+  "exerciseDate",
+  "feeAccrued",
+  "interestCalculationBaseAmount",
+  "interestScalingMultiplier",
+  "maturityDate",
+  "nextPrincipalRedemptionPayment",
+  "nominalInterestRate",
+  "nominalInterestRate2",
+  "nonPerformingDate",
+  "notionalPrincipal",
+  "notionalPrincipal2",
+  "notionalScalingMultiplier",
+  "statusDate",
+  "terminationDate"
+ ],
+ "events": [
+  "contractID",
+  "currency",
+  "eventTime",
+  "eventType",
+  "payoff",
+  "scheduleTime",
+  "state"
+ ]
+}
