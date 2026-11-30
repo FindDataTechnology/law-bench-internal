@@ -34,6 +34,7 @@
 - **WHEN** 消费者拉取 finance 的 /ontology
 - **THEN** relationships 含 belongs_to/managed_by/tracks/traded_on 等类型，数量与库一致
 
-#### Scenario: 覆盖率不变
-- **WHEN** 导入前后分别求覆盖率
-- **THEN** aligned/denominator 相等（图端点类型被 deliberate 排除，关系天然不进分母）
+#### Scenario: 图端点不成为静默缺口
+- **WHEN** 导入引入新的端点实体类型
+- **THEN** 有公开本体的端点（person/organization）被对齐并同时进入分子与分母；
+  没有公开本体的端点（industry/exchange）按 kind 登记 deliberate 并单列，不静默留红

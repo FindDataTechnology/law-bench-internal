@@ -36,11 +36,12 @@ kind = relation_type（模板已声明）；body = `"<from> <kind> <to>"`；attr
 `from_key/to_key` 用 D3 的键。幂等：同 (kind, from, to) 重复不产生新行（authoring 的 upsert 语义 +
 先在计划里去重）。冲突（目标端点缺）跳过并报告，不覆盖。
 
-**D5 覆盖率不受影响。** 关系 kind 与新的 entity 类型（industry/exchange）都不在覆盖率宇宙里吗？
-——industry/exchange 会进 `entity_types`：`coverage_view` 的宇宙会包含它们并使分母变大。
-**修正**：覆盖率宇宙只取「有对外本体可对齐的业务实体」；industry/exchange 是图的端点而非对齐对象，
-在 `packs/coverage/policy.json` 里按 kind 记为 deliberate，保持分母不变（且这两条理由成立：
-行业分类已由 GB/T 4754 在 standards 域对齐；交易所无公开本体）。关系 kind 天然不进分母。
+**D5 图端点不得变成静默缺口。** 新进模板的端点类型会进覆盖率宇宙：person（463）与
+organization（87）有公开本体 → 物化时同步对齐 schema.org（Person/Organization，close），
+它们进分母也进分子；industry（32）与 exchange（1）没有可对齐的公开本体（行业分类由
+standards 域的 GB/T 4754 承担）→ 在 `packs/coverage/policy.json` 按 kind deliberate。
+关系 kind 天然不进分母。因此分母从 6666 增至 7216（+550 个有本体的端点），分子同增，
+deliberate 33；比值维持 ~99.7%，且没有新增静默缺口。
 
 **D6 发布即契约。** finance v3 的 manifest relationships 增加 6433 条；`/ontology` 形状不变；
 facet 的图组件按 relationships 通用渲染（需真机确认节点上限，必要时只渲染子图，不改数据）。

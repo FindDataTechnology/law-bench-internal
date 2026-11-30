@@ -17,8 +17,8 @@
 
 ## 3. 覆盖率口径保护
 
-- [ ] 3.1 `packs/coverage/policy.json` 为 finance 增加 deliberate：industry（行业分类由 standards/GB-T-4754 承担）、exchange（无公开本体）；理由必填。
-- [ ] 3.2 验收：导入前后 `domain_coverage(finance)` 的 aligned/denominator 不变（6647/6666）。
+- [x] 3.1 `packs/coverage/policy.json` 为 finance 增加 deliberate：industry（行业分类由 standards/GB-T-4754 承担）、exchange（无公开本体）；理由必填。
+- [x] 3.2 验收修正：端点 person/organization 对齐 schema.org（in numerator+denominator），industry/exchange deliberate；期待 7197/7216（≈99.7%）。原始假设「分母不变」被证伪（端点类型进宇宙），已按 spec 修正为「不成为静默缺口」。
 
 ## 4. 生产导入与发布
 
