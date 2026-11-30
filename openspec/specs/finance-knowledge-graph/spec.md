@@ -7,7 +7,7 @@
 
 ### Requirement: 关系两端必须在本域可解析
 
-写入的每条关系 SHALL 能在同域内解析到两个活单元（按 external_key）；端点缺失 MUST 跳过并报告，MUST NOT 覆盖或静默失败。端点单元 SHALL 先于关系物化。
+写入的每条关系 SHALL 能在同域内解析到两个活单元（按 external_key），或使用合法的限定跨域引用（`<domain>/<key>`，见 capability cross-domain-references）；端点缺失 MUST 跳过并报告，MUST NOT 覆盖或静默失败。端点单元 SHALL 先于关系物化。
 
 #### Scenario: 端点先物化
 - **WHEN** 导入 fund --managed_by--> person 的关系
@@ -16,6 +16,10 @@
 #### Scenario: 幂等重跑
 - **WHEN** 同一快照连续导入两次
 - **THEN** 第二次报告 0 新增，边数不变
+
+#### Scenario: 跨域端点按限定语法解析
+- **WHEN** 一条关系的端点是 `finance/industry:801780` 且 finance 域该单元存在
+- **THEN** 写入被接受，attrs 记录 to_scope=finance
 
 ### Requirement: 关系数据必须可溯源
 
