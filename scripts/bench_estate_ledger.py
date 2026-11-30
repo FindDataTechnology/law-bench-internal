@@ -36,10 +36,12 @@ def check_estate(estate: dict) -> list[dict]:
     for dom in estate["domains"]:
         if dom.get("archived"):
             continue
-        if dom["visibility"] != "private" and dom.get("published") is None:
+        if (dom["visibility"] != "private" and dom.get("published") is None
+                and not dom.get("assets") and dom["units"] > 0):
             findings.append({"check": "public_domain_unpublished", "domain": dom["key"],
-                             "detail": f"{dom['units']} units, visibility={dom['visibility']}"})
-    published = {d["key"] for d in estate["domains"] if d.get("published") is not None}
+                             "detail": f"{dom['units']} units, no ontology or asset publication"})
+    published = {d["key"] for d in estate["domains"]
+                 if d.get("published") is not None or d.get("assets")}
     archived = {d["key"] for d in estate["domains"] if d.get("archived")}
     for consumer in estate["consumers"]:
         for key in consumer["domains"]:
@@ -87,6 +89,18 @@ def render_markdown(estate: dict, findings: list[dict]) -> str:
 # ---------------------------------------------------------------- DB reads
 
 
+def _assets_by_domain(conn) -> dict[int, dict]:
+    """Latest typed-asset publication per (domain, kind)."""
+    rows = conn.execute(
+        "SELECT DISTINCT ON (domain_id, asset_kind) domain_id, asset_kind, version, digest "
+        "FROM asset_publications ORDER BY domain_id, asset_kind, version DESC").fetchall()
+    out: dict[int, dict] = {}
+    for r in rows:
+        out.setdefault(r["domain_id"], {})[r["asset_kind"]] = {
+            "version": r["version"], "digest": str(r["digest"])[:12]}
+    return out
+
+
 def _published_by_domain(conn) -> dict[int, dict]:
     rows = conn.execute(
         "SELECT DISTINCT ON (domain_id) domain_id, version, digest, published_at "
@@ -123,6 +137,7 @@ def build_estate(conn, *, coverage: set[str] | None = None) -> dict:
     from src.bench import standard_alignment as sa
 
     pubs = _published_by_domain(conn)
+    assets = _assets_by_domain(conn)
     kinds = _kinds_by_namespace(conn)
     domains = []
     now = datetime.now(timezone.utc)
@@ -140,11 +155,15 @@ def build_estate(conn, *, coverage: set[str] | None = None) -> dict:
             "archived": dom.get("archived_at") is not None,
             "units": sum(k.values()), "kinds": k,
             "published": None,
+            "assets": assets.get(dom["id"], {}),
         }
         schema = _template_schema(conn, dom)
         allowed = (set(schema.get("entity_types") or []) | set(schema.get("relationship_kinds") or [])
                    | {"standard", "standard-alignment", "crosswalk"})
-        outside = {kind: n for kind, n in k.items() if kind not in allowed}
+        # A kind published as a typed asset (finance/fact) is intentionally not
+        # part of the ontology vocabulary — that is the asset shelf, not a gap.
+        shelved = set(entry["assets"])
+        outside = {kind: n for kind, n in k.items() if kind not in allowed and kind not in shelved}
         if outside:
             # these units can never be published: build_manifest reads only
             # template vocabulary kinds, so the domain's content is invisible

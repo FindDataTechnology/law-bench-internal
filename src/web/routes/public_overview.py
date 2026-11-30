@@ -104,8 +104,10 @@ _LATEST_ASSET_SQL = (
     "p.shape_version, p.published_at, p.manifest "
     "FROM asset_publications p "
     "JOIN domains d ON d.id = p.domain_id "
-    # Same soft-exit rule as the ontology projection above.
-    "WHERE d.archived_at IS NULL "
+    # Same rules as the ontology projection above: a private domain's assets
+    # are not anonymous either, and archived domains leave the face.
+    "WHERE COALESCE(d.visibility, 'public') <> 'private' "
+    "AND d.archived_at IS NULL "
     "ORDER BY p.domain_id, p.asset_kind, p.version DESC"
 )
 

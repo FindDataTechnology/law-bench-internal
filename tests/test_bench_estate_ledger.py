@@ -35,9 +35,16 @@ def test_clean_estate_has_no_findings(mod):
 
 
 def test_public_unpublished_domain_reported(mod):
-    findings = mod.check_estate(_estate([_dom("finance")]))
+    findings = mod.check_estate(_estate([_dom("finance", units=105)]))
     assert [f["check"] for f in findings] == ["public_domain_unpublished"]
     assert findings[0]["domain"] == "finance"
+
+
+def test_asset_published_domain_is_not_a_gap(mod):
+    """finance: no ontology publication, but its gold set is a published asset."""
+    dom = _dom("finance", units=105)
+    dom["assets"] = {"fact": {"version": 1, "digest": "x"}}
+    assert mod.check_estate(_estate([dom])) == []
 
 
 def test_private_domain_may_stay_unpublished(mod):
@@ -54,6 +61,12 @@ def test_consumer_referencing_unpublished_domain(mod):
         [{"name": "c", "domains": ["legal", "finance"]}]))
     assert [f["check"] for f in findings] == ["consumer_domain_unpublished"]
     assert findings[0]["domain"] == "finance"
+
+
+def test_consumer_on_asset_only_domain_is_fine(mod):
+    dom = _dom("finance", units=105)
+    dom["assets"] = {"fact": {"version": 1, "digest": "x"}}
+    assert mod.check_estate(_estate([dom], [{"name": "c", "domains": ["finance"]}])) == []
 
 
 def test_consumer_referencing_archived_domain(mod):

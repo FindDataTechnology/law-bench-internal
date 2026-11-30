@@ -396,6 +396,17 @@ def test_overview_assets_identity_only(public_client: TestClient, seeded_db):
     assert a["label"]  # some display label is present
 
 
+def test_overview_private_domain_assets_are_not_anonymous(public_client: TestClient, seeded_db):
+    """A private domain's published asset must not leak onto the anonymous face."""
+    _seed_published_domain(seeded_db, "finance")
+    _seed_asset_publication(seeded_db, "finance", "fact",
+                            [{"asset_key": "k1", "name": "n", "summary": "s"}])
+    assert [a["domain_key"] for a in public_client.get(OVERVIEW_PATH).json()["assets"]] == ["finance"]
+    seeded_db.execute("UPDATE domains SET visibility='private' WHERE key='finance'")
+    seeded_db.commit()
+    assert public_client.get(OVERVIEW_PATH).json()["assets"] == []
+
+
 def test_overview_asset_tampered_digest_is_missing(public_client: TestClient, seeded_db):
     """A digest that no longer matches its frozen manifest is missing, not ok."""
     _seed_published_domain(seeded_db, "legal")
