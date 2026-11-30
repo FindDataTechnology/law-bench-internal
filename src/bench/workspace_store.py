@@ -182,6 +182,13 @@ CREATE TABLE IF NOT EXISTS rag_corpora (
 -- per-user navigation hint, never content or an audit record; a removed
 -- membership keeps its timestamp (the partial unique index already guarantees
 -- at most one ACTIVE row per (domain, user)).
+-- visibility (change redesign-facet-bench-resources): per-domain exposure of the
+-- ontology projection. public (default) = the anonymous overview lists it; login
+-- = summary only; private = excluded from the anonymous overview. Default 'public'
+-- keeps every existing domain publicly visible (internal results are public).
+ALTER TABLE IF EXISTS domains
+    ADD COLUMN IF NOT EXISTS visibility TEXT NOT NULL DEFAULT 'public';
+
 ALTER TABLE IF EXISTS domain_members
     ADD COLUMN IF NOT EXISTS last_opened_at TIMESTAMPTZ;
 

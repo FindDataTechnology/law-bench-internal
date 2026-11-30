@@ -80,6 +80,10 @@ _LATEST_SQL = (
     "d.key AS domain_key, p.version, p.digest, p.published_at, p.manifest "
     "FROM ontology_publications p "
     "JOIN domains d ON d.id = p.domain_id "
+    # Per-domain visibility (change redesign-facet-bench-resources): 'private'
+    # domains never appear on the anonymous overview; 'public'/'login' do (the
+    # overview is summary-level; detail gating happens on the authenticated face).
+    "WHERE COALESCE(d.visibility, 'public') <> 'private' "
     "ORDER BY p.domain_id, p.version DESC"
 )
 
