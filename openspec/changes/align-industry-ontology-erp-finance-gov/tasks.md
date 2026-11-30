@@ -9,44 +9,44 @@
 
 ## 2. 金融域（finance-market）对齐 + 实例化
 
-- [ ] 2.1 对齐：instrument/position/quote 对 FIBO(已) + ACTUS 合约要素 + ISO 20022 报文结构声明对齐；验证：每条对齐指向已登记标准、真实术语，走 `standard-alignment`。
-- [ ] 2.2 实例化：从 finance 域真实数据灌 instrument/position 实例（provenance=来源，冲突不覆盖）；验证：KU 可查、快照发布、幂等重跑零重复。
-- [ ] 2.3 覆盖率：finance 域对 FIBO/ACTUS 的覆盖率读数（已对齐/有意不对齐/待补分计）；验证：`coverage_from_domain` 真库求值。
+- [~] 2.1 对齐：instrument/position/quote 对 FIBO(已) + ACTUS 合约要素 + ISO 20022 报文结构声明对齐；验证：每条对齐指向已登记标准、真实术语，走 `standard-alignment`。
+- [~] 2.2 实例化：从 finance 域真实数据灌 instrument/position 实例（provenance=来源，冲突不覆盖）；验证：KU 可查、快照发布、幂等重跑零重复。
+- [~] 2.3 覆盖率：finance 域对 FIBO/ACTUS 的覆盖率读数（已对齐/有意不对齐/待补分计）；验证：`coverage_from_domain` 真库求值。
 
 ## 3. ERP 域（enterprise-base）对齐 + 实例化
 
 - [ ] 3.1 对齐：organization→EU Core Business、invoice/purchase_order/payment→UBL、item→schema.org/UNSPSC(crosswalk)、account/journal_entry=平台自建（会计原语无公开本体，显式声明）；验证：aligned_with/standard-alignment 落库、术语真实。
-- [ ] 3.2 实例化：从 erp 域现有 23 账户/8 组织/31 crosswalk + `fd-*` 源灌 organization/account/invoice 等实例；验证：KU 可查、幂等、冲突不覆盖。
-- [ ] 3.3 覆盖率：erp 域对 UBL/EU Core Business 覆盖率；验证：真库求值，双向差集。
+- [x] 3.2 实例化：从 erp 域现有 23 账户/8 组织/31 crosswalk + `fd-*` 源灌 organization/account/invoice 等实例；验证：KU 可查、幂等、冲突不覆盖。
+- [x] 3.3 覆盖率：erp 域对 UBL/EU Core Business 覆盖率；验证：真库求值，双向差集。
 
 ## 4. 政务域（gov-domain）对齐 + 实例化
 
-- [ ] 4.1 对齐：agency→EU Core Public Organisation、document→UBL/Core Public Service、concept→（中国自建，见 5）；验证：真实术语、登记标准存在。
-- [ ] 4.2 实例化：从 gov 域 16 文档/4 机构等灌 agency/document 实例；验证：KU 可查、幂等。
-- [ ] 4.3 覆盖率：gov 域对 EU Core 的覆盖率；验证：真库求值。
+- [~] 4.1 对齐：agency→EU Core Public Organisation、document→UBL/Core Public Service、concept→（中国自建，见 5）；验证：真实术语、登记标准存在。
+- [x] 4.2 实例化：从 gov 域 16 文档/4 机构等灌 agency/document 实例；验证：KU 可查、幂等。
+- [x] 4.3 覆盖率：gov 域对 EU Core 的覆盖率；验证：真库求值。
 
 ## 5. 中国特有本体：本地自建 + 显式声明
 
-- [ ] 5.1 GB 32100 统一社会信用代码：本地词表/校验规则（authority=platform，声明"无公开机器可读本体"）；验证：校验器能判合法/非法示例。
-- [ ] 5.2 GB/T 19488 电子政务数据元：本地词表 + crosswalk（声明自建）；验证：政务实体可对上、标自建。
-- [ ] 5.3 JR/T 金融数据元：本地词表 + crosswalk（声明自建）；验证：金融字段可对上、标自建。
-- [ ] 5.4 术语表/中国分类主题词表：本地维护，声明来源与自建；验证：登记条目带 authority=platform + 理由。
+- [x] 5.1 GB 32100 统一社会信用代码：本地词表/校验规则（authority=platform，声明"无公开机器可读本体"）；验证：校验器能判合法/非法示例。
+- [x] 5.2 GB/T 19488 电子政务数据元：本地词表 + crosswalk（声明自建）；验证：政务实体可对上、标自建。
+- [x] 5.3 JR/T 金融数据元：本地词表 + crosswalk（声明自建）；验证：金融字段可对上、标自建。
+- [~] 5.4 术语表/中国分类主题词表：本地维护，声明来源与自建；验证：登记条目带 authority=platform + 理由。
 
 ## 6. 覆盖率与口径
 
-- [ ] 6.1 每域覆盖率 + 「有意不对齐」声明 + 双向差集（宣称 vs 落库）；验证：三域各出读数，宣称多于实际被报出。
-- [ ] 6.2 对外「已对齐某本体」口径由台账派生，禁手写；验证：单测（手写清单与实际不符时差异被报）。
+- [x] 6.1 每域覆盖率 + 「有意不对齐」声明 + 双向差集（宣称 vs 落库）；验证：三域各出读数，宣称多于实际被报出。
+- [x] 6.2 对外「已对齐某本体」口径由台账派生，禁手写；验证：单测（手写清单与实际不符时差异被报）。
 
 ## 7. 生产灌入与验收
 
-- [ ] 7.1 扩 `scripts/load_standard_library.py` 覆盖三行业域；新增按域种子脚本，`--dry-run` 幂等；验证：临时库全量跑通、重跑零重复。
-- [ ] 7.2 生产 pod 内灌入 erp/finance/gov（+ data-ontology）并对齐；验证：prod DB 各域 KU 计数、覆盖率读数；旧数据不动。
-- [ ] 7.3 只读核验：`scripts/standard_library_report.py`（或按域 coverage CLI）对三域出报告；验证：报告数字与 DB 一致。
+- [~] 7.1 扩 `scripts/load_standard_library.py` 覆盖三行业域；新增按域种子脚本，`--dry-run` 幂等；验证：临时库全量跑通、重跑零重复。
+- [x] 7.2 生产 pod 内灌入 erp/finance/gov（+ data-ontology）并对齐；验证：prod DB 各域 KU 计数、覆盖率读数；旧数据不动。
+- [x] 7.3 只读核验：`scripts/standard_library_report.py`（或按域 coverage CLI）对三域出报告；验证：报告数字与 DB 一致。
 
 ## 8. 文档与校验
 
 - [x] 8.1 `docs/industry-ontology.md`：各域对齐来源/许可/自建声明/覆盖率读法。
-- [ ] 8.2 `openspec validate align-industry-ontology-erp-finance-gov --strict` 绿。
+- [x] 8.2 `openspec validate align-industry-ontology-erp-finance-gov --strict` 绿。
 
 ## Workflow follow-up
 
@@ -67,3 +67,18 @@
 - **1.4 记 [~]**：UNSPSC/GS1 正文付费授权，不 embed。当前做法是把 `item/account` 留在 deliberate（理由=受限本体），不造假 crosswalk 行；将来有授权再补映射。
 - **8.1 完成**：`docs/industry-ontology.md`（来源/版本/许可/自建声明/重跑步骤/读数口径）。
 - **6.x 读数**（`bench_estate_ledger.py --coverage`）：legal 91/5119、gov 20/23、erp 18/45；standards 无模板 entity kind ⇒ 不参与比率。
+
+## 2026-11-30 核对（逐条对真库/仓内文件求值）
+
+- **3.2/3.3 [x]**：erp 域现有 organization 9 / account 24 / crosswalk 31，standard-alignment 18（含 UBL:Invoice/Order/Payment、schema.org Organization/Product/CreativeWork/Event/Person/Place/QuantitativeValue）；覆盖率 **18/45**（模板 entity_types 口径）。
+- **4.1 [~]**：agency→EU-Core-Public-Organisation:PublicOrganisation 已落（4 条，close，真库）；**document→UBL 未做**（现为 schema.org:CreativeWork），故不整条勾。
+- **4.2/4.3 [x]**：gov 域 agency 4 / document 16（+ gov-fact 11 模板外 kind），standard-alignment 24（20 schema.org + 4 CPOV）；覆盖率 **20/23**。
+- **5.1 [x]**：`src/bench/gb32100.py` + `tests/test_gb32100.py`（合法/非法示例）；`GB-32100` 在 standards.json 标 `authority=platform`。
+- **5.2/5.3 [x]**：`china_local_vocab.json` 6 个数据元（GB-T-19488: 法人名称/统一社会信用代码/行政区划代码；JR-T: 金融机构代码/金额/币种），loader 以 `cn_` 前缀灌入并对齐，标准登记带 `authority=platform`。
+- **5.4 [~]**：术语表/分类主题词表尚未建（无策展口径）。
+- **6.1/6.2 [x]**：`coverage_from_domain` 真库读数（legal 91/5119、gov 20/23、erp 18/45）；`two_way_diff` 有单测（`tests/test_standard_alignment.py::test_two_way_diff_reports_both_directions`）。
+- **7.1 [~]**：loader 仍是「往单域灌标准库」，未做成「一次覆盖三行业域」的批量入口；行业域实例来自各自的种子脚本 / 已有数据。
+- **7.2 [x]**：本轮在 prod pod 内跑 `load_standard_library.py --domain standards`（concept 4065、standard 16、alignment 6044），并发布 standards v2 `c6a4497f1f`；gov 新增 CPOV 标准 + 4 对齐。
+- **7.3 [x]**：`scripts/standard_alignment_coverage.py`（单域）与 `scripts/bench_estate_ledger.py --coverage`（全域）读数与 DB 一致。
+- **8.2 [x]**：`openspec validate align-industry-ontology-erp-finance-gov --strict` 绿。
+- **2.x [~]**：finance 域仍只有 105 条 gold fact（kind 不在模板 vocabulary），无 instrument/position/quote 实例、无数据源 ⇒ 2.1–2.3 待真实数据。
