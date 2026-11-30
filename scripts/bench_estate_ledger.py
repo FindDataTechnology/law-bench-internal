@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""知验台域资产台账（只读）：每域 units / 发布 / 覆盖率 / 卫生检查。
+
+change: optimize-bench-domain-estate。台账是发布状态与消费者声明的只读投影，
+不写任何表。卫生规则一条，按可见性分别成立：
+
+  * 公开（visibility != private）且未归档的域 MUST 已发布；
+  * consumer 声明的域 MUST 已发布；
+  * 归档域 MUST NOT 仍挂在 active consumer 上；
+  * 有 unit 却没有 domain 行的 namespace 是孤儿，必须报出。
+
+Run (needs database_url):
+    uv run python scripts/bench_estate_ledger.py --json
+    uv run python scripts/bench_estate_ledger.py --markdown --strict
+    uv run python scripts/bench_estate_ledger.py --json --coverage legal,erp
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT))
+
+
+# ---------------------------------------------------------------- pure logic
+
+
+def check_estate(estate: dict) -> list[dict]:
+    """Findings over a built estate snapshot. Pure; shared by CLI and tests."""
+    findings: list[dict] = []
+    for dom in estate["domains"]:
+        if dom.get("archived"):
+            continue
+        if dom["visibility"] != "private" and dom.get("published") is None:
+            findings.append({"check": "public_domain_unpublished", "domain": dom["key"],
+                             "detail": f"{dom['units']} units, visibility={dom['visibility']}"})
+    published = {d["key"] for d in estate["domains"] if d.get("published") is not None}
+    archived = {d["key"] for d in estate["domains"] if d.get("archived")}
+    for consumer in estate["consumers"]:
+        for key in consumer["domains"]:
+            if key not in published:
+                findings.append({"check": "consumer_domain_unpublished", "consumer": consumer["name"],
+                                 "domain": key, "detail": "consumer references a domain with no publication"})
+            if key in archived:
+                findings.append({"check": "archived_domain_consumed", "consumer": consumer["name"],
+                                 "domain": key, "detail": "consumer still references an archived domain"})
+    for ns, n in estate["orphan_namespaces"].items():
+        findings.append({"check": "orphan_namespace", "namespace": ns,
+                         "detail": f"{n} units with no domain row"})
+    return findings
+
+
+def render_markdown(estate: dict, findings: list[dict]) -> str:
+    lines = ["# 知验台域资产台账", "",
+             f"_生成于 {estate['generated_at']} · 域 {len(estate['domains'])} 个_", "",
+             "| domain | visibility | archived | units | kinds | published | age(d) | coverage |",
+             "|---|---|---|---|---|---|---|---|"]
+    for d in estate["domains"]:
+        pub = d.get("published")
+        lines.append(
+            f"| {d['key']} | {d['visibility']} | {'yes' if d.get('archived') else ''} | "
+            f"{d['units']} | {len(d['kinds'])} | "
+            f"{'v'+str(pub['version']) if pub else '—'} | {d.get('published_age_days', '')} | "
+            f"{d.get('coverage', {}).get('ratio_text', '') if d.get('coverage') else ''} |")
+    lines += ["", "## 卫生检查", ""]
+    if not findings:
+        lines.append("全部通过（0 findings）")
+    else:
+        for f in findings:
+            lines.append(f"- `{f['check']}` {f.get('domain', f.get('namespace', ''))} — {f.get('detail', '')}")
+    if estate["orphan_namespaces"]:
+        lines += ["", "## 孤儿命名空间", "",
+                  ", ".join(f"{k}({v})" for k, v in estate["orphan_namespaces"].items())]
+    return "\n".join(lines) + "\n"
+
+
+# ---------------------------------------------------------------- DB reads
+
+
+def _published_by_domain(conn) -> dict[int, dict]:
+    rows = conn.execute(
+        "SELECT DISTINCT ON (domain_id) domain_id, version, digest, published_at "
+        "FROM ontology_publications ORDER BY domain_id, version DESC").fetchall()
+    return {r["domain_id"]: dict(r) for r in rows}
+
+
+def _kinds_by_namespace(conn) -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    for r in conn.execute(
+            "SELECT namespace, kind, count(*) AS c FROM knowledge_units "
+            "WHERE (tags->>'deleted') IS NULL GROUP BY 1, 2 ORDER BY 1, 2"):
+        out.setdefault(r["namespace"], {})[r["kind"]] = r["c"]
+    return out
+
+
+def _entity_types(conn, domain: dict) -> list[str]:
+    row = conn.execute(
+        "SELECT schema FROM ontology_templates WHERE name = %s "
+        "ORDER BY version DESC LIMIT 1", (domain.get("template_name"),)).fetchone()
+    if not row or not row["schema"]:
+        return []
+    schema = row["schema"]
+    if isinstance(schema, str):
+        schema = json.loads(schema)
+    return list(schema.get("entity_types") or [])
+
+
+def build_estate(conn, *, coverage: set[str] | None = None) -> dict:
+    """Read the estate snapshot. Read-only."""
+    from src.bench import standard_alignment as sa
+
+    pubs = _published_by_domain(conn)
+    kinds = _kinds_by_namespace(conn)
+    domains = []
+    now = datetime.now(timezone.utc)
+    for row in conn.execute(
+            "SELECT d.id, d.key, d.name, COALESCE(d.visibility,'public') AS visibility, "
+            "d.archived_at, t.name AS template_name, d.template_version "
+            "FROM domains d LEFT JOIN ontology_templates t ON t.id = d.template_id "
+            "ORDER BY d.key").fetchall():
+        dom = dict(row)
+        pub = pubs.get(dom["id"])
+        k = kinds.get(dom["key"], {})
+        entry = {
+            "key": dom["key"], "name": dom["name"],
+            "visibility": dom.get("visibility") or "public",
+            "archived": dom.get("archived_at") is not None,
+            "units": sum(k.values()), "kinds": k,
+            "published": None,
+        }
+        if pub:
+            published_at = pub["published_at"]
+            entry["published"] = {"version": pub["version"],
+                                  "digest": str(pub["digest"])[:12],
+                                  "published_at": published_at.isoformat()}
+            entry["published_age_days"] = round((now - published_at).total_seconds() / 86400, 1)
+        if coverage and dom["key"] in coverage:
+            ets = _entity_types(conn, dom)
+            entities = [r["external_key"] for r in conn.execute(
+                "SELECT external_key FROM knowledge_units WHERE namespace=%s "
+                "AND kind = ANY(%s) AND (tags->>'deleted') IS NULL",
+                (dom["key"], ets)).fetchall()] if ets else []
+            ledger = sa.coverage_from_domain(conn, domain_key=dom["key"], entities=entities)
+            aligned = len(ledger.get("aligned") or [])
+            entry["coverage"] = {
+                "aligned": aligned,
+                "denominator": ledger.get("denominator"),
+                "ratio": ledger.get("coverage"),
+                "ratio_text": (f"{aligned}/{ledger['denominator']}"
+                               if ledger.get("denominator") else ""),
+            }
+        domains.append(entry)
+
+    consumers = [{"name": r["name"], "domains": list(r["domains"] or [])}
+                 for r in conn.execute(
+                     "SELECT name, domains FROM distribution_consumers "
+                     "WHERE revoked_at IS NULL ORDER BY id").fetchall()]
+    known = {d["key"] for d in domains}
+    orphans = {ns: sum(k.values()) for ns, k in kinds.items() if ns not in known}
+    return {"generated_at": now.isoformat(), "domains": domains,
+            "consumers": consumers, "orphan_namespaces": orphans}
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--json", action="store_true", help="print the snapshot as JSON")
+    ap.add_argument("--markdown", action="store_true", help="print a human table")
+    ap.add_argument("--strict", action="store_true", help="exit 1 when any hygiene check fails")
+    ap.add_argument("--coverage", default="", help="comma-separated domains to compute coverage for")
+    args = ap.parse_args(argv)
+
+    import psycopg
+    from src.eval import db as edb
+
+    conn = psycopg.connect(edb._dsn(), row_factory=psycopg.rows.dict_row)
+    try:
+        cov = {d.strip() for d in args.coverage.split(",") if d.strip()}
+        estate = build_estate(conn, coverage=cov or None)
+    finally:
+        conn.close()
+    findings = check_estate(estate)
+    estate["findings"] = findings
+
+    if args.json:
+        print(json.dumps(estate, ensure_ascii=False, indent=1, default=str))
+    if args.markdown or not args.json:
+        print(render_markdown(estate, findings), end="")
+    return 1 if (args.strict and findings) else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -83,7 +83,10 @@ _LATEST_SQL = (
     # Per-domain visibility (change redesign-facet-bench-resources): 'private'
     # domains never appear on the anonymous overview; 'public'/'login' do (the
     # overview is summary-level; detail gating happens on the authenticated face).
+    # Archived domains are a soft exit (change optimize-bench-domain-estate):
+    # their historical publications must not keep them on the public face.
     "WHERE COALESCE(d.visibility, 'public') <> 'private' "
+    "AND d.archived_at IS NULL "
     "ORDER BY p.domain_id, p.version DESC"
 )
 
@@ -101,6 +104,8 @@ _LATEST_ASSET_SQL = (
     "p.shape_version, p.published_at, p.manifest "
     "FROM asset_publications p "
     "JOIN domains d ON d.id = p.domain_id "
+    # Same soft-exit rule as the ontology projection above.
+    "WHERE d.archived_at IS NULL "
     "ORDER BY p.domain_id, p.asset_kind, p.version DESC"
 )
 

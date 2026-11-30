@@ -133,8 +133,20 @@ def test_overview_anonymous_200_payload_contract(public_client: TestClient, seed
     assert body["totals"]["entities"] == 2
 
 
-def test_overview_as_of_is_data_time_not_clock(public_client: TestClient, seeded_db):
-    """A publication from an earlier instant must not look fresh: as_of equals
+def test_overview_excludes_archived_domain(public_client: TestClient, seeded_db):
+    """An archived domain is a soft exit: its publications leave the anonymous
+    overview; restoring brings it back."""
+    _seed_published_domain(seeded_db, "gone")
+    assert "gone" in {v["domain_key"] for v in public_client.get(OVERVIEW_PATH).json()["ontology_versions"]}
+
+    workspaces.archive_domain(seeded_db, domain_key="gone", actor="admin-1")
+    assert "gone" not in {v["domain_key"] for v in public_client.get(OVERVIEW_PATH).json()["ontology_versions"]}
+
+    workspaces.restore_domain(seeded_db, domain_key="gone", actor="admin-1")
+    assert "gone" in {v["domain_key"] for v in public_client.get(OVERVIEW_PATH).json()["ontology_versions"]}
+
+
+def test_overview_as_of_is_data_time_not_clock(public_client: TestClient, seeded_db):"""A publication from an earlier instant must not look fresh: as_of equals
     the stored published_at even though 'now' is later."""
     _seed_published_domain(seeded_db, "legal")
     latest = distribution.get_publication(seeded_db, domain_key="legal")
