@@ -1,0 +1,62 @@
+{
+ "_provenance": {
+  "source_url": "https://raw.githubusercontent.com/schemaorg/schemaorg/main/data/releases/9.0/schemaorg-current-https-types.csv",
+  "publisher": "schema.org (schemaorg/schemaorg)",
+  "fetched_at": "2026-11-30",
+  "license": "Apache-2.0",
+  "edition": "9.0"
+ },
+ "standard": "schema.org",
+ "alignments": [
+  {
+   "our_type": "organization",
+   "schema_class": "Organization",
+   "iri": "https://schema.org/Organization"
+  },
+  {
+   "our_type": "person",
+   "schema_class": "Person",
+   "iri": "https://schema.org/Person"
+  },
+  {
+   "our_type": "place",
+   "schema_class": "Place",
+   "iri": "https://schema.org/Place"
+  },
+  {
+   "our_type": "item",
+   "schema_class": "Product",
+   "iri": "https://schema.org/Product"
+  },
+  {
+   "our_type": "document",
+   "schema_class": "CreativeWork",
+   "iri": "https://schema.org/CreativeWork"
+  },
+  {
+   "our_type": "event",
+   "schema_class": "Event",
+   "iri": "https://schema.org/Event"
+  },
+  {
+   "our_type": "measurement",
+   "schema_class": "QuantitativeValue",
+   "iri": "https://schema.org/QuantitativeValue"
+  },
+  {
+   "our_type": "country",
+   "schema_class": "Country",
+   "iri": "https://schema.org/Country"
+  },
+  {
+   "our_type": "city",
+   "schema_class": "City",
+   "iri": "https://schema.org/City"
+  },
+  {
+   "our_type": "company",
+   "schema_class": "Corporation",
+   "iri": "https://schema.org/Corporation"
+  }
+ ]
+}

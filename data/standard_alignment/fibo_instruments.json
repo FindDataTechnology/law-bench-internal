@@ -1,0 +1,108 @@
+{
+ "_provenance": {
+  "source_url": "https://raw.githubusercontent.com/edmcouncil/fibo/master/FBC/FinancialInstruments/FinancialInstruments.rdf",
+  "publisher": "edmcouncil/fibo",
+  "fetched_at": "2026-11-30",
+  "license": "MIT"
+ },
+ "standard": "FIBO",
+ "namespace": "https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/",
+ "classes": [
+  {
+   "name": "CalculationAgent",
+   "iri": "https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/CalculationAgent"
+  },
+  {
+   "name": "CashInstrument",
+   "iri": "https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/CashInstrument"
+  },
+  {
+   "name": "CommodityInstrument",
+   "iri": "https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/CommodityInstrument"
+  },
+  {
+   "name": "CurrencyInstrument",
+   "iri": "https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/CurrencyInstrument"
+  },
+  {
+   "name": "DebtInstrument",
+   "iri": "https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/DebtInstrument"
+  },
+  {
+   "name": "DerivativeInstrument",
+   "iri": "https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/DerivativeInstrument"
+  },
+  {
+   "name": "Entitlement",
+   "iri": "https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/Entitlement"
+  },
+  {
+   "name": "EquityInstrument",
+   "iri": "https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/EquityInstrument"
+  },
+  {
+   "name": "ExemptSecurity",
+   "iri": "https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/ExemptSecurity"
+  },
+  {
+   "name": "FinancialInstrument",
+   "iri": "https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/FinancialInstrument"
+  },
+  {
+   "name": "FinancialInstrumentIdentifier",
+   "iri": "https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/FinancialInstrumentIdentifier"
+  },
+  {
+   "name": "Future",
+   "iri": "https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/Future"
+  },
+  {
+   "name": "Issuer",
+   "iri": "https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/Issuer"
+  },
+  {
+   "name": "NegotiableSecurity",
+   "iri": "https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/NegotiableSecurity"
+  },
+  {
+   "name": "NonNegotiableSecurity",
+   "iri": "https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/NonNegotiableSecurity"
+  },
+  {
+   "name": "Option",
+   "iri": "https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/Option"
+  },
+  {
+   "name": "PackagedFinancialProduct",
+   "iri": "https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/PackagedFinancialProduct"
+  },
+  {
+   "name": "PromissoryNote",
+   "iri": "https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/PromissoryNote"
+  },
+  {
+   "name": "RedemptionProvision",
+   "iri": "https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/RedemptionProvision"
+  },
+  {
+   "name": "SecuritiesTransaction",
+   "iri": "https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/SecuritiesTransaction"
+  },
+  {
+   "name": "Security",
+   "iri": "https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/Security"
+  },
+  {
+   "name": "SpotContract",
+   "iri": "https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/SpotContract"
+  },
+  {
+   "name": "StandardizedTerms",
+   "iri": "https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/StandardizedTerms"
+  },
+  {
+   "name": "Underlier",
+   "iri": "https://spec.edmcouncil.org/fibo/ontology/FBC/FinancialInstruments/FinancialInstruments/Underlier"
+  }
+ ]
+}

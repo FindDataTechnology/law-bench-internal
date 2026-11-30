@@ -4,7 +4,7 @@
 
 - [x] 1.1 定义并注册标准对齐的知识单元种类与 SKOS 关系闭集（`exact/close/broader/narrower/related`），由域包 import 时注册，内核零改；验证：conformance 沙箱写入闭集外被拒并列出成员，闭集内写入落一条且仅一条事件。（`src/bench/standard_alignment.py` `SKOS_RELATIONS`；`kernel_ports.py` 注册 `standard` / `standard-alignment` 两个 kind）
 - [x] 1.2 标准登记作为可版本化知识单元的导入脚本（读 `data/standard_alignment/standards.json`，`--dry-run`，幂等）；验证：重跑命中等幂、缺来源/版本被拒、清单格式单测。（`scripts/import_standard_alignment.py`；dry-run 离线可跑）
-- [x] 1.3 首批标准真实登记与对齐（2026-11-30 真实数据）：ISO 3166-1（249 国真实列表）+ GB/T 2260（31 省级区划，modood 镜像 WTFPL）登记为「已核实」，对 280/280 实体建 exact 对齐，覆盖 1.000、0 stale、0 unregistered；GB/T 4754/18391、schema.org、FIBO、LKIF、Akoma 仍待权威数据（离线反爬/付费）。
+- [x] 1.3 首批标准真实登记与对齐（2026-11-30，真实公开数据）：ISO 3166-1(249国)、GB/T 2260(31省级)、GB/T 4754(1715行业,10门/87大/249中/1369小)、schema.org(9.0,1192类,对齐10型)、FIBO(24金融工具类)、LKIF-Core(113类) 全部登记「已核实」并建真实对齐；E2E 2007实例→覆盖 1.000、0 stale。仅 Akoma Ntoso(仓 oasis-open/legaldocml-akomantoso,NOASSERTION,元素表未取) 与 GB/T 18391(=ISO/IEC 11179,方法论标准无代码表) 未落数据。
 - [x] 1.4 覆盖/诚实台账读面：已对齐与「有意不对齐」分计、低置信/未复核不计入并按实体计、过期标「待核实」、双向差集；验证：纯函数单测 + `coverage_from_domain` 对真库 KU 求值（DB 测试绿）+ `scripts/standard_alignment_coverage.py` 读面。（`standard_alignment.coverage_from_domain/load_registry/load_alignments`；控制台 HTML 页复用同一读面）
 - [x] 1.5 对齐测试与文档：导入脚本单测、书写规范说明；验证：`uv run pytest tests/test_standard_alignment.py` 23 绿；`docs/standard-alignment.md`。
 
