@@ -1137,6 +1137,12 @@ def authoring_create_relationship(
     the payload). Returns the stored KU dict.
     """
     domain = _load_domain(conn, domain_key=domain_key)
+    # Kind gate first: the vocabulary error is the more precise one for a wrong
+    # kind, and callers rely on it naming relationship_kinds (change
+    # cross-domain-links added the endpoint gate below it).
+    from . import kernel_ports as _kp
+    _kp.TemplateVocabulary(conn, domain=domain).load(
+        scope_id=domain["key"]).require("relationship_kinds", kind, scope_id=domain["key"])
     # 端点先归名，再算关系键、再进 attrs。三处必须用**同一个**写法：
     # 只归键不归 attrs，就会出现"键是归名后的写法、attrs 里还是原文"这种自相矛盾
     # 的行（实测 2026-11-11 造出过一条，导致遗留键对账脚本误判为无需处理）。

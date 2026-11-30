@@ -164,7 +164,10 @@ def test_a_key_with_a_twin_is_left_alone(conn):
 
 
 def test_a_relation_pointing_at_the_old_key_is_rewritten(conn):
-    _raw_unit(conn, "law", "中华人民共和国合同法")
+    # the stored unit is already under the folded key; the relation is written
+    # with the old spelling and must fold to it (endpoint validation now runs on
+    # the folded key — change cross-domain-links)
+    _raw_unit(conn, "law", "合同法")
     authoring.authoring_create_unit(conn, domain_key="legal", kind="clause",
                                     external_key="合同法#第1条", body="b", operator="t")
     authoring.authoring_create_relationship(

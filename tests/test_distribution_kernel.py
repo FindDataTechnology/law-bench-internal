@@ -247,13 +247,15 @@ def test_manifest_content_pure_across_insert_order_publish(db_conn):
             template_version=tmpl["version"],
             created_by="admin-1",
         )
-    # A: co-2 first then co-1; B: relationship first then co-1 then co-2
+    # A: co-2 first then co-1; B: co-1 first then co-2, then the relationship.
+    # (Relationships now validate endpoints — change cross-domain-links — so the
+    # relationship can no longer be inserted before its endpoints exist.)
     create_company(db_conn, "dom-order-a", "co-2", "公司二")
     create_company(db_conn, "dom-order-a", "co-1", "公司一")
     create_rel(db_conn, "dom-order-a", "co-1", "co-2", "隶属一")
-    create_rel(db_conn, "dom-order-b", "co-1", "co-2", "隶属一")
     create_company(db_conn, "dom-order-b", "co-1", "公司一")
     create_company(db_conn, "dom-order-b", "co-2", "公司二")
+    create_rel(db_conn, "dom-order-b", "co-1", "co-2", "隶属一")
 
     # the underlying list projections genuinely differ in order
     a_keys = [u["external_key"] for u in authoring.authoring_list_units(

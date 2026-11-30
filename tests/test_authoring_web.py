@@ -427,6 +427,11 @@ def test_relationship_create_derives_key_round_trip(seeded_db):
     ``{from_key}->{kind}:{to_key}`` and the redirect lands on the derived
     key's detail page with the URL-encoded key round-tripping intact."""
     _seed_world(seeded_db)
+    # endpoints must exist now that relationship writes validate them
+    bench_authoring.authoring_create_unit(seeded_db, domain_key=A_KEY, kind="company",
+                                          external_key="c1", body="公司一", operator="expert-1")
+    bench_authoring.authoring_create_unit(seeded_db, domain_key=A_KEY, kind="company",
+                                          external_key="c2", body="公司二", operator="expert-1")
     alice = _user("alice", _READ_WRITE)
     with _client(seeded_db, alice) as c:
         r = c.post(
