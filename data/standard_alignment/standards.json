@@ -85,6 +85,14 @@
       "source_uri": "https://github.com/oasis-tcs/ubl",
       "license": "OASIS (UBL)",
       "verified_at": "2026-11-30T10:20:00Z"
+    },
+    {
+      "id": "EU-Core-Business",
+      "label": "EU Core Business Vocabulary",
+      "edition": "2.2.0",
+      "source_uri": "https://github.com/SEMICeu/Core-Business-Vocabulary",
+      "license": "CC BY 4.0",
+      "verified_at": "2026-11-30T11:00:00Z"
     }
   ],
   "alignments": []

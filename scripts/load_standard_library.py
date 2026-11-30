@@ -70,6 +70,7 @@ def main(argv=None) -> int:
     sg_types = _j("schemaorg_types.json")
     actus = _j("actus_dictionary.json")
     ubl = _j("ubl_entities.json")
+    eucb = _j("eu_core_business.json")
     std = {e["id"]: e for e in _j("standards.json")["standards"]}
 
     # 2. seed instances
@@ -95,7 +96,7 @@ def main(argv=None) -> int:
     conn.commit()
 
     # 3. register standards
-    for sid in ("ISO-3166-1", "GB-T-2260", "GB-T-4754", "schema.org", "FIBO", "LKIF-Core", "Akoma-Ntoso", "ACTUS", "UBL"):
+    for sid in ("ISO-3166-1", "GB-T-2260", "GB-T-4754", "schema.org", "FIBO", "LKIF-Core", "Akoma-Ntoso", "ACTUS", "UBL", "EU-Core-Business"):
         if sid in std:
             authoring.authoring_create_standard(conn, domain_key=args.domain, standard_id=sid,
                 body=std[sid].get("label", sid), operator="import:standards", attrs=std[sid])
@@ -130,6 +131,8 @@ def main(argv=None) -> int:
             align("concept", ot, "UBL", term, "close", f"{ot}~UBL:{term}")
     if "GovernmentOrganization" in sg_names:
         align("concept", "agency", "schema.org", "GovernmentOrganization", "close", "agency~schema:GovernmentOrganization")
+    if any(c["id"] == "AccountingDocument" for c in eucb.get("classes", [])):
+        align("concept", "invoice", "EU-Core-Business", "AccountingDocument", "close", "invoice~m8g:AccountingDocument")
     conn.commit()
 
     # 5. full term tables
@@ -143,6 +146,7 @@ def main(argv=None) -> int:
          + [{"name": x} for x in actus.get("states", [])] + [{"name": x} for x in actus.get("events", [])],
          lambda x: (x["name"], x["name"], "actus:" + str(x["name"]))),
         ("UBL", "ubl_", [{"name": n} for n in ubl.get("entities", [])], lambda x: (x["name"], x["name"], "ubl:" + str(x["name"]))),
+        ("EU-Core-Business", "eucb_", eucb.get("classes", []), lambda c: (c["id"], c["label"], "m8g:" + c["id"])),
     ]
     for sid, prefix, items, ex in term_sets:
         for it in items:
