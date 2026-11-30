@@ -51,8 +51,9 @@ def main(argv=None) -> int:
     if args.dry_run:
         print("dry_run=True (no row written)")
         return 0
-    created = templates.update_template(conn, name=args.name, schema=new_schema,
-                                        created_by=args.actor)
+    from src.bench import template_readiness
+    created = template_readiness.promote_template_via_gate(
+        conn, name=args.name, schema=new_schema, created_by=args.actor)
     print(f"wrote v{created['version']}")
     return 0
 

@@ -46,7 +46,9 @@ def test_reanchor_refuses_unknown_version(conn):
 
 
 def test_reanchor_refuses_narrowing(conn):
-    templates.update_template(conn, name="tpl", schema=_schema(["a"], ["r"]), created_by="ops:x/y")
+    # v3 drops 'a', which the domain's anchored v1 uses -> narrowing relative to
+    # the anchored version, not to the latest one.
+    templates.update_template(conn, name="tpl", schema=_schema(["b"], ["r"]), created_by="ops:x/y")
     with pytest.raises(ValueError):
         workspaces.reanchor_template(conn, domain_key="d", to_version=3, actor="ops:x/y")
     assert workspaces.get_domain(conn, domain_key="d")["template_version"] == 1
