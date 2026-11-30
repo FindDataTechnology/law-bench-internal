@@ -1,5 +1,5 @@
 {
- "_note": "有意不对齐政策：domain -> kind -> 理由。规则见 src/bench/coverage_policy.py；理由为中文业务表述，放在数据文件里以保持 src/bench 内核无领域词。",
+ "_note": "有意不对齐政策：domain -> kind -> 理由。规则见 src/bench/coverage_policy.py；理由为中文业务表述，放在数据文件里以保持 src/bench 内核无领域词。 指数在 finance 域被灌成 instrument kind，无法按 kind 豁免（政策粒度=kind），保留为 19 条诚实缺口而不是制造空豁免。",
  "deliberate": {
   "legal": {
    "clause": "条款是法案实例，逐条对齐外部本体属过度对齐；law 层已对齐"
@@ -12,9 +12,6 @@
   },
   "gov": {
    "concept": "政策概念为平台自建，无外部本体可对齐"
-  },
-  "finance": {
-   "index": "指数是计算结果，不是可交易工具，不对齐 FIBO 工具类"
   },
   "fd-observatory": {
    "concept": "自建数据本体：概念描述我们的数据变量，无外部本体可对齐",

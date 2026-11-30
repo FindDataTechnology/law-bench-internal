@@ -15,11 +15,16 @@
 
 | domain | 现状 /standards | 目标（baked） |
 |---|---|---|
-| erp | 19/80 = 23.8% | ≈19/20（account/journal_entry/warehouse/agreement deliberate） |
-| gov | 20/52 = 38.5% | 20/20 = 100% |
-| legal | 91/5145 = 1.8% | 91/133 ≈ 68.4%（clause deliberate） |
-| finance | 6647/6771 = 98.2% | 6647/6647 = 100%（index deliberate 19 单列） |
-| fd-observatory | 0/320 = 0% | denominator 0，ratio null（自建本体） |
+| erp | 19/80 = 23.8% | **18/18 = 100%**（deliberate 27） |
+| gov | 20/52 = 38.5% | **20/20 = 100%**（deliberate 3） |
+| legal | 91/5145 = 1.8% | **91/133 = 68.4%**（clause deliberate 4986） |
+| finance | 6647/6771 = 98.2% | **6647/6666 = 99.7%**（19 个指数是真缺口；政策粒度是 kind，不为它们开空豁免） |
+| fd-observatory | 0/320 = 0% | **denominator 0，ratio null**（自建本体，deliberate 166） |
+
+| standards | 6090/6093（新口径首次出现） | 3 条自建类型未对齐 = 真缺口 |
+| data-ontology | 0/2 | 真缺口（2 个 entity 无对齐），保留 |
+
+实测（部署后 pod 内 `domain_coverage`，sha-2d3c3d9）：erp 18/18、gov 20/20、legal 91/133、finance 6647/6666、fd-observatory 0/0(null)、standards 6090/6093、data-ontology 0/2。
 
 ## 3. 控制台性能
 
