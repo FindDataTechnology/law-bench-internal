@@ -276,6 +276,67 @@ def archive_domain(conn: Any, *, domain_key: str, actor: str) -> dict:
     return get_domain(conn, domain_key=domain_key)
 
 
+def reanchor_template(
+    conn: Any, *, domain_key: str, to_version: int, actor: str,
+) -> dict:
+    """Point a domain at a newer template version, conservatively.
+
+    Rules (change ``deepen-finance-graph``, spec domain-lifecycle):
+
+    * the target version must exist and be strictly newer than the current one;
+    * its vocabularies must be a **superset** of the current template's — a kind
+      that units already use may never lose its legality;
+    * ``actor`` is required and must not be a machine identity.
+
+    No event table exists for domain metadata, so the audit trail is the CLI
+    output plus version control; the docstring says so rather than pretending
+    otherwise.
+    """
+    from . import hard_stops
+
+    if not (actor or "").strip():
+        raise ValueError("actor is required for a template re-anchor")
+    hard_stops.check(actor, "change_template_version")
+    domain = get_domain(conn, domain_key=domain_key)
+    if domain is None:
+        raise ValueError(f"domain {domain_key!r} not found")
+    current_version = int(domain.get("template_version") or 0)
+    if int(to_version) <= current_version:
+        raise ValueError(
+            f"template version can only move forward: {to_version} <= {current_version}")
+    target = conn.execute(
+        "SELECT id, name, version, schema FROM ontology_templates "
+        "WHERE name = %s AND version = %s",
+        (domain["template_name"], to_version),
+    ).fetchone()
+    if target is None:
+        raise ValueError(
+            f"template {domain['template_name']!r} version {to_version} not found")
+    current = conn.execute(
+        "SELECT schema FROM ontology_templates WHERE id = %s",
+        (domain["template_id"],)).fetchone()
+    old_schema = current["schema"] if isinstance(current, dict) else current[0]
+    new_schema = target["schema"]
+    import json as _json
+    old_schema = _json.loads(old_schema) if isinstance(old_schema, str) else old_schema
+    new_schema = _json.loads(new_schema) if isinstance(new_schema, str) else new_schema
+    for key in ("entity_types", "relationship_kinds"):
+        missing = set((old_schema or {}).get(key) or []) - set((new_schema or {}).get(key) or [])
+        if missing:
+            raise ValueError(
+                f"target template narrows {key}: missing {sorted(missing)}")
+    conn.execute(
+        "UPDATE domains SET template_id = %s, template_version = %s WHERE id = %s",
+        (target["id"], target["version"], domain["id"]))
+    conn.commit()
+    return {
+        "domain": domain_key,
+        "before": {"template_name": domain["template_name"],
+                   "template_version": current_version},
+        "after": {"template_name": target["name"], "template_version": target["version"]},
+    }
+
+
 def restore_domain(conn: Any, *, domain_key: str, actor: str) -> dict:
     """Undo an archive: clear the timestamp, nothing else."""
     hard_stops.check(actor, "open_or_archive_domain")
