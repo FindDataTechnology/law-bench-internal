@@ -1,36 +1,54 @@
 {
-  "_note": "Reconciliation of fd-legal-kg's 7 entity types against the platform legal-domain (clause/law). Each type must be aligned (with a target in our ontology) or deliberately not aligned (with a reason). No type may be left untreated.",
-  "external_authority": "fd-legal-kg",
-  "declared_types": ["Court", "Judge", "Party", "LawFirm", "Statute", "Case", "Charge"],
-  "entries": [
-    {
-      "type": "Statute",
-      "alignment": {"target": "law", "relation": "same_as"},
-      "reason": "法规实体与 legal-domain 的 law 是同一所指；法律域以 law 落法规目录。"
-    },
-    {
-      "type": "Court",
-      "deliberate": "法院是诉讼程序主体，contract-clause 本体不承载法院；契约侧无对端。"
-    },
-    {
-      "type": "Judge",
-      "deliberate": "法官属诉讼程序角色，合同条款本体不建模审判人员。"
-    },
-    {
-      "type": "Party",
-      "deliberate": "诉讼当事人不得并入合同的 party/agreement 语义（诉讼地位 ≠ 合同主体角色），保持不合并。"
-    },
-    {
-      "type": "LawFirm",
-      "deliberate": "律所是服务提供者，非合同条款所指对象；合同本体不建律所类型。"
-    },
-    {
-      "type": "Case",
-      "deliberate": "判例与合同语料是不同生命周期（裁判文书 vs 条款母版）；不合并，需要案例引用时经关系另表。"
-    },
-    {
-      "type": "Charge",
-      "deliberate": "罪名属刑事，法域为民事合同起草与评测；无对端。"
-    }
-  ]
+ "_note": "Reconciliation of fd-legal-kg's 7 entity types against the platform legal-domain (clause/law). Each type must be aligned (with a target in our ontology) or deliberately not aligned (with a reason). No type may be left untreated.",
+ "external_authority": "fd-legal-kg",
+ "declared_types": [
+  "Court",
+  "Judge",
+  "Party",
+  "LawFirm",
+  "Statute",
+  "Case",
+  "Charge"
+ ],
+ "entries": [
+  {
+   "type": "Statute",
+   "alignment": {
+    "target": "law",
+    "relation": "same_as"
+   },
+   "reason": "法规实体与 legal-domain 的 law 是同一所指；法律域以 law 落法规目录。"
+  },
+  {
+   "type": "Court",
+   "deliberate": "法院是诉讼程序主体，contract-clause 本体不承载法院；契约侧无对端。"
+  },
+  {
+   "type": "Judge",
+   "deliberate": "法官属诉讼程序角色，合同条款本体不建模审判人员。"
+  },
+  {
+   "type": "Party",
+   "deliberate": "诉讼当事人不得并入合同的 party/agreement 语义（诉讼地位 ≠ 合同主体角色），保持不合并。"
+  },
+  {
+   "type": "LawFirm",
+   "deliberate": "律所是服务提供者，非合同条款所指对象；合同本体不建律所类型。"
+  },
+  {
+   "type": "Case",
+   "deliberate": "判例与合同语料是不同生命周期（裁判文书 vs 条款母版）；不合并，需要案例引用时经关系另表。"
+  },
+  {
+   "type": "Charge",
+   "deliberate": "罪名属刑事，法域为民事合同起草与评测；无对端。"
+  }
+ ],
+ "_landed_in_prod": {
+  "date": "2026-11-30",
+  "domain": "legal",
+  "standard": "fd-legal-kg",
+  "law_instances_aligned": 91,
+  "note": "Statute↔law 按实例落地；其余 6 类(Court/Judge/Party/LawFirm/Case/Charge)在契约法域无实例，保持有意不对齐"
+ }
 }
