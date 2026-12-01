@@ -81,11 +81,14 @@ finance 域的 6433 条关系来自 canonical `entity_relationships`（真数据
 | fund -managed_by-> person | 696 | 基金经理 463（`person:<code>`） |
 | fund -issued_by-> organization | 384 | 发行人 87（`org:<code>`） |
 | fund -tracks-> index | 143 | 复用 `index:<code>` instrument |
-| stock -traded_on-> exchange | 8 | `venue:<code>` |
+| stock -traded_on-> exchange / crypto -traded_on-> exchange | 14 | `venue:<code>`（NASDAQ/BINANCE/XNAS） |
+| stock -listed_as-> exchange | 6 | `venue:<code>`（美股上市关系） |
 
-- 模板：finance-market **v4**（entity_types += industry/exchange；relationship_kinds +=
-  belongs_to/managed_by/tracks/traded_on），域用 `scripts/reanchor_domain_template.py` 显式再锚定
-  （前进 + superset + actor 必填）。
+- 模板：finance-market **v5**（v4 含 entity_types += industry/exchange、relationship_kinds +=
+  belongs_to/managed_by/tracks/traded_on；v5 追加 listed_as），域用
+  `scripts/reanchor_domain_template.py` 显式再锚定（前进 + superset + actor 必填）。
+- 多资产补充（change multi-asset-trading 3.4）：8 只加密币 instrument（`crypto:<code>`，
+  exchange=BINANCE）、NASDAQ/BINANCE 两个 venue 端点、14 条 traded_on + 6 条 listed_as。
 - 端点 person/organization 物化时对齐 schema.org（Person/Organization）；industry/exchange 无公开本体，
   按 kind 记 deliberate。覆盖率分母 6666→7216（+550 有本体端点），比值维持 ~99.7%。
 - 重跑：`python scripts/seed_finance_relations.py --domain finance [--dry-run]`（幂等；缺端点跳过并报告）。
