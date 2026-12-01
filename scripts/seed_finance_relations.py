@@ -25,7 +25,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 DATA = REPO_ROOT / "data" / "finance" / "relations.json"
 
-ALLOWED_KINDS = ("belongs_to", "managed_by", "issued_by", "tracks", "traded_on")
+ALLOWED_KINDS = ("belongs_to", "managed_by", "issued_by", "tracks",
+                 "traded_on", "listed_as")
 ENDPOINT_KINDS = ("industry", "person", "organization", "exchange")
 #: Endpoint kinds that map onto a public ontology; aligned when materialized so
 #: the new entities are not counted as gaps (industry/exchange are deliberate:
