@@ -1092,17 +1092,21 @@ def _require_endpoint(conn: Any, *, domain: dict, scope: Optional[str], key: str
     """An endpoint is either a live/pending unit here, or a unit in the target domain.
 
     Change ``cross-domain-links``: relationships had NO endpoint check at all, so a
-    dangling edge could be written and published. Local endpoints now use the same
-    predicate alignments use; a qualified ref must name an existing, non-archived
-    domain whose key resolves to a live/pending unit there.
-    """
-    from . import crosswalk as crosswalk_mod
+    dangling edge could be written and published. A qualified ref must name an
+    existing, non-archived domain whose key is a live/pending unit there.
 
+    Membership is **strict on the actual external key** — NOT ``crosswalk.endpoint_problem``.
+    That predicate strips a leading ``<type>:`` (``bare_key``) because crosswalk
+    endpoints are stored as ``<type>:<key>``. Relationship endpoints are raw
+    external keys where ``:`` can be part of the key (``venue:XNAS``, ``stock:000001``),
+    so stripping falsely accepts e.g. ``standards/country:us`` when only ``us`` exists
+    (it also disagrees with the estate ledger's ``dangling_cross_ref`` check). This is
+    the same rule the ledger applies, so write-time and the daily reader agree.
+    """
     if scope is None or scope == domain["key"]:
-        missing = crosswalk_mod.endpoint_problem(
-            key, crosswalk_known_endpoints(conn, domain=domain))
-        if missing is not None:
-            raise ValueError(missing)
+        if key not in crosswalk_known_endpoints(conn, domain=domain):
+            raise ValueError(
+                f"relationship endpoint {ref!r} is not a live/pending unit here")
         return
     if scope not in known:
         raise ValueError(f"relationship endpoint {ref!r} names unknown domain {scope!r}")
@@ -1110,10 +1114,10 @@ def _require_endpoint(conn: Any, *, domain: dict, scope: Optional[str], key: str
         raise ValueError(
             f"relationship endpoint {ref!r} targets archived domain {scope!r}")
     target = _load_domain(conn, domain_key=scope)
-    missing = crosswalk_mod.endpoint_problem(
-        key, crosswalk_known_endpoints(conn, domain=target))
-    if missing is not None:
-        raise ValueError(f"cross-domain {missing} (domain {scope!r})")
+    if key not in crosswalk_known_endpoints(conn, domain=target):
+        raise ValueError(
+            f"cross-domain relationship endpoint {ref!r} is not a live/pending "
+            f"unit in domain {scope!r}")
 
 
 def authoring_create_relationship(

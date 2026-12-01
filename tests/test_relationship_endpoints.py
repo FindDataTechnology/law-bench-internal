@@ -95,3 +95,18 @@ def test_cross_domain_edge_publishes_and_resolves(conn):
     live_b = {e["external_key"] for e in mani_b["entities"]}
     scope, _, local = edge["to_key"].partition("/")
     assert (scope or "b") == "b" and local in live_b
+
+
+def test_cross_domain_wrong_type_prefix_rejected(conn):
+    """Regression: a wrong `<type>:` prefix must NOT be accepted just because the
+    bare key exists (the crosswalk bare_key stripping bug). ``b/x:c1`` strips to
+    ``c1`` which IS live in b, but ``x:c1`` is not a real external key."""
+    with pytest.raises(ValueError, match="not a live/pending"):
+        authoring.authoring_create_relationship(
+            conn, domain_key="a", kind="belongs_to", from_key="c1", to_key="b/x:c1",
+            body="x", operator="t")
+    # the real bare key is accepted
+    row = authoring.authoring_create_relationship(
+        conn, domain_key="a", kind="belongs_to", from_key="c1", to_key="b/c1",
+        body="x", operator="t")
+    assert row["attrs"]["to_key"] == "b/c1"
