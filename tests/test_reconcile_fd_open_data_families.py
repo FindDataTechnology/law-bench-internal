@@ -46,6 +46,17 @@ def test_prefix_grouping_on_samples(mod):
     assert out["private"] == {} and out["unmapped"] == {}
 
 
+def test_longest_dotted_prefix_wins(mod):
+    plan = _plan(("area.flower.rose.planted", None), ("area.other", None),
+                 families=("industry_assets", "agriculture_food"))
+    out = mod.classify(plan, _confirm(prefix_family={
+        "area": "industry_assets", "area.flower": "agriculture_food"}))
+    assert out["assigned"] == {
+        "area.flower.rose.planted": "agriculture_food",
+        "area.other": "industry_assets",
+    }
+
+
 def test_private_code_stays_private_and_unassigned(mod):
     plan = _plan(("banking.rate", None), ("internal.secret_metric", None),
                  ("internal.other_metric", None))

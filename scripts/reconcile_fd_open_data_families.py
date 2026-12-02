@@ -43,6 +43,16 @@ def prefix_of(code: str) -> str:
     return code.split(".", 1)[0]
 
 
+def confirmed_prefix(code: str, prefix_family: dict) -> str | None:
+    """Longest confirmed dotted prefix, so ``area.flower`` can refine ``area``."""
+    parts = code.split(".")
+    for end in range(len(parts) - 1, 0, -1):
+        prefix = ".".join(parts[:end])
+        if prefix in prefix_family:
+            return prefix
+    return None
+
+
 def load_confirmation(path: Path = DEFAULT_CONFIRMATION) -> dict:
     """Human decisions: ``prefix_family`` / ``code_family`` / ``private``."""
     raw = _j(path)
@@ -79,16 +89,17 @@ def classify(plan: dict, confirmation: dict) -> dict:
     private_out: dict[str, str] = {}
     unmapped: dict[str, dict] = {}
     for code, suggestion in codes.items():
+        prefix = confirmed_prefix(code, prefix_family)
         if code in private:
-            if code in code_family or prefix_of(code) in prefix_family:
+            if code in code_family or prefix:
                 raise ValueError(
                     f"{code!r} is marked private but also has a family assignment; "
                     "keep exactly one human decision")
             private_out[code] = private[code]
         elif code in code_family:
             assigned[code] = code_family[code]
-        elif prefix_of(code) in prefix_family:
-            assigned[code] = prefix_family[prefix_of(code)]
+        elif prefix:
+            assigned[code] = prefix_family[prefix]
         else:
             unmapped[code] = {"prefix": prefix_of(code), "suggested_family": suggestion}
 
