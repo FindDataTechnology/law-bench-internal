@@ -26,6 +26,13 @@ def _units(conn, domain):
     return {r["kind"]: r["c"] for r in rows}
 
 
+def _relation_kinds(built):
+    counts = {}
+    for e in built["relationships"]:
+        counts[e["kind"]] = counts.get(e["kind"], 0) + 1
+    return counts
+
+
 def _duplicate_external_keys(conn, domain):
     return conn.execute(
         "SELECT external_key, count(*) c FROM knowledge_units WHERE namespace=%s "
@@ -39,14 +46,51 @@ def test_build_plan_counts_and_kind_prefixes(mod):
         "country": 249, "place": 31, "industry": 1699,
         "concept": 154, "family": 12,
     }
-    assert len(built["relationships"]) == 154
+    # 154 indicator->family belongs_to + 31 place->country located_in.
+    assert len(built["relationships"]) == 185
+    assert _relation_kinds(built) == {"belongs_to": 154, "located_in": 31}
 
     keys = {u["external_key"] for u in built["units"]}
     # The standards collision case: province code `12` and industry code `12`.
     assert "place:12" in keys and "industry:12" in keys
     assert "12" not in keys
     for e in built["relationships"]:
-        assert e["from"] in keys and e["to"] in keys
+        assert e["from"] in keys and e["to"] in keys  # no dangling endpoint
+
+
+def test_derived_relations_closed_set_and_shape(mod):
+    built = mod.build_plan()
+    keys = {u["external_key"] for u in built["units"]}
+    assert set(mod.RELATIONSHIP_KINDS) == {"belongs_to", "located_in"}
+    assert {e["kind"] for e in built["relationships"]} <= set(mod.RELATIONSHIP_KINDS)
+
+    located = [e for e in built["relationships"] if e["kind"] == "located_in"]
+    assert len(located) == 31
+    for e in located:  # every place points at the one ISO country
+        assert e["from"].startswith("place:") and e["to"] == "country:cn"
+    assert "country:cn" in keys
+
+    belongs = [e for e in built["relationships"] if e["kind"] == "belongs_to"]
+    families = {k for k in keys if k.startswith("family:")}
+    for e in belongs:  # indicator -> family only, family endpoint exists
+        assert e["from"].startswith("concept:") and e["to"] in families
+
+
+def test_closed_gate_rejects_dangling_endpoint_and_unknown_kind(mod):
+    built = mod.build_plan()
+    dangling = dict(built)
+    dangling["relationships"] = built["relationships"] + [
+        {"from": "concept:missing", "kind": "belongs_to",
+         "to": "family:finance", "body": "x"}]
+    with pytest.raises(ValueError, match="dangling endpoint"):
+        mod.assert_relationships_closed(dangling)
+
+    unknown = dict(built)
+    unknown["relationships"] = built["relationships"] + [
+        {"from": "concept:emission.co2", "kind": "invented",
+         "to": "family:finance", "body": "x"}]
+    with pytest.raises(ValueError, match="outside closed set"):
+        mod.assert_relationships_closed(unknown)
 
 
 def test_dry_run_writes_nothing(empty_db, mod, capsys):
@@ -59,7 +103,7 @@ def test_dry_run_writes_nothing(empty_db, mod, capsys):
         assert empty_db.execute("SELECT count(*) c FROM domains").fetchone()["c"] == 0
         out = capsys.readouterr().out
         assert "units=2145" in out
-        assert "relationships=154" in out
+        assert "relationships=185" in out
         assert "dry_run=True" in out
     finally:
         close_shared_conn()
@@ -73,7 +117,8 @@ def test_materialize_idempotent_and_publishes_without_collision(empty_db, mod):
     try:
         mod.main([])
         expected = {"country": 249, "place": 31, "industry": 1699,
-                    "concept": 154, "family": 12, "belongs_to": 154}
+                    "concept": 154, "family": 12,
+                    "belongs_to": 154, "located_in": 31}
         assert _units(empty_db, _DOMAIN) == expected
         assert _duplicate_external_keys(empty_db, _DOMAIN) == []
 
@@ -87,7 +132,7 @@ def test_materialize_idempotent_and_publishes_without_collision(empty_db, mod):
             "JOIN domains d ON d.id = p.domain_id WHERE d.key = %s "
             "ORDER BY p.version DESC LIMIT 1", (_DOMAIN,)).fetchone()
         assert pub["version"] == 1
-        assert len(pub["manifest"]["relationships"]) == 154 > 0
+        assert len(pub["manifest"]["relationships"]) == 185 > 0
         # Publication identity is the bare external_key: no key may repeat.
         published_keys = [e["external_key"] for e in pub["manifest"]["entities"]]
         assert len(published_keys) == len(set(published_keys)) == 2145

@@ -38,7 +38,11 @@ OPERATOR = "import:fd-open-data-ontology"
 SOURCE_VERSION = "2026-12-02"
 
 ENTITY_TYPES = ["country", "place", "industry", "concept", "family"]
-RELATIONSHIP_KINDS = ["belongs_to"]
+# Closed set of relationship kinds this domain may materialize. Every derived or
+# declared edge's kind MUST be one of these; `assert_relationships_closed` gates it.
+RELATIONSHIP_KINDS = ["belongs_to", "located_in"]
+# Every GB/T 2260 province is an administrative division of China (ISO 3166 CN).
+CHINA_COUNTRY_KEY = "country:cn"
 
 
 def key_of(kind: str, raw: str) -> str:
@@ -106,16 +110,35 @@ def build_plan(
         return key_of(next(iter(kinds)), raw)
 
     edges: dict[tuple[str, str, str], dict] = {}
+
+    def add_edge(frm: str, kind: str, to: str, body: str | None = None) -> None:
+        edges[(frm, kind, to)] = {"from": frm, "kind": kind, "to": to,
+                                  "body": body or f"{frm} {kind} {to}"}
+
     for e in fd.get("relationships", []):
-        frm, to = resolve(e["from"]), resolve(e["to"])
-        edges[(frm, e["kind"], to)] = {"from": frm, "kind": e["kind"], "to": to,
-                                       "body": e.get("body") or f"{frm} {e['kind']} {to}"}
+        add_edge(resolve(e["from"]), e["kind"], resolve(e["to"]), e.get("body"))
+
+    # Deterministic derivation 1: indicator -> family (belongs_to), read straight
+    # from each concept's ``attrs.family``. Declared edges are merged above, so
+    # this only adds edges the input graph omitted (and asserts the family exists).
+    for (kind, key), u in units.items():
+        family = (u.get("attrs") or {}).get("family")
+        if kind == "concept" and family:
+            add_edge(key, "belongs_to", key_of("family", family))
+
+    # Deterministic derivation 2: region -> country (located_in). GB/T 2260 only
+    # contains PRC provinces, so every place maps to ISO 3166 ``country:cn``.
+    for (kind, key), _ in units.items():
+        if kind == "place":
+            add_edge(key, "located_in", CHINA_COUNTRY_KEY)
 
     kinds: dict[str, int] = {}
     for kind, _ in units:
         kinds[kind] = kinds.get(kind, 0) + 1
-    return {"domain": domain, "units": list(units.values()),
-            "relationships": list(edges.values()), "kinds": kinds}
+    built = {"domain": domain, "units": list(units.values()),
+             "relationships": list(edges.values()), "kinds": kinds}
+    assert_relationships_closed(built)  # fail before any DB write, dry-run included
+    return built
 
 
 def duplicate_external_keys(units) -> list[tuple[str, list[str]]]:
@@ -137,6 +160,23 @@ def assert_unique_external_keys(built: dict) -> None:
         detail = "; ".join(f"{key!r} claimed by {kinds}" for key, kinds in dups)
         raise ValueError(
             f"external_key collision in domain {built['domain']!r}: {detail}")
+
+
+def assert_relationships_closed(built: dict) -> None:
+    """Hard gate: every relationship kind is in the closed set and every endpoint
+    resolves to an existing prefixed unit key (no dangling edges). Called from
+    ``build_plan`` so dry-run validates the same graph a publish would write."""
+    allowed = set(RELATIONSHIP_KINDS)
+    keys = {u["external_key"] for u in built["units"]}
+    for e in built["relationships"]:
+        if e["kind"] not in allowed:
+            raise ValueError(
+                f"relationship kind {e['kind']!r} outside closed set {sorted(allowed)}")
+        missing = [end for end in (e["from"], e["to"]) if end not in keys]
+        if missing:
+            raise ValueError(
+                f"relationship {e['from']!r} {e['kind']} {e['to']!r} has dangling "
+                f"endpoint(s) {missing}")
 
 
 def _ensure_domain(conn, domain: str) -> None:
@@ -166,6 +206,7 @@ def _materialize(conn, built: dict, publish: bool) -> dict:
     from src.bench import authoring, distribution, instance_seeding as isd
 
     assert_unique_external_keys(built)  # fail loudly before anything is written
+    assert_relationships_closed(built)
     domain = built["domain"]
     _ensure_domain(conn, domain)
     plan = isd.seed_plan(
