@@ -10,6 +10,174 @@
   "belongs_to"
  ],
  "operator": "ops:fd-open-data",
+ "source_declarations": [
+  {
+   "source": "aiph-stats",
+   "entity_type": "source",
+   "relationships": [
+    {
+     "kind": "belongs_to",
+     "target": "agriculture_food"
+    }
+   ],
+   "locator": "fd-industry-data/spiders/aiph-stats/manifest.yaml"
+  },
+  {
+   "source": "dounan-flower-price",
+   "entity_type": "source",
+   "relationships": [
+    {
+     "kind": "belongs_to",
+     "target": "market_price"
+    }
+   ],
+   "locator": "fd-industry-data/spiders/dounan-flower-price/manifest.yaml"
+  },
+  {
+   "source": "eurostat-api",
+   "entity_type": "source",
+   "relationships": [
+    {
+     "kind": "belongs_to",
+     "target": "macro_economy"
+    }
+   ],
+   "locator": "fd-industry-data/spiders/eurostat-api/manifest.yaml"
+  },
+  {
+   "source": "fert-cn",
+   "entity_type": "source",
+   "relationships": [
+    {
+     "kind": "belongs_to",
+     "target": "commodities_energy"
+    },
+    {
+     "kind": "belongs_to",
+     "target": "trade_logistics"
+    }
+   ],
+   "locator": "fd-industry-data/spiders/fert-cn/manifest.yaml"
+  },
+  {
+   "source": "hsgt-northbound",
+   "entity_type": "source",
+   "relationships": [
+    {
+     "kind": "belongs_to",
+     "target": "market_price"
+    }
+   ],
+   "locator": "fd-industry-data/spiders/hsgt-northbound/manifest.yaml"
+  },
+  {
+   "source": "imf-pcps",
+   "entity_type": "source",
+   "relationships": [
+    {
+     "kind": "belongs_to",
+     "target": "commodities_energy"
+    },
+    {
+     "kind": "belongs_to",
+     "target": "market_price"
+    }
+   ],
+   "locator": "fd-industry-data/spiders/imf-pcps/manifest.yaml"
+  },
+  {
+   "source": "jp-foodservice-trend",
+   "entity_type": "source",
+   "relationships": [
+    {
+     "kind": "belongs_to",
+     "target": "restaurant"
+    }
+   ],
+   "locator": "fd-industry-data/spiders/jp-foodservice-trend/manifest.yaml"
+  },
+  {
+   "source": "lhb-daily",
+   "entity_type": "source",
+   "relationships": [
+    {
+     "kind": "belongs_to",
+     "target": "market_price"
+    }
+   ],
+   "locator": "fd-industry-data/spiders/lhb-daily/manifest.yaml"
+  },
+  {
+   "source": "moa-hog-price",
+   "entity_type": "source",
+   "relationships": [
+    {
+     "kind": "belongs_to",
+     "target": "commodities_energy"
+    }
+   ],
+   "locator": "fd-industry-data/spiders/moa-hog-price/manifest.yaml"
+  },
+  {
+   "source": "restaurant-rpi",
+   "entity_type": "source",
+   "relationships": [
+    {
+     "kind": "belongs_to",
+     "target": "restaurant"
+    }
+   ],
+   "locator": "fd-industry-data/spiders/restaurant-rpi/manifest.yaml"
+  },
+  {
+   "source": "sec-edgar-facts",
+   "entity_type": "source",
+   "relationships": [
+    {
+     "kind": "belongs_to",
+     "target": "finance"
+    }
+   ],
+   "locator": "fd-industry-data/spiders/sec-edgar-facts/manifest.yaml"
+  },
+  {
+   "source": "spb-express",
+   "entity_type": "source",
+   "relationships": [
+    {
+     "kind": "belongs_to",
+     "target": "organization_document"
+    },
+    {
+     "kind": "belongs_to",
+     "target": "trade_logistics"
+    }
+   ],
+   "locator": "fd-industry-data/spiders/spb-express/manifest.yaml"
+  },
+  {
+   "source": "sse-szse-margin",
+   "entity_type": "source",
+   "relationships": [
+    {
+     "kind": "belongs_to",
+     "target": "market_price"
+    }
+   ],
+   "locator": "fd-industry-data/spiders/sse-szse-margin/manifest.yaml"
+  },
+  {
+   "source": "sse-szse-market-stats",
+   "entity_type": "source",
+   "relationships": [
+    {
+     "kind": "belongs_to",
+     "target": "market_price"
+    }
+   ],
+   "locator": "fd-industry-data/spiders/sse-szse-market-stats/manifest.yaml"
+  }
+ ],
  "units": [
   {
    "kind": "family",

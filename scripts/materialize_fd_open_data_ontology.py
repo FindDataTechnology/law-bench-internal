@@ -8,6 +8,10 @@ Combines two sources into one domain:
 * the fd-open-data concept/family graph (``data/observatory/fd_observatory.json``)
   and its ``belongs_to`` edges.
 
+The plan's ``source_declarations`` add one ``source`` unit per key data source
+(each contributing >= 3 distinct concepts) and at least one ``belongs_to`` edge
+to the family it feeds; a declaration with zero edges is refused.
+
 Every external key is prefixed with its kind (``place:12`` vs ``industry:12``)
 because publication identity is the bare ``external_key``: the standards domain
 already lost a publication to two kinds sharing code ``12``. Before touching the
@@ -37,8 +41,14 @@ DEFAULT_DOMAIN = "fd-open-data-ontology"
 OPERATOR = "import:fd-open-data-ontology"
 SOURCE_VERSION = "2026-12-02"
 
-ENTITY_TYPES = ["country", "place", "industry", "concept", "family"]
+ENTITY_TYPES = ["country", "place", "industry", "concept", "family", "source"]
 RELATIONSHIP_KINDS = ["belongs_to"]
+
+# Key sources declare what they are in the plan's ``source_declarations``:
+# a source unit plus at least one ``belongs_to`` edge to the family grouping it
+# feeds. The gate below refuses a source with zero edges (the whole point of
+# task 3.3) or an edge outside the closed relation set.
+SOURCE_ENTITY_TYPES = ["source"]
 
 
 def key_of(kind: str, raw: str) -> str:
@@ -111,11 +121,32 @@ def build_plan(
         edges[(frm, e["kind"], to)] = {"from": frm, "kind": e["kind"], "to": to,
                                        "body": e.get("body") or f"{frm} {e['kind']} {to}"}
 
+    # Key sources: an entity definition per source plus its edges to the family
+    # it feeds. Resolving through ``resolve`` keeps the endpoint from being a
+    # bare code.
+    declarations = fd.get("source_declarations", [])
+    for d in declarations:
+        src = d.get("source")
+        if not src:
+            raise ValueError(f"source declaration without a source: {d!r}")
+        add("source", src, d.get("body") or src, "fd-open-data",
+            d.get("locator") or f"source:{src}")
+    for d in declarations:
+        frm = key_of("source", d["source"])
+        for r in d.get("relationships") or []:
+            to = resolve(r["target"])
+            edges[(frm, r["kind"], to)] = {
+                "from": frm, "kind": r["kind"], "to": to,
+                "body": f"{d['source']} {r['kind']} {r['target']}"}
+
     kinds: dict[str, int] = {}
     for kind, _ in units:
         kinds[kind] = kinds.get(kind, 0) + 1
-    return {"domain": domain, "units": list(units.values()),
-            "relationships": list(edges.values()), "kinds": kinds}
+    built = {"domain": domain, "units": list(units.values()),
+             "relationships": list(edges.values()), "kinds": kinds,
+             "source_declarations": declarations}
+    assert_source_declarations(built)
+    return built
 
 
 def duplicate_external_keys(units) -> list[tuple[str, list[str]]]:
@@ -137,6 +168,44 @@ def assert_unique_external_keys(built: dict) -> None:
         detail = "; ".join(f"{key!r} claimed by {kinds}" for key, kinds in dups)
         raise ValueError(
             f"external_key collision in domain {built['domain']!r}: {detail}")
+
+
+def assert_source_declarations(built: dict) -> None:
+    """Hard gate: every declared key source resolves to a unit, carries at least
+    one edge (0 edges is the state task 3.3 removes), and every source edge uses
+    a closed kind with both endpoints present. Called from ``build_plan``
+    (dry-run included) and again before seeding."""
+    unit_keys = {u["external_key"] for u in built["units"]}
+    edges_by_from: dict[str, list[dict]] = {}
+    for e in built["relationships"]:
+        edges_by_from.setdefault(e["from"], []).append(e)
+    seen: set[str] = set()
+    for d in built.get("source_declarations", []):
+        src = d.get("source")
+        if not src:
+            raise ValueError(f"source declaration without a source: {d!r}")
+        if src in seen:
+            raise ValueError(f"source {src!r} declared more than once")
+        seen.add(src)
+        if d.get("entity_type") not in SOURCE_ENTITY_TYPES:
+            raise ValueError(
+                f"source {src!r} declares entity_type {d.get('entity_type')!r}, "
+                f"not in the closed set {SOURCE_ENTITY_TYPES}")
+        key = key_of("source", src)
+        if key not in unit_keys:
+            raise ValueError(f"source {src!r} has no unit {key!r}")
+        edges = edges_by_from.get(key) or []
+        if not edges:
+            raise ValueError(f"source {src!r} declares no relationships; "
+                             "a key source must have at least one edge")
+        for e in edges:
+            if e["kind"] not in RELATIONSHIP_KINDS:
+                raise ValueError(
+                    f"source edge kind {e['kind']!r} is outside the closed set "
+                    f"{RELATIONSHIP_KINDS}")
+            if e["to"] not in unit_keys:
+                raise ValueError(
+                    f"source {src!r} edge points at missing unit {e['to']!r}")
 
 
 def _ensure_domain(conn, domain: str) -> None:
@@ -166,6 +235,7 @@ def _materialize(conn, built: dict, publish: bool) -> dict:
     from src.bench import authoring, distribution, instance_seeding as isd
 
     assert_unique_external_keys(built)  # fail loudly before anything is written
+    assert_source_declarations(built)
     domain = built["domain"]
     _ensure_domain(conn, domain)
     plan = isd.seed_plan(
