@@ -92,6 +92,10 @@ jobs:
       - name: Assistant runtime contract (role face + prompt)
         run: node copilot-runtime/test/role-filter.test.mjs
 
+      # No npm install needed: the AG-UI envelope/SSE seam is plain .mjs.
+      - name: Assistant ChatKit transport (AG-UI envelope + SSE frames)
+        run: node --test assistant-ui/test/
+
   law-template:
     needs: test
     uses: FindDataTechnology/fd-ci/.github/workflows/image-build.yml@main

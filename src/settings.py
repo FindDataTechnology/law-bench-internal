@@ -209,6 +209,11 @@ AUTH_COOKIE_SECURE = _env("AUTH_COOKIE_SECURE", "1") == "1"
 # instead of guessing a default that only resolves inside the cluster.
 COPILOT_RUNTIME_URL = _env("COPILOT_RUNTIME_URL", "").rstrip("/")
 
+# Assistant window implementation. Default keeps the existing CopilotPopup;
+# "chatkit" switches the same island to the shared ChatKit renderer. The
+# runtime, /copilotkit proxy and MCP tool face are unchanged by this choice.
+ASSISTANT_UI = _env("LAWBENCH_ASSISTANT_UI", "copilotkit").strip().lower()
+
 
 # --- RBAC: permission scopes and login admission --------------------------- #
 # Authorization is expressed as *scopes*, taken directly from the Logto access
