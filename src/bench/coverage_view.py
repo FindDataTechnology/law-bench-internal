@@ -64,7 +64,7 @@ def domain_coverage(conn: Any, *, domain: dict) -> dict:
         "WHERE namespace = %s AND (tags->>'deleted') IS NULL AND kind = ANY(%s)",
         (domain["key"], kinds),
     ).fetchall()
-    entities = [f"{r['kind']}:{r['external_key']}" for r in rows]
+    entities = [sa.entity_identity(r["kind"], r["external_key"]) for r in rows]
 
     policy = coverage_policy.reasons_for(domain["key"])
     deliberate_map: dict[str, str] = {}
@@ -72,7 +72,7 @@ def domain_coverage(conn: Any, *, domain: dict) -> dict:
     for r in rows:
         reason = policy.get(r["kind"])
         if reason:
-            deliberate_map[f"{r['kind']}:{r['external_key']}"] = reason
+            deliberate_map[sa.entity_identity(r["kind"], r["external_key"])] = reason
             by_kind[r["kind"]] = by_kind.get(r["kind"], 0) + 1
 
     # Deliberate entities leave the universe entirely: they are neither a gap nor
@@ -100,3 +100,48 @@ def domain_coverage(conn: Any, *, domain: dict) -> dict:
         "unregistered": sorted(ledger["unregistered"]),
         "per_standard": dict(sorted(per_standard.items())),
     }
+
+
+def domain_ledger(conn: Any, *, domain: dict) -> dict:
+    """The three-state external-alignment ledger for one domain, read-only.
+
+    Every entity in the coverage universe lands in exactly one state:
+    ``aligned`` (a live, confirmed SKOS alignment), ``intentionally_unaligned``
+    (its kind is in the deliberate policy, with the reason), or ``unmapped``
+    (the honest default). Counts are asserted to partition the universe.
+    """
+    kinds = entity_kinds(conn, domain)
+    rows = conn.execute(
+        "SELECT kind, external_key FROM knowledge_units "
+        "WHERE namespace = %s AND (tags->>'deleted') IS NULL AND kind = ANY(%s)",
+        (domain["key"], kinds),
+    ).fetchall()
+    entities = [sa.entity_identity(r["kind"], r["external_key"]) for r in rows]
+
+    policy = coverage_policy.reasons_for(domain["key"])
+    deliberate = {
+        sa.entity_identity(r["kind"], r["external_key"]): policy[r["kind"]]
+        for r in rows
+        if policy.get(r["kind"])
+    }
+    ledger = sa.coverage_from_domain(
+        conn, domain_key=domain["key"], entities=entities, deliberate=deliberate,
+    )
+    intentional = [
+        {"entity": e, "reason": deliberate[e]}
+        for e in ledger["deliberate_not_aligned"]
+    ]
+    counts = {
+        "aligned": len(ledger["aligned"]),
+        "intentionally_unaligned": len(intentional),
+        "unmapped": len(ledger["unaligned"]),
+    }
+    total = len(entities)
+    if sum(counts.values()) != total:
+        raise ValueError(
+            f"crosswalk ledger does not partition domain {domain['key']!r}: "
+            f"{counts} vs {total} entities")
+    return {"domain": domain["key"], "total": total,
+            "aligned": ledger["aligned"],
+            "intentionally_unaligned": intentional,
+            "unmapped": ledger["unaligned"], "counts": counts}

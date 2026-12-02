@@ -42,14 +42,13 @@ dependencies = [
 # `vendor/*.whl` before `pip install -e .`.
 fd-ontology-kernel = { path = "vendor/fd_ontology_kernel-0.1.0-py3-none-any.whl" }
 
-# The observation-layer vocabulary (30 entity types / 14 relation types / 30
+# The observation-layer vocabulary (50 entity types / 14 relation types / 30
 # concept families) lives in fd-open-data-protocol, and the template importer
 # (`scripts/import_protocol_ontology.py`) reads it from there. Same treatment as
 # the kernel: a wheel in `vendor/`, built from that repo's **committed HEAD** —
 # never from a working tree, or an unrelated uncommitted vocabulary edit would
-# ship silently. Measured 2026-11-19: 52 KB, deps already satisfied here
-# (pydantic / pyyaml).
-fd-open-data-protocol = { path = "vendor/fd_open_data_protocol-0.3.2-py3-none-any.whl" }
+# ship silently. deps already satisfied here (pydantic / pyyaml).
+fd-open-data-protocol = { path = "vendor/fd_open_data_protocol-0.5.6-py3-none-any.whl" }
 
 [dependency-groups]
 dev = [

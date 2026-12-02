@@ -1,0 +1,44 @@
+{
+ "_note": "需人工判断的关系候选（organization→industry has_sector）。组织声明的 sector_code 是一个可供复核的字段，但「某组织属于某行业」是判断而非可从数据直接确定的事实，所以一律进提案箱、不直写关系图。organization 单位在此一并声明，因为提案端点必须先存在。sector_confidence 供复核排序，sector_basis 是复核依据（写进提案 evidence）。",
+ "organizations": [
+  {
+   "external_key": "pboc",
+   "body": "中国人民银行",
+   "attrs": {
+    "sector_code": "6610",
+    "sector_confidence": 0.95,
+    "sector_basis": "中国人民银行是中国的中央银行，履行制定和执行货币政策、维护金融稳定等职责，对应 GB/T 4754 的「中央银行服务」。"
+   },
+   "provenance": {
+    "source": "fd-open-data-organization-candidates",
+    "locator": "organization:pboc"
+   }
+  },
+  {
+   "external_key": "csrc",
+   "body": "中国证券监督管理委员会",
+   "attrs": {
+    "sector_code": "6750",
+    "sector_confidence": 0.95,
+    "sector_basis": "中国证监会是国务院直属机构，依法对全国证券期货市场实行集中统一监督管理，对应 GB/T 4754 的「证券期货监管服务」。"
+   },
+   "provenance": {
+    "source": "fd-open-data-organization-candidates",
+    "locator": "organization:csrc"
+   }
+  },
+  {
+   "external_key": "nbs",
+   "body": "国家统计局",
+   "attrs": {
+    "sector_code": "922",
+    "sector_confidence": 0.9,
+    "sector_basis": "国家统计局是国务院直属机构，主管全国统计和国民经济核算工作，对应 GB/T 4754 的「国家行政机构」。"
+   },
+   "provenance": {
+    "source": "fd-open-data-organization-candidates",
+    "locator": "organization:nbs"
+   }
+  }
+ ]
+}
