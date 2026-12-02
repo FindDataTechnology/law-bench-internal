@@ -1,12 +1,12 @@
 # law-bench · Chinese legal contract drafting and evaluation workbench
 
-<!-- deploy-location -->
-> **Deploy manifests are not in this repo.** Cluster manifests live in `fd-infra-deploy/all-services/law-bench/`.
-> On 2026-11-21 the leftover `deploy/` was deleted — it had drifted from the deploy repo, and ArgoCD always reads the deploy repo's copy.
-
 > **Part of the [Lex line (寻数·识律)](https://www.finddatatech.cloud/products/lex)** — Law made understandable — for practitioners and the public alike.
 >
 > [English](README.md) · [简体中文](README.zh-CN.md)
+
+<!-- deploy-location -->
+> **Deploy manifests are not in this repo.** Cluster manifests live in `fd-infra-deploy/all-services/law-bench/`.
+> On 2026-11-21 the leftover `deploy/` was deleted — it had drifted from the deploy repo, and ArgoCD always reads the deploy repo's copy.
 
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)](pyproject.toml)
 [![PostgreSQL](https://img.shields.io/badge/store-PostgreSQL-336791)](src/settings.py)
