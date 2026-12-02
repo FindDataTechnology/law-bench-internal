@@ -17,6 +17,9 @@
    "concept": "自建数据本体：概念描述我们的数据变量，无外部本体可对齐",
    "family": "自建数据本体：家族是我们自己的分组，无外部本体可对齐"
   },
+  "fd-open-data-ontology": {
+   "family": "家族是 fd-open-data 自建的数据变量分组，外部无逐家族的本体项可对齐"
+  },
   "finance": {
    "industry": "行业分类已由 standards 域的 GB/T 4754 对齐；这里的行业是 finance 图端点，不重复对齐",
    "exchange": "交易所无公开机器可读本体，作为图端点存在，不对齐"
