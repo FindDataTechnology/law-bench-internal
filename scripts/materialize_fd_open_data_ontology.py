@@ -10,8 +10,10 @@ Combines two sources into one domain:
 
 Every external key is prefixed with its kind (``place:12`` vs ``industry:12``)
 because publication identity is the bare ``external_key``: the standards domain
-already lost a publication to two kinds sharing code ``12``. Seeding is
-idempotent (upsert by ``(kind, external_key)``); ``--dry-run`` touches no DB.
+already lost a publication to two kinds sharing code ``12``. Before touching the
+DB, ``assert_unique_external_keys`` hard-gates that every key is unique across
+kinds and refuses (writes nothing) on any duplicate. Seeding is idempotent
+(upsert by ``(kind, external_key)``); ``--dry-run`` touches no DB.
 
 Run (needs database_url for a real run):
     uv run python scripts/materialize_fd_open_data_ontology.py --dry-run
@@ -116,6 +118,27 @@ def build_plan(
             "relationships": list(edges.values()), "kinds": kinds}
 
 
+def duplicate_external_keys(units) -> list[tuple[str, list[str]]]:
+    """Every ``external_key`` claimed by more than one unit, with the claiming kinds."""
+    kinds_by_key: dict[str, list[str]] = {}
+    for u in units:
+        kinds_by_key.setdefault(u["external_key"], []).append(u["kind"])
+    return sorted((key, sorted(kinds)) for key, kinds in kinds_by_key.items()
+                  if len(kinds) > 1)
+
+
+def assert_unique_external_keys(built: dict) -> None:
+    """Hard gate: publication identity is the bare ``external_key``, so it MUST be
+    unique across the whole domain, not just within a kind. The ``<kind>:`` prefix
+    keeps kinds apart; this catches anything that slips past it instead of
+    silently publishing a collapsed identity. Called before any DB write."""
+    dups = duplicate_external_keys(built["units"])
+    if dups:
+        detail = "; ".join(f"{key!r} claimed by {kinds}" for key, kinds in dups)
+        raise ValueError(
+            f"external_key collision in domain {built['domain']!r}: {detail}")
+
+
 def _ensure_domain(conn, domain: str) -> None:
     from src.bench import templates, workspaces
     from src.bench.promotion import SENSITIVITY_LEVELS
@@ -142,6 +165,7 @@ def _ensure_domain(conn, domain: str) -> None:
 def _materialize(conn, built: dict, publish: bool) -> dict:
     from src.bench import authoring, distribution, instance_seeding as isd
 
+    assert_unique_external_keys(built)  # fail loudly before anything is written
     domain = built["domain"]
     _ensure_domain(conn, domain)
     plan = isd.seed_plan(

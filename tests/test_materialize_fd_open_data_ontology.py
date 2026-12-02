@@ -82,11 +82,42 @@ def test_materialize_idempotent_and_publishes_without_collision(empty_db, mod):
         assert _duplicate_external_keys(empty_db, _DOMAIN) == []
 
         mod.main(["--publish"])  # publishes only if no cross-entry key collision
-        row = empty_db.execute(
-            "SELECT p.version FROM ontology_publications p "
+        pub = empty_db.execute(
+            "SELECT p.version, p.manifest FROM ontology_publications p "
             "JOIN domains d ON d.id = p.domain_id WHERE d.key = %s "
             "ORDER BY p.version DESC LIMIT 1", (_DOMAIN,)).fetchone()
-        assert row["version"] == 1
+        assert pub["version"] == 1
+        assert len(pub["manifest"]["relationships"]) == 154 > 0
+        # Publication identity is the bare external_key: no key may repeat.
+        published_keys = [e["external_key"] for e in pub["manifest"]["entities"]]
+        assert len(published_keys) == len(set(published_keys)) == 2145
         assert _units(empty_db, _DOMAIN) == expected
+        assert _duplicate_external_keys(empty_db, _DOMAIN) == []
+    finally:
+        close_shared_conn()
+
+
+@pytest.mark.parametrize("dup_kind", ["place", "concept"])
+def test_gate_rejects_duplicate_external_key_before_writing(empty_db, mod, dup_kind):
+    """Same-kind and cross-kind duplicates both abort before any DB write."""
+    from src.eval.db import close_shared_conn
+    from src.eval.store import ensure_schema
+
+    ensure_schema(db_path=empty_db)
+    try:
+        built = mod.build_plan()
+        dup = dict(next(u for u in built["units"] if u["external_key"] == "place:12"))
+        dup["kind"] = dup_kind  # same kind for 'place', cross-kind for 'concept'
+        built["units"].append(dup)
+
+        with pytest.raises(ValueError, match="external_key collision.*'place:12'"):
+            mod._materialize(empty_db, built, publish=True)
+
+        # Nothing was written or published: the gate fired before the first write.
+        assert empty_db.execute("SELECT count(*) c FROM domains").fetchone()["c"] == 0
+        assert empty_db.execute(
+            "SELECT count(*) c FROM ontology_publications").fetchone()["c"] == 0
+        assert empty_db.execute(
+            "SELECT count(*) c FROM knowledge_units").fetchone()["c"] == 0
     finally:
         close_shared_conn()
