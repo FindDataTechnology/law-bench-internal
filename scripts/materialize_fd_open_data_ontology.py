@@ -12,6 +12,13 @@ The plan's ``source_declarations`` add one ``source`` unit per key data source
 (each contributing >= 3 distinct concepts) and at least one ``belongs_to`` edge
 to the family it feeds; a declaration with zero edges is refused.
 
+Relationships that can be derived from existing fields go straight into the graph
+(closed set, endpoints closed). Relationships that need human judgement — e.g.
+organization→industry ``has_sector`` — are NOT written as edges: they go into the
+domain's proposal inbox (``src.bench.proposals``) as pending proposals carrying
+their evidence and confidence, and only a reviewer's confirmation turns one into a
+live edge.
+
 Every external key is prefixed with its kind (``place:12`` vs ``industry:12``)
 because publication identity is the bare ``external_key``: the standards domain
 already lost a publication to two kinds sharing code ``12``. Before touching the
@@ -37,15 +44,26 @@ sys.path.insert(0, str(REPO_ROOT))
 DATA = REPO_ROOT / "data" / "standard_alignment"
 DEFAULT_PLAN = REPO_ROOT / "data" / "observatory" / "fd_observatory.json"
 DEFAULT_CROSSWALK = REPO_ROOT / "data" / "observatory" / "fd_open_data_crosswalk.json"
+DEFAULT_PROPOSALS = (
+    REPO_ROOT / "data" / "observatory" / "fd_open_data_proposal_candidates.json")
 
 DEFAULT_DOMAIN = "fd-open-data-ontology"
 OPERATOR = "import:fd-open-data-ontology"
 SOURCE_VERSION = "2026-12-02"
+# In-process extraction identity: the only trust basis for `extract:` is that it is
+# called in-process, so the submit below MUST pass `via=submitters.VIA_IN_PROCESS`.
+PROPOSAL_SOURCE = "extract:ontology-materializer:2026-12-02"
 
-ENTITY_TYPES = ["country", "place", "industry", "concept", "family", "source"]
+ENTITY_TYPES = ["country", "place", "industry", "concept", "family", "source",
+                "organization"]
 # Closed set of relationship kinds this domain may materialize. Every derived or
 # declared edge's kind MUST be one of these; `assert_relationships_closed` gates it.
-RELATIONSHIP_KINDS = ["belongs_to", "located_in"]
+# `has_sector` is in it because a confirmed proposal writes a live edge of that kind;
+# a candidate is only ever *submitted*, so it never appears as an edge until
+# confirmation.
+RELATIONSHIP_KINDS = ["belongs_to", "located_in", "has_sector"]
+# Relation kinds that need human judgement: submitted as proposals, never derived.
+PROPOSAL_RELATION_KINDS = ["has_sector"]
 # Every GB/T 2260 province is an administrative division of China (ISO 3166 CN).
 CHINA_COUNTRY_KEY = "country:cn"
 
@@ -70,23 +88,71 @@ def _j(path: Path) -> dict:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
+def proposal_candidates(units) -> list[dict]:
+    """Deterministic candidates for judgement-required relations.
+
+    An ``organization`` unit that carries a ``sector_code`` field yields one
+    ``has_sector`` candidate pointing at the GB/T 4754 industry of that code. The
+    field is *evidence*, not a verdict: the candidate is submitted for review and
+    is never added to the live relationship set here.
+    """
+    industry_keys = {u["external_key"] for u in units if u["kind"] == "industry"}
+    candidates: list[dict] = []
+    for u in units:
+        if u["kind"] != "organization":
+            continue
+        attrs = u.get("attrs") or {}
+        code = attrs.get("sector_code")
+        if not code:
+            continue
+        to_key = key_of("industry", str(code))
+        if to_key not in industry_keys:
+            raise ValueError(
+                f"organization {u['external_key']!r} sector_code {code!r} "
+                "has no industry unit")
+        confidence = float(attrs.get("sector_confidence", 0.5))
+        if not 0.0 <= confidence <= 1.0:
+            raise ValueError(
+                f"organization {u['external_key']!r} sector_confidence "
+                f"{confidence!r} is outside [0, 1]")
+        candidates.append({
+            "kind": "has_sector",
+            "from": u["external_key"],
+            "to": to_key,
+            "confidence": confidence,
+            "evidence": {
+                "from_key": u["external_key"],
+                "to_key": to_key,
+                "confidence": confidence,
+                "source": u["provenance"]["source"],
+                "locator": u["provenance"]["locator"],
+                "basis": attrs.get("sector_basis", ""),
+            },
+        })
+    return sorted(candidates, key=lambda c: (c["from"], c["to"]))
+
+
 def build_plan(
     domain: str = DEFAULT_DOMAIN,
     standards_dir: Path = DATA,
     plan_path: Path = DEFAULT_PLAN,
     crosswalk_path: Path = DEFAULT_CROSSWALK,
+    proposals_path: Path = DEFAULT_PROPOSALS,
 ) -> dict:
     """Pure: merge the standards skeleton and the fd-open-data graph.
 
     Units dedupe by ``(kind, prefixed key)`` (last write wins, matching the
     upsert). Relationship endpoints are resolved against the merged units and
     prefixed with the same kind so an edge can never point at a bare code.
+    Judgement-required relations are returned separately as ``proposal_candidates``;
+    they are never merged into ``relationships``.
     """
     iso = _j(Path(standards_dir) / "iso3166_countries.json")
     gb26 = _j(Path(standards_dir) / "gbt2260_provinces.json")
     gb47 = _j(Path(standards_dir) / "gbt4754_industries.json")
     fd = _j(plan_path)
     crosswalk_spec = _j(crosswalk_path)
+    proposal_spec = _j(Path(proposals_path))
     event_declarations = fd.get("event_type_declarations", [])
     assert_event_types_closed(event_declarations)
 
@@ -120,6 +186,13 @@ def build_plan(
             (u.get("provenance") or {}).get("source", "fd-open-data"),
             (u.get("provenance") or {}).get("locator", u["external_key"]),
             u.get("attrs"))
+    # Proposal endpoints MUST exist before a proposal is submitted, so the
+    # organizations that only appear through the proposal table are seeded here.
+    for o in proposal_spec.get("organizations", []):
+        add("organization", o["external_key"], o.get("body") or o["external_key"],
+            (o.get("provenance") or {}).get("source", "fd-open-data-proposals"),
+            (o.get("provenance") or {}).get("locator", o["external_key"]),
+            o.get("attrs"))
 
     def resolve(raw: str) -> str:
         kinds = raw_kinds.get(raw) or set()
@@ -210,11 +283,22 @@ def build_plan(
     if len(alignments) != len(crosswalk_spec["rules"]) * len(iso["countries"]):
         raise ValueError("crosswalk rules produced duplicate alignment keys")
 
+    candidates = proposal_candidates(list(units.values()))
+    for c in candidates:
+        if c["kind"] not in PROPOSAL_RELATION_KINDS:
+            raise ValueError(f"proposal candidate kind {c['kind']!r} is not a "
+                             f"judgement kind {PROPOSAL_RELATION_KINDS}")
+        if (c["from"], c["kind"], c["to"]) in edges:
+            raise ValueError(f"proposal candidate {c['from']} {c['kind']} {c['to']} "
+                             "is already a derived relationship; it must be one or "
+                             "the other, never both")
+
     built = {"domain": domain, "units": list(units.values()),
              "relationships": list(edges.values()), "kinds": kinds,
              "standards": standards, "alignments": list(alignments.values()),
              "source_declarations": declarations,
-             "event_type_declarations": event_declarations}
+             "event_type_declarations": event_declarations,
+             "proposal_candidates": candidates}
     assert_source_declarations(built)
     assert_event_types_closed(event_declarations)
     assert_unique_external_keys(built)  # fail before any DB write, dry-run included
@@ -391,11 +475,30 @@ def _materialize(conn, built: dict, publish: bool) -> dict:
         edges += 1
     conn.commit()
 
+    # Judgement-required relations go to the proposal inbox only. A pending
+    # proposal is not an edge: it becomes one only when a reviewer confirms it
+    # through src.bench.proposals, which writes via the kernel.
+    from src.bench import proposals, submitters
+
+    proposals_created = proposals_idempotent = 0
+    for c in built.get("proposal_candidates", []):
+        _, created = proposals.submit(
+            conn, domain_key=domain, source=PROPOSAL_SOURCE, kind=c["kind"],
+            external_key=f"{c['from']}->{c['kind']}:{c['to']}",
+            body=f"{c['from']} {c['kind']} {c['to']}",
+            evidence=c["evidence"], impact=f"confidence={c['confidence']:.2f}",
+            submitted_by=OPERATOR, with_created=True,
+            via=submitters.VIA_IN_PROCESS)
+        proposals_created += int(created)
+        proposals_idempotent += int(not created)
+
     result = {"new": len(plan["new"]), "idempotent": len(plan["idempotent"]),
               "conflicts": len(plan["conflicts"]), "edges": edges,
               "standards": len(built.get("standards", [])),
               "alignments": len(built.get("alignments", [])),
-              "ledger": crosswalk_ledger(conn, domain)}
+              "ledger": crosswalk_ledger(conn, domain),
+              "proposals_created": proposals_created,
+              "proposals_idempotent": proposals_idempotent}
     if publish:
         result["publication"] = distribution.publish_domain(
             conn, domain_key=domain, published_by=OPERATOR)
@@ -419,7 +522,8 @@ def main(argv: list[str] | None = None) -> int:
                        plan_path=args.plan)
     print(f"domain={built['domain']} units={len(built['units'])} "
           f"kinds={built['kinds']} relationships={len(built['relationships'])} "
-          f"standards={len(built['standards'])} alignments={len(built['alignments'])}")
+          f"standards={len(built['standards'])} alignments={len(built['alignments'])} "
+          f"proposals={len(built['proposal_candidates'])}")
     if args.dry_run:
         print("dry_run=True (no DB touched)")
         return 0
@@ -437,7 +541,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"materialized domain={built['domain']} new={result['new']} "
               f"idempotent={result['idempotent']} conflicts={result['conflicts']} "
               f"edges={result['edges']} standards={result['standards']} "
-              f"alignments={result['alignments']}")
+              f"alignments={result['alignments']} "
+              f"proposals_created={result['proposals_created']} "
+              f"proposals_idempotent={result['proposals_idempotent']}")
         ledger = result["ledger"]
         print(f"crosswalk total={ledger['total']} aligned={ledger['counts']['aligned']} "
               f"intentionally_unaligned={ledger['counts']['intentionally_unaligned']} "
