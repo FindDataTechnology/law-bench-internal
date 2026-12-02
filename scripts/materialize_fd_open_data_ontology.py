@@ -403,24 +403,68 @@ def assert_event_types_closed(declarations) -> None:
         declared.add(source)
 
 
+def _template_with_kinds(conn, *, name: str, schema: dict) -> dict:
+    """Return the newest version of ``name``, growing it to cover our kinds.
+
+    Authoring gates every unit and edge by the vocabulary of the version a
+    domain is anchored to. Templates written before ``source``/``organization``/
+    ``located_in``/``has_sector`` existed therefore reject this plan's writes even
+    though the plan declares them, so append a superset version (never a
+    narrowing) and let the caller re-anchor.
+    """
+    from src.bench import template_readiness, templates
+
+    missing_et = [t for t in ENTITY_TYPES
+                  if t not in (schema.get("entity_types") or [])]
+    missing_rk = [k for k in RELATIONSHIP_KINDS
+                  if k not in (schema.get("relationship_kinds") or [])]
+    if not missing_et and not missing_rk:
+        return templates.get_template(conn, name=name)
+    new_schema = {
+        **schema,
+        "entity_types": list(dict.fromkeys(
+            list(schema.get("entity_types") or []) + missing_et)),
+        "relationship_kinds": list(dict.fromkeys(
+            list(schema.get("relationship_kinds") or []) + missing_rk)),
+    }
+    promoted = template_readiness.promote_template_via_gate(
+        conn, name=name, schema=new_schema, created_by=OPERATOR)
+    print(f"  template {name} -> v{promoted['version']} "
+          f"(+entity_types {missing_et}, +relationship_kinds {missing_rk})")
+    return promoted
+
+
 def _ensure_domain(conn, domain: str) -> None:
     from src.bench import templates, workspaces
     from src.bench.promotion import SENSITIVITY_LEVELS
     from src.bench.tiers import TIERS
 
-    if conn.execute("SELECT 1 FROM domains WHERE key=%s", (domain,)).fetchone():
-        return
     tname = f"{domain}-observer"
-    trow = conn.execute("SELECT version FROM ontology_templates WHERE name=%s "
-                        "ORDER BY version DESC LIMIT 1", (tname,)).fetchone()
-    tver = trow["version"] if trow else templates.create_template(
-        conn, name=tname, schema={
-            "entity_types": ENTITY_TYPES, "concept_structures": {},
-            "relationship_kinds": RELATIONSHIP_KINDS,
-            "tier_vocabulary": list(TIERS),
-            "sensitivity_vocabulary": list(SENSITIVITY_LEVELS),
-            "corpus_declaration": {"source_types": []}, "layer": "observation",
-            "authority": {"kind": "platform"}}, created_by=OPERATOR)["version"]
+    existing = workspaces.get_domain(conn, domain_key=domain)
+    if existing is not None:
+        anchored = templates.get_template_by_id(
+            conn, template_id=existing["template_id"])
+        promoted = _template_with_kinds(
+            conn, name=existing["template_name"],
+            schema=(anchored or {}).get("schema") or {})
+        if int(promoted["version"]) > int(existing["template_version"]):
+            workspaces.reanchor_template(
+                conn, domain_key=domain, to_version=int(promoted["version"]),
+                actor=OPERATOR)
+        return
+    trow = templates.get_template(conn, name=tname)
+    if trow is None:
+        tver = templates.create_template(
+            conn, name=tname, schema={
+                "entity_types": ENTITY_TYPES, "concept_structures": {},
+                "relationship_kinds": RELATIONSHIP_KINDS,
+                "tier_vocabulary": list(TIERS),
+                "sensitivity_vocabulary": list(SENSITIVITY_LEVELS),
+                "corpus_declaration": {"source_types": []}, "layer": "observation",
+                "authority": {"kind": "platform"}}, created_by=OPERATOR)["version"]
+    else:
+        tver = _template_with_kinds(
+            conn, name=tname, schema=trow["schema"])["version"]
     workspaces.instantiate_domain(conn, key=domain, name="fd-open-data 观测",
         template_name=tname, template_version=tver, created_by=OPERATOR)
     conn.commit()

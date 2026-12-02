@@ -191,6 +191,46 @@ def test_dry_run_writes_nothing(empty_db, mod, capsys):
         close_shared_conn()
 
 
+def test_reanchors_template_that_predates_new_kinds(empty_db, mod):
+    """An existing domain on an old template must gain the kinds the plan writes."""
+    from src.bench import templates, workspaces
+    from src.bench.promotion import SENSITIVITY_LEVELS
+    from src.bench.tiers import TIERS
+    from src.eval.db import close_shared_conn
+    from src.eval.store import ensure_schema
+
+    ensure_schema(db_path=empty_db)
+    name = f"{_DOMAIN}-observer"
+    try:
+        old = templates.create_template(empty_db, name=name, schema={
+            "entity_types": ["country", "place", "industry", "concept", "family"],
+            "concept_structures": {},
+            "relationship_kinds": ["belongs_to"],
+            "tier_vocabulary": list(TIERS),
+            "sensitivity_vocabulary": list(SENSITIVITY_LEVELS),
+            "corpus_declaration": {"source_types": []}, "layer": "observation",
+            "authority": {"kind": "platform"}}, created_by=mod.OPERATOR)
+        workspaces.instantiate_domain(
+            empty_db, key=_DOMAIN, name="old", template_name=name,
+            template_version=old["version"], created_by=mod.OPERATOR)
+
+        mod._ensure_domain(empty_db, _DOMAIN)
+
+        latest = templates.get_template(empty_db, name=name)
+        domain = workspaces.get_domain(empty_db, domain_key=_DOMAIN)
+        assert latest["version"] == old["version"] + 1
+        assert domain["template_version"] == latest["version"]
+        assert set(mod.ENTITY_TYPES) <= set(latest["schema"]["entity_types"])
+        assert set(mod.RELATIONSHIP_KINDS) <= set(
+            latest["schema"]["relationship_kinds"])
+
+        mod._ensure_domain(empty_db, _DOMAIN)  # idempotent: no second bump
+        assert templates.get_template(empty_db, name=name)["version"] \
+            == latest["version"]
+    finally:
+        close_shared_conn()
+
+
 def test_materialize_idempotent_and_publishes_without_collision(empty_db, mod):
     from src.eval.db import close_shared_conn
     from src.eval.store import ensure_schema
