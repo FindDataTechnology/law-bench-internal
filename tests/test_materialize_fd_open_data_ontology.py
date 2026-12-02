@@ -66,7 +66,6 @@ def test_dry_run_writes_nothing(empty_db, mod, capsys):
 
 
 def test_materialize_idempotent_and_publishes_without_collision(empty_db, mod):
-    from src.bench import distribution
     from src.eval.db import close_shared_conn
     from src.eval.store import ensure_schema
 
@@ -82,8 +81,12 @@ def test_materialize_idempotent_and_publishes_without_collision(empty_db, mod):
         assert _units(empty_db, _DOMAIN) == expected
         assert _duplicate_external_keys(empty_db, _DOMAIN) == []
 
-        pub = distribution.publish_domain(
-            conn=empty_db, domain_key=_DOMAIN, published_by="test")
-        assert pub["version"] == 1
+        mod.main(["--publish"])  # publishes only if no cross-entry key collision
+        row = empty_db.execute(
+            "SELECT p.version FROM ontology_publications p "
+            "JOIN domains d ON d.id = p.domain_id WHERE d.key = %s "
+            "ORDER BY p.version DESC LIMIT 1", (_DOMAIN,)).fetchone()
+        assert row["version"] == 1
+        assert _units(empty_db, _DOMAIN) == expected
     finally:
         close_shared_conn()
