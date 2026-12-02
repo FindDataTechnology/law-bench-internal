@@ -155,6 +155,18 @@ def entity_of(external_key: str) -> str:
     return (external_key or "").split("#", 1)[0]
 
 
+def entity_identity(kind: str, external_key: str) -> str:
+    """The near-endpoint identity an alignment key uses for one stored unit.
+
+    Normally a unit key is bare and its identity is ``<kind>:<key>``. A domain may
+    already store kind-prefixed keys (fd-open-data does, to keep province code 12
+    and industry code 12 apart), in which case prefixing again would make every
+    alignment miss its own entity.
+    """
+    return (external_key if external_key.startswith(f"{kind}:")
+            else f"{kind}:{external_key}")
+
+
 def alignment_key(entity_type: str, entity_key: str, standard: str, term: str) -> str:
     """The KU external key for one alignment: entity + target, all semantic.
 

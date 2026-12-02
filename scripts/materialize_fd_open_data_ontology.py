@@ -32,6 +32,7 @@ sys.path.insert(0, str(REPO_ROOT))
 
 DATA = REPO_ROOT / "data" / "standard_alignment"
 DEFAULT_PLAN = REPO_ROOT / "data" / "observatory" / "fd_observatory.json"
+DEFAULT_CROSSWALK = REPO_ROOT / "data" / "observatory" / "fd_open_data_crosswalk.json"
 
 DEFAULT_DOMAIN = "fd-open-data-ontology"
 OPERATOR = "import:fd-open-data-ontology"
@@ -58,6 +59,7 @@ def build_plan(
     domain: str = DEFAULT_DOMAIN,
     standards_dir: Path = DATA,
     plan_path: Path = DEFAULT_PLAN,
+    crosswalk_path: Path = DEFAULT_CROSSWALK,
 ) -> dict:
     """Pure: merge the standards skeleton and the fd-open-data graph.
 
@@ -69,6 +71,7 @@ def build_plan(
     gb26 = _j(Path(standards_dir) / "gbt2260_provinces.json")
     gb47 = _j(Path(standards_dir) / "gbt4754_industries.json")
     fd = _j(plan_path)
+    crosswalk_spec = _j(crosswalk_path)
 
     units: dict[tuple[str, str], dict] = {}
     raw_kinds: dict[str, set[str]] = {}
@@ -135,9 +138,47 @@ def build_plan(
     kinds: dict[str, int] = {}
     for kind, _ in units:
         kinds[kind] = kinds.get(kind, 0) + 1
+    # SKOS crosswalk: only deterministic rules from the rule table, never a guess.
+    # An external id here is the entity's own ISO alpha-3 (or a documented prefix
+    # of it); anything the rules cannot derive stays out and reports as unmapped.
+    standards = [
+        {"kind": "standard", "external_key": s["id"], "body": s["label"],
+         "attrs": dict(s), "provenance": {
+             "source": "fd-open-data-crosswalk", "source_version": SOURCE_VERSION,
+             "locator": s["id"]}}
+        for s in crosswalk_spec["standards"]
+    ]
+    alignments: dict[str, dict] = {}
+    for rule in crosswalk_spec["rules"]:
+        if rule["entity_kind"] != "country":
+            raise ValueError(f"crosswalk rule kind {rule['entity_kind']!r} has no "
+                             "derivation source in build_plan")
+        for c in iso["countries"]:
+            term = rule.get("term_prefix", "") + c[rule["term_from"]]
+            entity = key_of("country", c["alpha2"].lower())
+            key = f"{entity}#{rule['standard']}:{term}"
+            alignments[key] = {
+                "kind": "standard-alignment", "external_key": key,
+                "body": f"{entity} {rule['relation']} {rule['standard']}:{term}",
+                "attrs": {
+                    "standard": rule["standard"], "term": term,
+                    "relation": rule["relation"],
+                    "confidence": rule["confidence"],
+                    "evidence": {"source": "ISO-3166-1", "locator": c["alpha2"],
+                                 "quote": f"{c['alpha2']}={c['alpha3']}",
+                                 "basis": rule["basis"]},
+                },
+                "provenance": {"source": "fd-open-data-crosswalk",
+                               "source_version": SOURCE_VERSION, "locator": key},
+            }
+    if len(alignments) != len(crosswalk_spec["rules"]) * len(iso["countries"]):
+        raise ValueError("crosswalk rules produced duplicate alignment keys")
+
     built = {"domain": domain, "units": list(units.values()),
-             "relationships": list(edges.values()), "kinds": kinds}
-    assert_relationships_closed(built)  # fail before any DB write, dry-run included
+             "relationships": list(edges.values()), "kinds": kinds,
+             "standards": standards, "alignments": list(alignments.values())}
+    assert_unique_external_keys(built)  # fail before any DB write, dry-run included
+    assert_relationships_closed(built)
     return built
 
 
@@ -155,7 +196,8 @@ def assert_unique_external_keys(built: dict) -> None:
     unique across the whole domain, not just within a kind. The ``<kind>:`` prefix
     keeps kinds apart; this catches anything that slips past it instead of
     silently publishing a collapsed identity. Called before any DB write."""
-    dups = duplicate_external_keys(built["units"])
+    dups = duplicate_external_keys(
+        built["units"] + built.get("standards", []) + built.get("alignments", []))
     if dups:
         detail = "; ".join(f"{key!r} claimed by {kinds}" for key, kinds in dups)
         raise ValueError(
@@ -202,6 +244,16 @@ def _ensure_domain(conn, domain: str) -> None:
     conn.commit()
 
 
+def crosswalk_ledger(conn, domain: str) -> dict:
+    """The domain's three-state alignment ledger, read back from its own KUs."""
+    from src.bench import coverage_view, workspaces
+
+    d = workspaces.get_domain(conn, domain_key=domain)
+    if d is None:
+        raise ValueError(f"domain {domain!r} not found")
+    return coverage_view.domain_ledger(conn, domain=d)
+
+
 def _materialize(conn, built: dict, publish: bool) -> dict:
     from src.bench import authoring, distribution, instance_seeding as isd
 
@@ -221,6 +273,16 @@ def _materialize(conn, built: dict, publish: bool) -> dict:
             provenance=u["provenance"])
     conn.commit()
 
+    for s in built.get("standards", []):
+        authoring.authoring_create_standard(
+            conn, domain_key=domain, standard_id=s["external_key"], body=s["body"],
+            operator=OPERATOR, attrs=s["attrs"])
+    for a in built.get("alignments", []):
+        authoring.authoring_create_standard_alignment(
+            conn, domain_key=domain, external_key=a["external_key"], body=a["body"],
+            operator=OPERATOR, attrs=a["attrs"])
+    conn.commit()
+
     edges = 0
     for e in built["relationships"]:
         authoring.authoring_create_relationship(
@@ -230,7 +292,10 @@ def _materialize(conn, built: dict, publish: bool) -> dict:
     conn.commit()
 
     result = {"new": len(plan["new"]), "idempotent": len(plan["idempotent"]),
-              "conflicts": len(plan["conflicts"]), "edges": edges}
+              "conflicts": len(plan["conflicts"]), "edges": edges,
+              "standards": len(built.get("standards", [])),
+              "alignments": len(built.get("alignments", [])),
+              "ledger": crosswalk_ledger(conn, domain)}
     if publish:
         result["publication"] = distribution.publish_domain(
             conn, domain_key=domain, published_by=OPERATOR)
@@ -246,12 +311,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--publish", action="store_true",
                     help="publish a snapshot after materializing (empty layer refused)")
+    ap.add_argument("--crosswalk-report", default=None, metavar="PATH",
+                    help="write the three-state alignment ledger (JSON) to PATH")
     args = ap.parse_args(argv)
 
     built = build_plan(domain=args.domain, standards_dir=args.standards_dir,
                        plan_path=args.plan)
     print(f"domain={built['domain']} units={len(built['units'])} "
-          f"kinds={built['kinds']} relationships={len(built['relationships'])}")
+          f"kinds={built['kinds']} relationships={len(built['relationships'])} "
+          f"standards={len(built['standards'])} alignments={len(built['alignments'])}")
     if args.dry_run:
         print("dry_run=True (no DB touched)")
         return 0
@@ -268,7 +336,16 @@ def main(argv: list[str] | None = None) -> int:
         result = _materialize(conn, built, publish=args.publish)
         print(f"materialized domain={built['domain']} new={result['new']} "
               f"idempotent={result['idempotent']} conflicts={result['conflicts']} "
-              f"edges={result['edges']}")
+              f"edges={result['edges']} standards={result['standards']} "
+              f"alignments={result['alignments']}")
+        ledger = result["ledger"]
+        print(f"crosswalk total={ledger['total']} aligned={ledger['counts']['aligned']} "
+              f"intentionally_unaligned={ledger['counts']['intentionally_unaligned']} "
+              f"unmapped={ledger['counts']['unmapped']}")
+        if args.crosswalk_report:
+            Path(args.crosswalk_report).write_text(
+                json.dumps(ledger, ensure_ascii=False, indent=2), encoding="utf-8")
+            print(f"crosswalk ledger -> {args.crosswalk_report}")
         pub = result.get("publication")
         if pub:
             print(f"published v{pub.get('version')} digest {str(pub.get('digest'))[:12]}")

@@ -118,7 +118,8 @@ def test_materialize_idempotent_and_publishes_without_collision(empty_db, mod):
         mod.main([])
         expected = {"country": 249, "place": 31, "industry": 1699,
                     "concept": 154, "family": 12,
-                    "belongs_to": 154, "located_in": 31}
+                    "belongs_to": 154, "located_in": 31,
+                    "standard": 2, "standard-alignment": 498}
         assert _units(empty_db, _DOMAIN) == expected
         assert _duplicate_external_keys(empty_db, _DOMAIN) == []
 
@@ -164,5 +165,59 @@ def test_gate_rejects_duplicate_external_key_before_writing(empty_db, mod, dup_k
             "SELECT count(*) c FROM ontology_publications").fetchone()["c"] == 0
         assert empty_db.execute(
             "SELECT count(*) c FROM knowledge_units").fetchone()["c"] == 0
+    finally:
+        close_shared_conn()
+
+
+def test_crosswalk_rules_are_deterministic_and_country_only(mod):
+    """Only ISO alpha-3-derived ids: no guessed concept/industry mappings."""
+    built = mod.build_plan()
+    assert {s["external_key"] for s in built["standards"]} == {
+        "WorldBank", "DataCommons"}
+    keys = {a["external_key"] for a in built["alignments"]}
+    assert len(keys) == 249 * 2
+    assert "country:cn#WorldBank:CHN" in keys
+    assert "country:cn#DataCommons:country/CHN" in keys
+    unit_keys = {u["external_key"] for u in built["units"]}
+    for a in built["alignments"]:
+        near = a["external_key"].split("#", 1)[0]
+        assert near in unit_keys
+        assert a["attrs"]["relation"] == "exact" and a["attrs"]["evidence"]
+    assert not any(a["external_key"].split(":")[0] != "country"
+                   for a in built["alignments"])
+
+
+def test_crosswalk_ledger_partitions_every_entity_three_states(empty_db, mod):
+    from src.bench import coverage_view, workspaces
+    from src.eval.db import close_shared_conn
+    from src.eval.store import ensure_schema
+
+    ensure_schema(db_path=empty_db)
+    try:
+        mod.main([])
+        ledger = coverage_view.domain_ledger(
+            empty_db, domain=workspaces.get_domain(empty_db, domain_key=_DOMAIN))
+        counts = ledger["counts"]
+        assert ledger["total"] == 2145
+        assert counts == {"aligned": 249, "intentionally_unaligned": 12,
+                          "unmapped": 1884}
+        assert sum(counts.values()) == ledger["total"]
+
+        # Deterministically derivable country -> aligned.
+        assert "country:cn" in ledger["aligned"]
+        # Deliberately excluded kind carries its reason, never a silent gap.
+        intentional = {x["entity"]: x["reason"]
+                       for x in ledger["intentionally_unaligned"]}
+        assert "family:agriculture_food" in intentional
+        assert intentional["family:agriculture_food"].strip()
+        # Unmapped is the default for everything without a deterministic rule.
+        assert "concept:emission.co2" in ledger["unmapped"]
+        assert "industry:A" in ledger["unmapped"]
+
+        # Exactly once, in exactly one state.
+        seen = (ledger["aligned"]
+                + [x["entity"] for x in ledger["intentionally_unaligned"]]
+                + ledger["unmapped"])
+        assert len(seen) == len(set(seen)) == ledger["total"]
     finally:
         close_shared_conn()

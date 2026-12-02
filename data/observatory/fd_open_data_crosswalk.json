@@ -1,0 +1,40 @@
+{
+  "_note": "fd-open-data 外部对齐规则表。只收录确定可推导的映射：country 的 alpha3 直接取自 ISO-3166-1 源数据，World Bank 国家代码与 Data Commons 的 country dcid 都以该 alpha3 为标识。未列出的 kind 一律按 unmapped 计，不在此表里编造映射；有意不对齐的 kind 由 packs/coverage/policy.json 的 fd-open-data-ontology 条目给出理由。",
+  "standards": [
+    {
+      "id": "WorldBank",
+      "label": "World Bank country API",
+      "edition": "v2 (current)",
+      "source_uri": "https://api.worldbank.org/v2/country?format=json",
+      "license": "CC BY 4.0",
+      "verified_at": "2026-12-02T00:00:00Z"
+    },
+    {
+      "id": "DataCommons",
+      "label": "Data Commons",
+      "edition": "current",
+      "source_uri": "https://datacommons.org/browser/country/CHN",
+      "license": "Apache-2.0",
+      "verified_at": "2026-12-02T00:00:00Z"
+    }
+  ],
+  "rules": [
+    {
+      "entity_kind": "country",
+      "standard": "WorldBank",
+      "term_from": "alpha3",
+      "relation": "exact",
+      "confidence": 1.0,
+      "basis": "World Bank country code is the ISO 3166-1 alpha-3 code"
+    },
+    {
+      "entity_kind": "country",
+      "standard": "DataCommons",
+      "term_from": "alpha3",
+      "term_prefix": "country/",
+      "relation": "exact",
+      "confidence": 1.0,
+      "basis": "Data Commons country dcid is country/<ISO 3166-1 alpha-3>"
+    }
+  ]
+}
