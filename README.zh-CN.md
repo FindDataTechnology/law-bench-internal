@@ -1,12 +1,12 @@
 # law-bench · 中文法律合同起草与评测工作台
 
-<!-- deploy-location -->
-> **部署清单不在本仓。** 集群清单在 `fd-infra-deploy/all-services/law-bench/`。
-> 2026-11-21 删除了残留的 `deploy/` —— 它已与部署仓漂移而 ArgoCD 读的始终是部署仓那份。
-
 > **属于 [寻数·识律 Lex 线](https://www.finddatatech.cloud/products/lex)** — 让法律变得可理解——既为从业者，也为公众。
 >
 > [English](README.md) · [简体中文](README.zh-CN.md)
+
+<!-- deploy-location -->
+> **部署清单不在本仓。** 集群清单在 `fd-infra-deploy/all-services/law-bench/`。
+> 2026-11-21 删除了残留的 `deploy/` —— 它已与部署仓漂移而 ArgoCD 读的始终是部署仓那份。
 
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)](pyproject.toml)
 [![PostgreSQL](https://img.shields.io/badge/store-PostgreSQL-336791)](src/settings.py)
