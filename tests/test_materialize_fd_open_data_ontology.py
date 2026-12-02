@@ -1,0 +1,89 @@
+"""materialize_fd_open_data_ontology.py: dry-run purity, idempotency, no cross-kind collision."""
+
+import importlib.util
+from pathlib import Path
+
+import pytest
+
+_ROOT = Path(__file__).resolve().parent.parent
+_SCRIPT = _ROOT / "scripts" / "materialize_fd_open_data_ontology.py"
+_DOMAIN = "fd-open-data-ontology"
+
+
+@pytest.fixture()
+def mod():
+    spec = importlib.util.spec_from_file_location(
+        "materialize_fd_open_data_ontology", _SCRIPT)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def _units(conn, domain):
+    rows = conn.execute(
+        "SELECT kind, count(*) c FROM knowledge_units WHERE namespace=%s "
+        "AND (tags->>'deleted') IS NULL GROUP BY kind", (domain,)).fetchall()
+    return {r["kind"]: r["c"] for r in rows}
+
+
+def _duplicate_external_keys(conn, domain):
+    return conn.execute(
+        "SELECT external_key, count(*) c FROM knowledge_units WHERE namespace=%s "
+        "AND (tags->>'deleted') IS NULL GROUP BY external_key HAVING count(*) > 1",
+        (domain,)).fetchall()
+
+
+def test_build_plan_counts_and_kind_prefixes(mod):
+    built = mod.build_plan()
+    assert built["kinds"] == {
+        "country": 249, "place": 31, "industry": 1699,
+        "concept": 154, "family": 12,
+    }
+    assert len(built["relationships"]) == 154
+
+    keys = {u["external_key"] for u in built["units"]}
+    # The standards collision case: province code `12` and industry code `12`.
+    assert "place:12" in keys and "industry:12" in keys
+    assert "12" not in keys
+    for e in built["relationships"]:
+        assert e["from"] in keys and e["to"] in keys
+
+
+def test_dry_run_writes_nothing(empty_db, mod, capsys):
+    from src.eval.db import close_shared_conn
+    from src.eval.store import ensure_schema
+
+    ensure_schema(db_path=empty_db)
+    try:
+        mod.main(["--dry-run"])
+        assert empty_db.execute("SELECT count(*) c FROM domains").fetchone()["c"] == 0
+        out = capsys.readouterr().out
+        assert "units=2145" in out
+        assert "relationships=154" in out
+        assert "dry_run=True" in out
+    finally:
+        close_shared_conn()
+
+
+def test_materialize_idempotent_and_publishes_without_collision(empty_db, mod):
+    from src.bench import distribution
+    from src.eval.db import close_shared_conn
+    from src.eval.store import ensure_schema
+
+    ensure_schema(db_path=empty_db)
+    try:
+        mod.main([])
+        expected = {"country": 249, "place": 31, "industry": 1699,
+                    "concept": 154, "family": 12, "belongs_to": 154}
+        assert _units(empty_db, _DOMAIN) == expected
+        assert _duplicate_external_keys(empty_db, _DOMAIN) == []
+
+        mod.main([])  # idempotent: same node/edge counts, no duplicates
+        assert _units(empty_db, _DOMAIN) == expected
+        assert _duplicate_external_keys(empty_db, _DOMAIN) == []
+
+        pub = distribution.publish_domain(
+            conn=empty_db, domain_key=_DOMAIN, published_by="test")
+        assert pub["version"] == 1
+    finally:
+        close_shared_conn()

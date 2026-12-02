@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""Materialize the fd-open-data observation domain into 知验台.
+
+Combines two sources into one domain:
+
+* the standards skeleton (ISO 3166 countries, GB/T 4754 industries, GB/T 2260
+  provinces) — the entity instances every fd-open-data measurement is keyed on;
+* the fd-open-data concept/family graph (``data/observatory/fd_observatory.json``)
+  and its ``belongs_to`` edges.
+
+Every external key is prefixed with its kind (``place:12`` vs ``industry:12``)
+because publication identity is the bare ``external_key``: the standards domain
+already lost a publication to two kinds sharing code ``12``. Seeding is
+idempotent (upsert by ``(kind, external_key)``); ``--dry-run`` touches no DB.
+
+Run (needs database_url for a real run):
+    uv run python scripts/materialize_fd_open_data_ontology.py --dry-run
+    uv run python scripts/materialize_fd_open_data_ontology.py --publish
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT))
+
+DATA = REPO_ROOT / "data" / "standard_alignment"
+DEFAULT_PLAN = REPO_ROOT / "data" / "observatory" / "fd_observatory.json"
+
+DEFAULT_DOMAIN = "fd-open-data-ontology"
+OPERATOR = "import:fd-open-data-ontology"
+SOURCE_VERSION = "2026-12-02"
+
+ENTITY_TYPES = ["country", "place", "industry", "concept", "family"]
+RELATIONSHIP_KINDS = ["belongs_to"]
+
+
+def key_of(kind: str, raw: str) -> str:
+    """Kind-prefixed identity; the prefix is what keeps the key space disjoint."""
+    return f"{kind}:{raw}"
+
+
+def _j(path: Path) -> dict:
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def build_plan(
+    domain: str = DEFAULT_DOMAIN,
+    standards_dir: Path = DATA,
+    plan_path: Path = DEFAULT_PLAN,
+) -> dict:
+    """Pure: merge the standards skeleton and the fd-open-data graph.
+
+    Units dedupe by ``(kind, prefixed key)`` (last write wins, matching the
+    upsert). Relationship endpoints are resolved against the merged units and
+    prefixed with the same kind so an edge can never point at a bare code.
+    """
+    iso = _j(Path(standards_dir) / "iso3166_countries.json")
+    gb26 = _j(Path(standards_dir) / "gbt2260_provinces.json")
+    gb47 = _j(Path(standards_dir) / "gbt4754_industries.json")
+    fd = _j(plan_path)
+
+    units: dict[tuple[str, str], dict] = {}
+    raw_kinds: dict[str, set[str]] = {}
+
+    def add(kind: str, raw: str, body: str, source: str, locator: str,
+            attrs: dict | None = None) -> None:
+        raw_kinds.setdefault(raw, set()).add(kind)
+        key = key_of(kind, raw)
+        units[(kind, key)] = {
+            "kind": kind,
+            "external_key": key,
+            "body": body,
+            "attrs": attrs or {},
+            "provenance": {
+                "source": source,
+                "source_version": SOURCE_VERSION,
+                "locator": locator,
+            },
+        }
+
+    for c in iso["countries"]:
+        add("country", c["alpha2"].lower(), c["name"], "ISO-3166-1", c["alpha2"])
+    for p in gb26["provinces"]:
+        add("place", p["code"], p["name"], "GB-T-2260", p["code"])
+    for i in gb47["industries"]:
+        add("industry", i["code"], i["name"], "GB-T-4754", i["code"])
+    for u in fd.get("units", []):
+        add(u["kind"], u["external_key"], u.get("body") or u["external_key"],
+            (u.get("provenance") or {}).get("source", "fd-open-data"),
+            (u.get("provenance") or {}).get("locator", u["external_key"]),
+            u.get("attrs"))
+
+    def resolve(raw: str) -> str:
+        kinds = raw_kinds.get(raw) or set()
+        if len(kinds) != 1:
+            raise ValueError(
+                f"relationship endpoint {raw!r} resolves to {sorted(kinds) or 'no unit'}; "
+                "cannot prefix it unambiguously")
+        return key_of(next(iter(kinds)), raw)
+
+    edges: dict[tuple[str, str, str], dict] = {}
+    for e in fd.get("relationships", []):
+        frm, to = resolve(e["from"]), resolve(e["to"])
+        edges[(frm, e["kind"], to)] = {"from": frm, "kind": e["kind"], "to": to,
+                                       "body": e.get("body") or f"{frm} {e['kind']} {to}"}
+
+    kinds: dict[str, int] = {}
+    for kind, _ in units:
+        kinds[kind] = kinds.get(kind, 0) + 1
+    return {"domain": domain, "units": list(units.values()),
+            "relationships": list(edges.values()), "kinds": kinds}
+
+
+def _ensure_domain(conn, domain: str) -> None:
+    from src.bench import templates, workspaces
+    from src.bench.promotion import SENSITIVITY_LEVELS
+    from src.bench.tiers import TIERS
+
+    if conn.execute("SELECT 1 FROM domains WHERE key=%s", (domain,)).fetchone():
+        return
+    tname = f"{domain}-observer"
+    trow = conn.execute("SELECT version FROM ontology_templates WHERE name=%s "
+                        "ORDER BY version DESC LIMIT 1", (tname,)).fetchone()
+    tver = trow["version"] if trow else templates.create_template(
+        conn, name=tname, schema={
+            "entity_types": ENTITY_TYPES, "concept_structures": {},
+            "relationship_kinds": RELATIONSHIP_KINDS,
+            "tier_vocabulary": list(TIERS),
+            "sensitivity_vocabulary": list(SENSITIVITY_LEVELS),
+            "corpus_declaration": {"source_types": []}, "layer": "observation",
+            "authority": {"kind": "platform"}}, created_by=OPERATOR)["version"]
+    workspaces.instantiate_domain(conn, key=domain, name="fd-open-data 观测",
+        template_name=tname, template_version=tver, created_by=OPERATOR)
+    conn.commit()
+
+
+def _materialize(conn, built: dict, publish: bool) -> dict:
+    from src.bench import authoring, distribution, instance_seeding as isd
+
+    domain = built["domain"]
+    _ensure_domain(conn, domain)
+    plan = isd.seed_plan(
+        authoring.authoring_instance_sources(conn, domain_key=domain), built["units"])
+    for c in plan["conflicts"]:
+        print(f"  CONFLICT {c['key']}: {c['existing_source']!r} vs "
+              f"{c['incoming_source']!r} — skipped, not overwritten")
+    for u in plan["new"] + plan["idempotent"]:
+        authoring.authoring_create_unit(
+            conn, domain_key=domain, kind=u["kind"], external_key=u["external_key"],
+            body=u["body"], operator=OPERATOR, attrs=u.get("attrs"),
+            provenance=u["provenance"])
+    conn.commit()
+
+    edges = 0
+    for e in built["relationships"]:
+        authoring.authoring_create_relationship(
+            conn, domain_key=domain, kind=e["kind"], from_key=e["from"],
+            to_key=e["to"], body=e["body"], operator=OPERATOR)
+        edges += 1
+    conn.commit()
+
+    result = {"new": len(plan["new"]), "idempotent": len(plan["idempotent"]),
+              "conflicts": len(plan["conflicts"]), "edges": edges}
+    if publish:
+        result["publication"] = distribution.publish_domain(
+            conn, domain_key=domain, published_by=OPERATOR)
+    return result
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--domain", default=DEFAULT_DOMAIN)
+    ap.add_argument("--standards-dir", default=str(DATA))
+    ap.add_argument("--plan", default=str(DEFAULT_PLAN))
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--publish", action="store_true",
+                    help="publish a snapshot after materializing (empty layer refused)")
+    args = ap.parse_args(argv)
+
+    built = build_plan(domain=args.domain, standards_dir=args.standards_dir,
+                       plan_path=args.plan)
+    print(f"domain={built['domain']} units={len(built['units'])} "
+          f"kinds={built['kinds']} relationships={len(built['relationships'])}")
+    if args.dry_run:
+        print("dry_run=True (no DB touched)")
+        return 0
+
+    import psycopg
+    from psycopg.rows import dict_row
+
+    from src.eval import db as edb
+    from src.eval.store import ensure_schema
+
+    ensure_schema()
+    conn = psycopg.connect(edb._dsn(), row_factory=dict_row)
+    try:
+        result = _materialize(conn, built, publish=args.publish)
+        print(f"materialized domain={built['domain']} new={result['new']} "
+              f"idempotent={result['idempotent']} conflicts={result['conflicts']} "
+              f"edges={result['edges']}")
+        pub = result.get("publication")
+        if pub:
+            print(f"published v{pub.get('version')} digest {str(pub.get('digest'))[:12]}")
+        return 0
+    finally:
+        conn.close()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
