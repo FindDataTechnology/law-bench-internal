@@ -70,7 +70,7 @@ def test_private_code_stays_private_and_unassigned(mod):
     assert out["unmapped"]["internal.other_metric"]["prefix"] == "internal"
 
 
-def test_unmapped_code_listed_separately_and_strict_fails(mod, capsys):
+def test_unmapped_code_listed_separately_and_strict_fails(mod, capsys, tmp_path):
     plan = _plan(("banking.rate", None), ("weather.temperature", "market_price"))
     out = mod.classify(plan, _confirm(prefix_family={"banking": "finance"}))
     assert out["assigned"] == {"banking.rate": "finance"}
@@ -79,18 +79,14 @@ def test_unmapped_code_listed_separately_and_strict_fails(mod, capsys):
                                 "suggested_family": "market_price"}}
     assert "weather.temperature" not in out["private"]
 
-    out_path = _ROOT / "tests" / "_tmp_family_plan.json"
     import json
-    out_path.write_text(json.dumps(plan), encoding="utf-8")
-    conf_path = _ROOT / "tests" / "_tmp_family_conf.json"
+    plan_path = tmp_path / "plan.json"
+    plan_path.write_text(json.dumps(plan), encoding="utf-8")
+    conf_path = tmp_path / "confirmation.json"
     conf_path.write_text(json.dumps(_confirm(prefix_family={"banking": "finance"})),
                          encoding="utf-8")
-    try:
-        rc = mod.main(["--plan", str(out_path), "--confirmation", str(conf_path),
-                       "--strict"])
-    finally:
-        out_path.unlink()
-        conf_path.unlink()
+    rc = mod.main(["--plan", str(plan_path), "--confirmation", str(conf_path),
+                   "--strict"])
     printed = capsys.readouterr().out
     assert rc == 1
     assert "unmapped=1" in printed
