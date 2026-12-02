@@ -44,11 +44,11 @@ def test_build_plan_counts_and_kind_prefixes(mod):
     built = mod.build_plan()
     assert built["kinds"] == {
         "country": 249, "place": 31, "industry": 1699,
-        "concept": 154, "family": 12,
+        "concept": 154, "family": 12, "source": 14,
     }
-    # 154 indicator->family belongs_to + 31 place->country located_in.
-    assert len(built["relationships"]) == 185
-    assert _relation_kinds(built) == {"belongs_to": 154, "located_in": 31}
+    # 171 indicator->family belongs_to + 31 place->country located_in.
+    assert len(built["relationships"]) == 202
+    assert _relation_kinds(built) == {"belongs_to": 171, "located_in": 31}
 
     keys = {u["external_key"] for u in built["units"]}
     # The standards collision case: province code `12` and industry code `12`.
@@ -93,6 +93,70 @@ def test_closed_gate_rejects_dangling_endpoint_and_unknown_kind(mod):
         mod.assert_relationships_closed(unknown)
 
 
+def test_key_sources_go_from_zero_to_edges(mod, tmp_path):
+    """Task 3.3: without the declarations the domain has 0 source units and 0
+    source edges; with them every key source has at least one edge."""
+    import json
+
+    plan = json.loads((_ROOT / "data" / "observatory" /
+                       "fd_observatory.json").read_text(encoding="utf-8"))
+    before_plan = tmp_path / "no_sources.json"
+    plan.pop("source_declarations")
+    before_plan.write_text(json.dumps(plan), encoding="utf-8")
+
+    before = mod.build_plan(plan_path=before_plan)
+    assert before["kinds"].get("source", 0) == 0
+    assert len(before["relationships"]) == 185
+    source_keys_before = {u["external_key"] for u in before["units"]
+                          if u["kind"] == "source"}
+    assert source_keys_before == set()
+
+    after = mod.build_plan()
+    assert after["kinds"]["source"] == 14
+    assert len(after["relationships"]) == 202
+    source_keys = {u["external_key"] for u in after["units"]
+                   if u["kind"] == "source"}
+    edge_from = {e["from"] for e in after["relationships"]}
+    assert source_keys and source_keys <= edge_from  # every source has an edge
+
+
+def test_source_edges_sampled_are_correct(mod):
+    """Sampled edges: source -> family, kind closed, both endpoints are units."""
+    built = mod.build_plan()
+    keys = {u["external_key"] for u in built["units"]}
+    edges = {(e["from"], e["kind"], e["to"]) for e in built["relationships"]}
+
+    # restaurant-rpi contributes 11 concepts, all in the `restaurant` family.
+    assert ("source:restaurant-rpi", "belongs_to", "family:restaurant") in edges
+    # spb-express spans two families, so it carries two edges.
+    spb = {e for e in edges if e[0] == "source:spb-express"}
+    assert spb == {("source:spb-express", "belongs_to", "family:organization_document"),
+                   ("source:spb-express", "belongs_to", "family:trade_logistics")}
+    for frm, kind, to in edges:
+        if frm.startswith("source:"):
+            assert kind in mod.RELATIONSHIP_KINDS
+            assert frm in keys and to in keys
+
+
+@pytest.mark.parametrize("mutation,match", [
+    (lambda d: d.update(entity_type="dataset"), "not in the closed set"),
+    (lambda d: d.update(relationships=[]), "must have at least one edge"),
+    (lambda d: d["relationships"][0].update(kind="part_of"), "outside the closed set"),
+    (lambda d: d["relationships"][0].update(target="no_such_family"),
+     "cannot prefix it unambiguously"),
+])
+def test_source_gate_rejects_bad_declarations(mod, tmp_path, mutation, match):
+    import json
+
+    plan = json.loads((_ROOT / "data" / "observatory" /
+                       "fd_observatory.json").read_text(encoding="utf-8"))
+    mutation(plan["source_declarations"][0])
+    bad = tmp_path / "bad_sources.json"
+    bad.write_text(json.dumps(plan), encoding="utf-8")
+    with pytest.raises(ValueError, match=match):
+        mod.build_plan(plan_path=bad)
+
+
 def test_dry_run_writes_nothing(empty_db, mod, capsys):
     from src.eval.db import close_shared_conn
     from src.eval.store import ensure_schema
@@ -102,8 +166,8 @@ def test_dry_run_writes_nothing(empty_db, mod, capsys):
         mod.main(["--dry-run"])
         assert empty_db.execute("SELECT count(*) c FROM domains").fetchone()["c"] == 0
         out = capsys.readouterr().out
-        assert "units=2145" in out
-        assert "relationships=185" in out
+        assert "units=2159" in out
+        assert "relationships=202" in out
         assert "dry_run=True" in out
     finally:
         close_shared_conn()
@@ -117,8 +181,8 @@ def test_materialize_idempotent_and_publishes_without_collision(empty_db, mod):
     try:
         mod.main([])
         expected = {"country": 249, "place": 31, "industry": 1699,
-                    "concept": 154, "family": 12,
-                    "belongs_to": 154, "located_in": 31,
+                    "concept": 154, "family": 12, "source": 14,
+                    "belongs_to": 171, "located_in": 31,
                     "standard": 2, "standard-alignment": 498}
         assert _units(empty_db, _DOMAIN) == expected
         assert _duplicate_external_keys(empty_db, _DOMAIN) == []
@@ -133,10 +197,10 @@ def test_materialize_idempotent_and_publishes_without_collision(empty_db, mod):
             "JOIN domains d ON d.id = p.domain_id WHERE d.key = %s "
             "ORDER BY p.version DESC LIMIT 1", (_DOMAIN,)).fetchone()
         assert pub["version"] == 1
-        assert len(pub["manifest"]["relationships"]) == 185 > 0
+        assert len(pub["manifest"]["relationships"]) == 202 > 0
         # Publication identity is the bare external_key: no key may repeat.
         published_keys = [e["external_key"] for e in pub["manifest"]["entities"]]
-        assert len(published_keys) == len(set(published_keys)) == 2145
+        assert len(published_keys) == len(set(published_keys)) == 2159
         assert _units(empty_db, _DOMAIN) == expected
         assert _duplicate_external_keys(empty_db, _DOMAIN) == []
     finally:
@@ -198,7 +262,7 @@ def test_crosswalk_ledger_partitions_every_entity_three_states(empty_db, mod):
         ledger = coverage_view.domain_ledger(
             empty_db, domain=workspaces.get_domain(empty_db, domain_key=_DOMAIN))
         counts = ledger["counts"]
-        assert ledger["total"] == 2145
+        assert ledger["total"] == 2159
         assert counts == {"aligned": 249, "intentionally_unaligned": 12,
                           "unmapped": 1884}
         assert sum(counts.values()) == ledger["total"]
