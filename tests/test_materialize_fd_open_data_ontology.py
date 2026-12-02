@@ -59,11 +59,26 @@ def test_build_plan_counts_and_kind_prefixes(mod):
     for e in built["relationships"]:
         assert e["from"] in keys and e["to"] in keys  # no dangling endpoint
 
+    # Judgement-required relations are candidates, never built edges.
+    candidates = built["proposal_candidates"]
+    assert len(candidates) == 3
+    edges = {(e["from"], e["kind"], e["to"]) for e in built["relationships"]}
+    for c in candidates:
+        assert c["kind"] == "has_sector"
+        assert c["from"] in keys and c["to"] in keys
+        assert c["from"].startswith("organization:")
+        assert c["to"].startswith("industry:")
+        assert 0.0 <= c["confidence"] <= 1.0
+        assert c["evidence"]["from_key"] == c["from"]
+        assert c["evidence"]["to_key"] == c["to"]
+        assert c["evidence"]["basis"]
+        assert (c["from"], c["kind"], c["to"]) not in edges
+
 
 def test_derived_relations_closed_set_and_shape(mod):
     built = mod.build_plan()
     keys = {u["external_key"] for u in built["units"]}
-    assert set(mod.RELATIONSHIP_KINDS) == {"belongs_to", "located_in"}
+    assert set(mod.RELATIONSHIP_KINDS) == {"belongs_to", "located_in", "has_sector"}
     assert {e["kind"] for e in built["relationships"]} <= set(mod.RELATIONSHIP_KINDS)
 
     located = [e for e in built["relationships"] if e["kind"] == "located_in"]
@@ -74,8 +89,8 @@ def test_derived_relations_closed_set_and_shape(mod):
 
     belongs = [e for e in built["relationships"] if e["kind"] == "belongs_to"]
     families = {k for k in keys if k.startswith("family:")}
-    for e in belongs:  # indicator -> family only, family endpoint exists
-        assert e["from"].startswith("concept:") and e["to"] in families
+    for e in belongs:  # indicator/source -> family only, family endpoint exists
+        assert e["from"].startswith(("concept:", "source:")) and e["to"] in families
 
 
 def test_closed_gate_rejects_dangling_endpoint_and_unknown_kind(mod):
@@ -157,21 +172,6 @@ def test_source_gate_rejects_bad_declarations(mod, tmp_path, mutation, match):
     bad.write_text(json.dumps(plan), encoding="utf-8")
     with pytest.raises(ValueError, match=match):
         mod.build_plan(plan_path=bad)
-
-    # Judgement-required relations are candidates, never built edges.
-    candidates = built["proposal_candidates"]
-    assert len(candidates) == 3
-    edges = {(e["from"], e["kind"], e["to"]) for e in built["relationships"]}
-    for c in candidates:
-        assert c["kind"] == "has_sector"
-        assert c["from"] in keys and c["to"] in keys
-        assert c["from"].startswith("organization:")
-        assert c["to"].startswith("industry:")
-        assert 0.0 <= c["confidence"] <= 1.0
-        assert c["evidence"]["from_key"] == c["from"]
-        assert c["evidence"]["to_key"] == c["to"]
-        assert c["evidence"]["basis"]
-        assert (c["from"], c["kind"], c["to"]) not in edges
 
 
 def test_dry_run_writes_nothing(empty_db, mod, capsys):
