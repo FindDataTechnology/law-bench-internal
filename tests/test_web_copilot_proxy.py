@@ -15,6 +15,7 @@ role by sending the header — the proxy overwrites it from the database.
 
 from __future__ import annotations
 
+import json
 import typing
 
 import httpx
@@ -323,6 +324,58 @@ def test_island_carries_the_domain_key(proxy_client, monkeypatch):
     _login(proxy_client, "member-1", _READ_WRITE)
     html = _get_page(proxy_client, f"/d/{DOMAIN_KEY}")
     assert f'data-domain="{DOMAIN_KEY}"' in html
+
+
+def test_copilotkit_envelope_reaches_the_runtime_unchanged(proxy_client, monkeypatch):
+    """ChatKit 的 AG-UI 请求经 /copilotkit 透明转发：envelope 不被拆改。"""
+    monkeypatch.setattr(copilot_routes, "COPILOT_RUNTIME_URL", "http://runtime.test:3111")
+    monkeypatch.setattr(
+        copilot_routes,
+        "_build_client",
+        lambda: httpx.AsyncClient(
+            transport=httpx.MockTransport(_upstream), timeout=copilot_routes._TIMEOUT
+        ),
+    )
+    _RECORDS.clear()
+    _seed_domain(proxy_client.app.dependency_overrides[get_db](), member_subs={"member-1": "expert"})
+    _login(proxy_client, "member-1", _READ_WRITE)
+    envelope = {
+        "method": "agent/run",
+        "params": {"agentId": "copilotkit"},
+        "body": {
+            "threadId": "t-1",
+            "runId": "r-1",
+            "state": {},
+            "messages": [{"id": "m-1", "role": "user", "content": "你好"}],
+            "tools": [],
+            "context": [],
+            "forwardedProps": {},
+        },
+    }
+    resp = proxy_client.post("/copilotkit", json=envelope, headers={"X-Lawbench-Domain": DOMAIN_KEY})
+    assert resp.status_code == 200
+    assert json.loads(_RECORDS["body"]) == envelope
+    assert _RECORDS["url"] == "http://runtime.test:3111/copilotkit"
+
+
+def test_island_defaults_to_copilot_popup(proxy_client, monkeypatch):
+    monkeypatch.setattr(
+        "src.web.templating.COPILOT_RUNTIME_URL", "http://runtime.test:3111"
+    )
+    monkeypatch.setattr("src.web.templating.ASSISTANT_UI", "copilotkit")
+    _seed_domain(proxy_client.app.dependency_overrides[get_db](), member_subs={"member-1": "expert"})
+    _login(proxy_client, "member-1", _READ_WRITE)
+    assert 'data-ui="copilotkit"' in _get_page(proxy_client, f"/d/{DOMAIN_KEY}")
+
+
+def test_island_can_render_chatkit(proxy_client, monkeypatch):
+    monkeypatch.setattr(
+        "src.web.templating.COPILOT_RUNTIME_URL", "http://runtime.test:3111"
+    )
+    monkeypatch.setattr("src.web.templating.ASSISTANT_UI", "chatkit")
+    _seed_domain(proxy_client.app.dependency_overrides[get_db](), member_subs={"member-1": "expert"})
+    _login(proxy_client, "member-1", _READ_WRITE)
+    assert 'data-ui="chatkit"' in _get_page(proxy_client, f"/d/{DOMAIN_KEY}")
 
 
 def test_non_member_page_has_no_island_markup(proxy_client, monkeypatch):
