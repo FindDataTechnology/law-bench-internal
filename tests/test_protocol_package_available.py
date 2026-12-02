@@ -48,7 +48,7 @@ def test_vocabulary_loads_and_has_the_expected_shape():
     from fd_open_data_protocol.vocabulary import load_vocabulary
 
     registry = load_vocabulary()
-    assert len(registry.entity_type_ids()) == 30
+    assert len(registry.entity_type_ids()) == 50
     assert len([e for e in registry.entries.get("relation-type", [])]) == 14
 
 
@@ -66,7 +66,7 @@ def test_importer_builds_a_valid_template_from_the_installed_package():
     assert "installed package" in out.stdout, (
         "the importer fell back to a checkout — in the image there is none"
     )
-    assert "30 entity types" in out.stdout
+    assert "50 entity types" in out.stdout
 
 
 def test_alignment_declaration_ships_in_the_wheel():
