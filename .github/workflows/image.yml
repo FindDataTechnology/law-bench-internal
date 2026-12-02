@@ -93,8 +93,10 @@ jobs:
         run: node copilot-runtime/test/role-filter.test.mjs
 
       # No npm install needed: the AG-UI envelope/SSE seam is plain .mjs.
+      # Node 24 does not recurse into a bare directory argument (MODULE_NOT_FOUND);
+      # name the test file so the gate actually runs.
       - name: Assistant ChatKit transport (AG-UI envelope + SSE frames)
-        run: node --test assistant-ui/test/
+        run: node --test assistant-ui/test/agui-transport.test.mjs
 
   law-template:
     needs: test
