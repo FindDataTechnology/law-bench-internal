@@ -1,12 +1,14 @@
 """materialize_fd_open_data_ontology.py: dry-run purity, idempotency, no cross-kind collision."""
 
 import importlib.util
+import json
 from pathlib import Path
 
 import pytest
 
 _ROOT = Path(__file__).resolve().parent.parent
 _SCRIPT = _ROOT / "scripts" / "materialize_fd_open_data_ontology.py"
+_PLAN = _ROOT / "data" / "observatory" / "fd_observatory.json"
 _DOMAIN = "fd-open-data-ontology"
 
 
@@ -117,6 +119,65 @@ def test_gate_rejects_duplicate_external_key_before_writing(empty_db, mod, dup_k
         assert empty_db.execute("SELECT count(*) c FROM domains").fetchone()["c"] == 0
         assert empty_db.execute(
             "SELECT count(*) c FROM ontology_publications").fetchone()["c"] == 0
+        assert empty_db.execute(
+            "SELECT count(*) c FROM knowledge_units").fetchone()["c"] == 0
+    finally:
+        close_shared_conn()
+
+
+def test_event_types_closed_set_and_sources_declare_one(mod):
+    assert mod.EVENT_TYPES == ["earnings-announcement", "dividend"]
+    built = mod.build_plan()
+    decls = built["event_type_declarations"]
+    # A real event-type source declares a closed type (业绩公告).
+    assert {"source": "eastmoney-disclosure-plan",
+            "event_type": "earnings-announcement",
+            "locator": "fd-industry-data/spiders/eastmoney-disclosure-plan/manifest.yaml"} in decls
+    assert {d["event_type"] for d in decls} <= set(mod.EVENT_TYPES)
+    assert len({d["source"] for d in decls}) == len(decls)
+
+
+def test_each_closed_event_type_is_declarable(mod):
+    for event_type in mod.EVENT_TYPES:
+        mod.assert_event_types_closed([{"source": "some-source",
+                                        "event_type": event_type}])
+
+
+def test_unknown_event_type_rejected(mod):
+    with pytest.raises(ValueError, match="not in the closed event-type set"):
+        mod.assert_event_types_closed([{"source": "x", "event_type": "ipo"}])
+
+
+def test_source_cannot_declare_two_event_types(mod):
+    with pytest.raises(ValueError, match="more than one event type"):
+        mod.assert_event_types_closed([
+            {"source": "x", "event_type": "dividend"},
+            {"source": "x", "event_type": "earnings-announcement"},
+        ])
+
+
+def test_build_plan_rejects_unknown_event_type(tmp_path, mod):
+    plan = json.loads(_PLAN.read_text(encoding="utf-8"))
+    plan["event_type_declarations"].append(
+        {"source": "x", "event_type": "ipo"})
+    bad = tmp_path / "plan.json"
+    bad.write_text(json.dumps(plan), encoding="utf-8")
+    with pytest.raises(ValueError, match="not in the closed event-type set"):
+        mod.build_plan(plan_path=bad)
+
+
+def test_materialize_rejects_unknown_event_type_before_writing(empty_db, mod):
+    from src.eval.db import close_shared_conn
+    from src.eval.store import ensure_schema
+
+    ensure_schema(db_path=empty_db)
+    try:
+        built = mod.build_plan()
+        built["event_type_declarations"].append(
+            {"source": "x", "event_type": "ipo"})
+        with pytest.raises(ValueError, match="not in the closed event-type set"):
+            mod._materialize(empty_db, built, publish=True)
+        assert empty_db.execute("SELECT count(*) c FROM domains").fetchone()["c"] == 0
         assert empty_db.execute(
             "SELECT count(*) c FROM knowledge_units").fetchone()["c"] == 0
     finally:
