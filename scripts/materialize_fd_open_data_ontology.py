@@ -55,6 +55,11 @@ CHINA_COUNTRY_KEY = "country:cn"
 # task 3.3) or an edge outside the closed relation set.
 SOURCE_ENTITY_TYPES = ["source"]
 
+# Closed event-type vocabulary: an event-shaped source (业绩公告 / 分红) declares
+# exactly one of these in the plan's ``event_type_declarations``; the gate below
+# refuses anything else before seeding.
+EVENT_TYPES = ["earnings-announcement", "dividend"]
+
 
 def key_of(kind: str, raw: str) -> str:
     """Kind-prefixed identity; the prefix is what keeps the key space disjoint."""
@@ -82,6 +87,8 @@ def build_plan(
     gb47 = _j(Path(standards_dir) / "gbt4754_industries.json")
     fd = _j(plan_path)
     crosswalk_spec = _j(crosswalk_path)
+    event_declarations = fd.get("event_type_declarations", [])
+    assert_event_types_closed(event_declarations)
 
     units: dict[tuple[str, str], dict] = {}
     raw_kinds: dict[str, set[str]] = {}
@@ -206,8 +213,10 @@ def build_plan(
     built = {"domain": domain, "units": list(units.values()),
              "relationships": list(edges.values()), "kinds": kinds,
              "standards": standards, "alignments": list(alignments.values()),
-             "source_declarations": declarations}
+             "source_declarations": declarations,
+             "event_type_declarations": event_declarations}
     assert_source_declarations(built)
+    assert_event_types_closed(event_declarations)
     assert_unique_external_keys(built)  # fail before any DB write, dry-run included
     assert_relationships_closed(built)
     return built
@@ -290,6 +299,26 @@ def assert_source_declarations(built: dict) -> None:
                     f"source {src!r} edge points at missing unit {e['to']!r}")
 
 
+def assert_event_types_closed(declarations) -> None:
+    """Hard gate: every declared event type is in ``EVENT_TYPES`` and each
+    source declares exactly one. Called from ``build_plan`` (dry-run included)
+    and again before seeding, so an unknown type never reaches the DB."""
+    declared: set[str] = set()
+    for d in declarations:
+        source, event_type = d.get("source"), d.get("event_type")
+        if not source:
+            raise ValueError(f"event-type declaration without a source: {d!r}")
+        if event_type not in EVENT_TYPES:
+            raise ValueError(
+                f"event_type {event_type!r} for source {source!r} is not in "
+                f"the closed event-type set {EVENT_TYPES}")
+        if source in declared:
+            raise ValueError(
+                f"source {source!r} declares more than one event type; an "
+                "event-type source maps to exactly one closed type")
+        declared.add(source)
+
+
 def _ensure_domain(conn, domain: str) -> None:
     from src.bench import templates, workspaces
     from src.bench.promotion import SENSITIVITY_LEVELS
@@ -329,6 +358,7 @@ def _materialize(conn, built: dict, publish: bool) -> dict:
     assert_unique_external_keys(built)  # fail loudly before anything is written
     assert_relationships_closed(built)
     assert_source_declarations(built)
+    assert_event_types_closed(built.get("event_type_declarations", []))
     domain = built["domain"]
     _ensure_domain(conn, domain)
     plan = isd.seed_plan(

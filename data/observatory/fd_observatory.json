@@ -9,6 +9,13 @@
  "relationship_kinds": [
   "belongs_to"
  ],
+ "event_type_declarations": [
+  {
+   "source": "eastmoney-disclosure-plan",
+   "event_type": "earnings-announcement",
+   "locator": "fd-industry-data/spiders/eastmoney-disclosure-plan/manifest.yaml"
+  }
+ ],
  "operator": "ops:fd-open-data",
  "source_declarations": [
   {
