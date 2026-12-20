@@ -22,7 +22,18 @@ from . import templates
 #: Vocabulary keys that may be inherited and extended (never shrunk). The
 #: tier/sensitivity vocabularies are platform-fixed, so inheritance only makes
 #: sense for the domain-extensible ones.
-EXTENSIBLE_KEYS = ("entity_types", "relationship_kinds")
+#:
+#: ``event_types`` joined with change add-ontology-event-units. It inherits
+#: under exactly the same rule as ``entity_types``: the child must name every
+#: inherited term again, which is what makes the *stored* delta reduce to the
+#: effective vocabulary (``authoring._vocabulary`` reads the stored row, not
+#: the merge).
+EXTENSIBLE_KEYS = ("entity_types", "relationship_kinds", "event_types")
+
+#: Extensible keys that may be absent entirely. For these, "both sides empty"
+#: must stay *absent* rather than become ``[]``: the schema refuses an empty
+#: list, and an absent key is the honest statement "this domain has none".
+OPTIONAL_EXTENSIBLE_KEYS = ("event_types",)
 
 
 class InheritanceError(ValueError):
@@ -69,6 +80,10 @@ def merge_schema(parent: dict, child: dict) -> dict:
     ("may add, may override a map entry, may not remove") or when the two sides
     answer to **different authorities**.
 
+    ``event_types`` is the one optional extensible key: when neither side
+    declares it, the merge leaves it out instead of materialising ``[]``, which
+    the schema would reject as an empty closed vocabulary.
+
     The guard is on authority, not on the layer name. Layers rank how *specific*
     a vocabulary is (foundation → industry → domain); authority says who may
     change it. A foundation an industry template inherits from is a normal,
@@ -99,6 +114,8 @@ def merge_schema(parent: dict, child: dict) -> dict:
                 f"{key} may not drop inherited item(s): {', '.join(missing)}"
             )
         merged[key] = pv + [x for x in cv if x not in pv]
+        if key in OPTIONAL_EXTENSIBLE_KEYS and not merged[key]:
+            merged.pop(key, None)
     for key in ("concept_structures", "corpus_declaration"):
         pm = parent.get(key) or {}
         cm = child.get(key) or {}

@@ -189,3 +189,75 @@ def test_list_shadows_and_never_duplicates(conn):
     assert len(listed) == 2, "shadowed duplicate must collapse to one row"
     assert by_key[("entity", "party")]["body"] == "子"
     assert by_key[("relationship", "cites")]["namespace"] == root["path"]
+
+
+# ── event_types inheritance (change add-ontology-event-units) ───────────────
+
+
+def _event_schema(**over) -> dict:
+    base = {
+        "entity_types": ["event", "organization"],
+        "concept_structures": {"event": ["event_type", "occurred_at"]},
+        "relationship_kinds": ["actor_of", "affects"],
+        "tier_vocabulary": list(TIERS),
+        "sensitivity_vocabulary": list(SENSITIVITY_LEVELS),
+        "corpus_declaration": {"source_types": ["api"]},
+        "event_types": ["dividend"],
+    }
+    base.update(over)
+    return base
+
+
+def test_child_extends_the_event_vocabulary(conn):
+    templates.create_template(conn, name="ev-parent", schema=_event_schema(), created_by="t")
+    child = _event_schema(
+        event_types=["dividend", "earnings-announcement"],
+        extends={"name": "ev-parent", "version": 1},
+    )
+    effective = inheritance.resolve_template_schema(conn, child)
+    assert effective["event_types"] == ["dividend", "earnings-announcement"], (
+        "the effective vocabulary is parent ∪ child, parent order first"
+    )
+
+
+def test_child_may_not_drop_an_inherited_event_type(conn):
+    templates.create_template(conn, name="ev-parent", schema=_event_schema(), created_by="t")
+    child = _event_schema(
+        event_types=["merger"],
+        extends={"name": "ev-parent", "version": 1},
+    )
+    with pytest.raises(inheritance.InheritanceError, match="may not drop"):
+        inheritance.resolve_template_schema(conn, child)
+
+
+def test_child_cannot_lean_on_the_parents_event_vocabulary(conn):
+    # The child must name every inherited term again: `authoring._vocabulary`
+    # reads the *stored* delta row, so a silently-inherited event_types would
+    # vanish at write-gate time.
+    templates.create_template(conn, name="ev-parent", schema=_event_schema(), created_by="t")
+    child = _event_schema(extends={"name": "ev-parent", "version": 1})
+    child.pop("event_types")
+    with pytest.raises(inheritance.InheritanceError, match="may not drop.*dividend"):
+        inheritance.resolve_template_schema(conn, child)
+
+
+def test_absent_event_vocabulary_stays_absent_and_validates(conn):
+    # Neither side declares events: the merge must not materialise `[]`, which
+    # the schema refuses as an empty closed vocabulary.
+    templates.create_template(conn, name="no-events", schema=_schema(), created_by="t")
+    child = _schema(extends={"name": "no-events", "version": 1})
+    effective = inheritance.resolve_template_schema(conn, child)
+    assert "event_types" not in effective
+    assert inheritance.validate_effective(conn, child) == []
+
+
+def test_event_vocabulary_from_a_child_is_validated(conn):
+    # 重词必须被拒：event_types 与 entity_types 同名时，合并后的模板校验要点名。
+    templates.create_template(conn, name="ev-base", schema=_schema(), created_by="t")
+    child = _event_schema(
+        entity_types=["clause", "event", "dividend"],
+        relationship_kinds=["cites_law", "actor_of", "affects"],
+        extends={"name": "ev-base", "version": 1},
+    )
+    problems = inheritance.validate_effective(conn, child)
+    assert any("dividend" in p for p in problems), problems

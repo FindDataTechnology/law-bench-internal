@@ -59,7 +59,18 @@ _LIST_KEYS = (
     "relationship_kinds",
     "tier_vocabulary",
     "sensitivity_vocabulary",
+    # Optional (change add-ontology-event-units): a template that carries
+    # events names the closed vocabulary of *what happened* here. Absent means
+    # "this domain declares no events" — an empty list is refused like every
+    # other vocabulary, because an empty closed set can never admit a write.
+    "event_types",
 )
+
+#: The entity type that makes a template event-aware (change
+#: add-ontology-event-units). ``event_types`` is only meaningful next to it:
+#: a vocabulary of event names in a template that cannot hold an event would
+#: pass validation and then never match a unit.
+EVENT_ENTITY_TYPE = "event"
 
 
 def _decode_jsonb(val: Any) -> Any:
@@ -258,13 +269,73 @@ def validate_layer_declarations(schema: dict) -> list[str]:
     return problems
 
 
+def validate_event_types(schema: dict) -> list[str]:
+    """``event_types`` placement and disjointness (pure, no connection).
+
+    The key itself is optional: a template that declares no events is a
+    complete template. What is *not* optional is that a declared event
+    vocabulary is usable:
+
+    - ``entity_types`` must contain ``event`` — otherwise the vocabulary types
+      units the template cannot hold;
+    - no word may be both an event type and an entity type / relationship kind
+      — the same word would mean two different things depending on which gate
+      reads it, and ``kind=event`` writes would silently pass a relationship
+      gate.
+
+    Shape (non-empty list of strings) is checked by the ``_LIST_KEYS`` loop in
+    :func:`validate_template_schema`; this function adds what that loop cannot
+    see.
+    """
+    if not isinstance(schema, dict) or "event_types" not in schema:
+        return []
+    problems: list[str] = []
+
+    entities = schema.get("entity_types")
+    relations = schema.get("relationship_kinds")
+    declared = schema.get("event_types")
+
+    entity_words = (
+        [x for x in entities if isinstance(x, str)] if isinstance(entities, list) else []
+    )
+    relation_words = (
+        [x for x in relations if isinstance(x, str)]
+        if isinstance(relations, list)
+        else []
+    )
+    if isinstance(entities, list) and EVENT_ENTITY_TYPE not in entity_words:
+        problems.append(
+            f"event_types may only be declared when entity_types contains "
+            f"{EVENT_ENTITY_TYPE!r} (an event vocabulary in a template that "
+            f"cannot hold {EVENT_ENTITY_TYPE!r} units)"
+        )
+
+    if not isinstance(declared, list):
+        return problems
+    event_words = [x for x in declared if isinstance(x, str)]
+    for label, other in (
+        ("entity_types", entity_words),
+        ("relationship_kinds", relation_words),
+    ):
+        clashes = sorted(set(event_words) & set(other))
+        if clashes:
+            problems.append(
+                f"event_types also declared in {label} (an event type is "
+                f"neither an entity type nor a relationship kind): "
+                f"{', '.join(clashes)}"
+            )
+    return problems
+
+
 def validate_template_schema(schema: dict) -> list[str]:
     """Return the list of structural problems; an empty list means valid.
 
     Checks the required keys, the shape of the four controlled vocabularies and
     the two declaration objects, and equality of the tier/sensitivity
-    vocabularies with the kernel's canonical tuples. This is a pure function:
-    it needs no connection.
+    vocabularies with the kernel's canonical tuples. The optional
+    ``event_types`` vocabulary is shape-checked here and placed by
+    :func:`validate_event_types`. This is a pure function: it needs no
+    connection.
     """
     problems: list[str] = []
     if not isinstance(schema, dict):
@@ -306,6 +377,7 @@ def validate_template_schema(schema: dict) -> list[str]:
                 f"{list(SENSITIVITY_LEVELS)}"
             )
     problems.extend(validate_layer_declarations(schema))
+    problems.extend(validate_event_types(schema))
     return problems
 
 

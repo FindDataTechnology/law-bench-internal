@@ -273,3 +273,28 @@ def test_role_relationship_alone_is_fine():
     assert templates.validate_template_schema(
         schema(entity_types=["organization"], relationship_kinds=["sells_to", "supplies"])
     ) == []
+
+
+# ------------------------------------------------- event vocabulary (add-ontology-event-units)
+
+
+def test_event_vocabulary_stays_a_separate_key_from_types_and_relations():
+    """An event type is a word for *what happened*, so it must not be folded
+    into entity_types / relationship_kinds — those are what make the same word
+    mean two things depending on which gate reads it."""
+    event_schema = schema(
+        entity_types=["organization", "event"],
+        relationship_kinds=["part_of", "actor_of", "affects"],
+        event_types=["earnings-announcement", "dividend"],
+    )
+    assert templates.validate_template_schema(event_schema) == []
+    assert "earnings-announcement" not in event_schema["entity_types"]
+    assert "earnings-announcement" not in event_schema["relationship_kinds"]
+
+
+def test_event_vocabulary_without_event_entity_type_is_refused_with_the_reason():
+    problems = templates.validate_template_schema(
+        schema(event_types=["earnings-announcement"])
+    )
+    assert problems, "a template that cannot hold events must not declare an event vocabulary"
+    assert any(templates.EVENT_ENTITY_TYPE in p for p in problems), problems

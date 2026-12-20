@@ -341,3 +341,73 @@ def test_domain_anchored_to_v2_stays_v2_after_template_reaches_v3(db_conn):
     anchored_row = templates.get_template_by_id(db_conn, template_id=domain["template_id"])
     assert anchored_row["version"] == 2
     assert anchored_row["schema"] == v2["schema"]  # v2 content intact, not retroactively v3
+
+
+# ------------------------------------------------- event_types (add-ontology-event-units)
+#
+# An event vocabulary is a closed set of *what happened* in this domain. It is
+# optional, but a declared one must be usable: the template has to be able to
+# hold `event` units, and no word may do double duty as an entity type or a
+# relationship kind.
+
+
+def test_event_types_are_optional():
+    # A template that declares no events is a complete template; the key must
+    # not creep into the required set.
+    assert "event_types" not in templates.REQUIRED_SCHEMA_KEYS
+    assert templates.validate_template_schema(valid_schema()) == []
+
+
+def _event_schema(**over) -> dict:
+    base = valid_schema()
+    base.update(
+        entity_types=["organization", "event"],
+        relationship_kinds=["part_of", "actor_of", "affects"],
+        event_types=["earnings-announcement", "dividend"],
+    )
+    base.update(over)
+    return base
+
+
+def test_event_vocabulary_alongside_the_event_entity_type_is_fine():
+    assert templates.validate_template_schema(_event_schema()) == []
+
+
+def test_event_types_without_the_event_entity_type_is_rejected():
+    problems = templates.validate_template_schema(
+        _event_schema(entity_types=["organization"])
+    )
+    assert problems
+    assert any("event_types" in p and "event" in p for p in problems), problems
+
+
+def test_event_type_may_not_repeat_an_entity_type():
+    problems = templates.validate_template_schema(
+        _event_schema(entity_types=["organization", "event", "dividend"])
+    )
+    assert problems
+    joined = "; ".join(problems)
+    assert "dividend" in joined and "entity_types" in joined
+
+
+def test_event_type_may_not_repeat_a_relationship_kind():
+    problems = templates.validate_template_schema(
+        _event_schema(relationship_kinds=["part_of", "actor_of", "affects", "dividend"])
+    )
+    assert problems
+    joined = "; ".join(problems)
+    assert "dividend" in joined and "relationship_kinds" in joined
+
+
+@pytest.mark.parametrize("bad", [[], "dividend", ["dividend", 7], None])
+def test_event_types_shape_is_checked_like_every_vocabulary(bad):
+    problems = templates.validate_template_schema(_event_schema(event_types=bad))
+    assert any("event_types" in p for p in problems), problems
+
+
+def test_event_words_do_not_leak_into_the_other_vocabularies():
+    schema = _event_schema()
+    problems = templates.validate_template_schema(schema)
+    assert problems == []
+    assert "dividend" not in schema["entity_types"]
+    assert "dividend" not in schema["relationship_kinds"]
