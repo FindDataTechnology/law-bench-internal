@@ -12,7 +12,17 @@
  "event_type_declarations": [
   {
    "source": "eastmoney-disclosure-plan",
-   "event_type": "earnings-announcement",
+   "event_type": "disclosure-appointment",
+   "locator": "fd-industry-data/spiders/eastmoney-disclosure-plan/manifest.yaml"
+  },
+  {
+   "source": "eastmoney-disclosure-plan",
+   "event_type": "disclosure-change",
+   "locator": "fd-industry-data/spiders/eastmoney-disclosure-plan/manifest.yaml"
+  },
+  {
+   "source": "eastmoney-disclosure-plan",
+   "event_type": "disclosure-actual",
    "locator": "fd-industry-data/spiders/eastmoney-disclosure-plan/manifest.yaml"
   }
  ],
@@ -4257,5 +4267,404 @@
    "to": "industry_assets",
    "body": "space.planetary_k_index belongs_to industry_assets"
   }
- ]
+ ],
+ "event_types": [
+  "disclosure-appointment",
+  "disclosure-change",
+  "disclosure-actual"
+ ],
+ "disclosure_calendar": {
+  "_note": "eastmoney-disclosure-plan（东财定期报告预约披露日历）真实快照行：银行宇宙 42 家中 601398/600036/601288/000001 四家、首约日 >= 2025-01-01 的全量 32 行（端点与字段见 fd-industry-data/spiders/eastmoney-disclosure-plan/README.md；2026-12-20 实取）。物化时每行按 first_appoint_date / change_date / actual_publish_date 映射为 kind=event 单元。",
+  "source": "eastmoney-disclosure-plan",
+  "locator": "fd-industry-data/spiders/eastmoney-disclosure-plan/manifest.yaml",
+  "endpoint": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_PUBLIC_BS_APPOIN",
+  "fetched_at": "2026-12-20T12:20:09+00:00",
+  "row_count": 32,
+  "rows": [
+   {
+    "stock_code": "000001",
+    "stock_name": "平安银行",
+    "report_type": "一季报",
+    "fiscal_year": 2026,
+    "first_appoint_date": "2026-04-25",
+    "change_date": null,
+    "actual_publish_date": "2026-04-25",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "000001",
+    "stock_name": "平安银行",
+    "report_type": "三季报",
+    "fiscal_year": 2026,
+    "first_appoint_date": "2026-10-24",
+    "change_date": null,
+    "actual_publish_date": "2026-10-24",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "000001",
+    "stock_name": "平安银行",
+    "report_type": "半年报",
+    "fiscal_year": 2026,
+    "first_appoint_date": "2026-08-15",
+    "change_date": null,
+    "actual_publish_date": "2026-08-15",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "000001",
+    "stock_name": "平安银行",
+    "report_type": "一季报",
+    "fiscal_year": 2025,
+    "first_appoint_date": "2025-04-19",
+    "change_date": null,
+    "actual_publish_date": "2025-04-19",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "000001",
+    "stock_name": "平安银行",
+    "report_type": "三季报",
+    "fiscal_year": 2025,
+    "first_appoint_date": "2025-10-25",
+    "change_date": null,
+    "actual_publish_date": "2025-10-25",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "000001",
+    "stock_name": "平安银行",
+    "report_type": "半年报",
+    "fiscal_year": 2025,
+    "first_appoint_date": "2025-08-23",
+    "change_date": null,
+    "actual_publish_date": "2025-08-23",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "000001",
+    "stock_name": "平安银行",
+    "report_type": "年报",
+    "fiscal_year": 2025,
+    "first_appoint_date": "2026-03-21",
+    "change_date": null,
+    "actual_publish_date": "2026-03-21",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "000001",
+    "stock_name": "平安银行",
+    "report_type": "年报",
+    "fiscal_year": 2024,
+    "first_appoint_date": "2025-03-15",
+    "change_date": null,
+    "actual_publish_date": "2025-03-15",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "600036",
+    "stock_name": "招商银行",
+    "report_type": "一季报",
+    "fiscal_year": 2026,
+    "first_appoint_date": "2026-04-29",
+    "change_date": null,
+    "actual_publish_date": "2026-04-29",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "600036",
+    "stock_name": "招商银行",
+    "report_type": "三季报",
+    "fiscal_year": 2026,
+    "first_appoint_date": "2026-10-31",
+    "change_date": null,
+    "actual_publish_date": "2026-10-31",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "600036",
+    "stock_name": "招商银行",
+    "report_type": "半年报",
+    "fiscal_year": 2026,
+    "first_appoint_date": "2026-08-29",
+    "change_date": null,
+    "actual_publish_date": "2026-08-29",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "600036",
+    "stock_name": "招商银行",
+    "report_type": "一季报",
+    "fiscal_year": 2025,
+    "first_appoint_date": "2025-04-30",
+    "change_date": null,
+    "actual_publish_date": "2025-04-30",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "600036",
+    "stock_name": "招商银行",
+    "report_type": "三季报",
+    "fiscal_year": 2025,
+    "first_appoint_date": "2025-10-30",
+    "change_date": null,
+    "actual_publish_date": "2025-10-30",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "600036",
+    "stock_name": "招商银行",
+    "report_type": "半年报",
+    "fiscal_year": 2025,
+    "first_appoint_date": "2025-08-30",
+    "change_date": null,
+    "actual_publish_date": "2025-08-30",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "600036",
+    "stock_name": "招商银行",
+    "report_type": "年报",
+    "fiscal_year": 2025,
+    "first_appoint_date": "2026-03-28",
+    "change_date": null,
+    "actual_publish_date": "2026-03-28",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "600036",
+    "stock_name": "招商银行",
+    "report_type": "年报",
+    "fiscal_year": 2024,
+    "first_appoint_date": "2025-03-26",
+    "change_date": null,
+    "actual_publish_date": "2025-03-26",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "601288",
+    "stock_name": "农业银行",
+    "report_type": "一季报",
+    "fiscal_year": 2026,
+    "first_appoint_date": "2026-04-30",
+    "change_date": null,
+    "actual_publish_date": "2026-04-30",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "601288",
+    "stock_name": "农业银行",
+    "report_type": "三季报",
+    "fiscal_year": 2026,
+    "first_appoint_date": "2026-10-31",
+    "change_date": null,
+    "actual_publish_date": "2026-10-31",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "601288",
+    "stock_name": "农业银行",
+    "report_type": "半年报",
+    "fiscal_year": 2026,
+    "first_appoint_date": "2026-08-29",
+    "change_date": null,
+    "actual_publish_date": "2026-08-29",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "601288",
+    "stock_name": "农业银行",
+    "report_type": "一季报",
+    "fiscal_year": 2025,
+    "first_appoint_date": "2025-04-30",
+    "change_date": null,
+    "actual_publish_date": "2025-04-30",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "601288",
+    "stock_name": "农业银行",
+    "report_type": "三季报",
+    "fiscal_year": 2025,
+    "first_appoint_date": "2025-10-31",
+    "change_date": null,
+    "actual_publish_date": "2025-10-31",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "601288",
+    "stock_name": "农业银行",
+    "report_type": "半年报",
+    "fiscal_year": 2025,
+    "first_appoint_date": "2025-08-30",
+    "change_date": null,
+    "actual_publish_date": "2025-08-30",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "601288",
+    "stock_name": "农业银行",
+    "report_type": "年报",
+    "fiscal_year": 2025,
+    "first_appoint_date": "2026-03-31",
+    "change_date": null,
+    "actual_publish_date": "2026-03-31",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "601288",
+    "stock_name": "农业银行",
+    "report_type": "年报",
+    "fiscal_year": 2024,
+    "first_appoint_date": "2025-03-29",
+    "change_date": null,
+    "actual_publish_date": "2025-03-29",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "601398",
+    "stock_name": "工商银行",
+    "report_type": "一季报",
+    "fiscal_year": 2026,
+    "first_appoint_date": "2026-04-30",
+    "change_date": null,
+    "actual_publish_date": "2026-04-30",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "601398",
+    "stock_name": "工商银行",
+    "report_type": "三季报",
+    "fiscal_year": 2026,
+    "first_appoint_date": "2026-10-31",
+    "change_date": null,
+    "actual_publish_date": "2026-10-31",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "601398",
+    "stock_name": "工商银行",
+    "report_type": "半年报",
+    "fiscal_year": 2026,
+    "first_appoint_date": "2026-08-29",
+    "change_date": null,
+    "actual_publish_date": "2026-08-29",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "601398",
+    "stock_name": "工商银行",
+    "report_type": "一季报",
+    "fiscal_year": 2025,
+    "first_appoint_date": "2025-04-30",
+    "change_date": null,
+    "actual_publish_date": "2025-04-30",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "601398",
+    "stock_name": "工商银行",
+    "report_type": "三季报",
+    "fiscal_year": 2025,
+    "first_appoint_date": "2025-10-31",
+    "change_date": null,
+    "actual_publish_date": "2025-10-31",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "601398",
+    "stock_name": "工商银行",
+    "report_type": "半年报",
+    "fiscal_year": 2025,
+    "first_appoint_date": "2025-08-30",
+    "change_date": null,
+    "actual_publish_date": "2025-08-30",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "601398",
+    "stock_name": "工商银行",
+    "report_type": "年报",
+    "fiscal_year": 2025,
+    "first_appoint_date": "2026-03-31",
+    "change_date": "2026-03-28",
+    "actual_publish_date": "2026-03-28",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   },
+   {
+    "stock_code": "601398",
+    "stock_name": "工商银行",
+    "report_type": "年报",
+    "fiscal_year": 2024,
+    "first_appoint_date": "2025-03-28",
+    "change_date": "2025-03-29",
+    "actual_publish_date": "2025-03-29",
+    "plan_status": "已披露",
+    "source": "eastmoney-disclosure-plan",
+    "scraped_at": "2026-12-20T12:20:09+00:00"
+   }
+  ]
+ }
 }

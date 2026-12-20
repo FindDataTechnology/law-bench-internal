@@ -132,3 +132,43 @@ finance 域（kind=`instrument`，键 `<type>:<code>`——143 个代码在 stoc
 
 重建：`export_sql` 见 `instruments.json` 的 `_provenance`；然后
 `python scripts/seed_finance_instruments.py --domain finance [--dry-run]`。
+
+## 事件层（change add-ontology-event-units，2026-12-20）
+
+事件是普通知识单元（`kind="event"`），与实体走同一存储/发布/消费链路，只是多了内容契约：
+
+- **契约**：`attrs.event_type`（闭集内）、`attrs.occurred_at`（必填 ISO-8601，日期可到日粒度）、
+  `attrs.ends_at`（可选，不得早于 `occurred_at`）、`attrs.payload`（可选，若在必为 dict）；
+  `external_key` 前缀必须是 `event:<event_type>:`。
+- **闭集 `event_types`**：写在模板 schema 的 `event_types`（仅当 `entity_types` 含 `event` 时可声明，
+  非空 list[str]，与 entity_types/relationship_kinds 不相交）。子模板经 `inheritance.EXTENSIBLE_KEYS`
+  只增不删地合并父模板词表。物化脚本不保留本地闭集常量：`build_plan` 读计划声明的 `event_types`，
+  `_materialize` 在写库前重读已锚定域模板的 `event_types`（`events.event_types`）再判闸——
+  模板词表变了闸就跟着变。
+- **写闸**：`src/bench/events.py::validate_event` 校验契约与闭集（越界返回 `VOCAB_OUT_OF_SET`
+  并列出允许值；模板无 `event_types` 点名拒绝）。三个写入口（`authoring_create_unit`、
+  `authoring_create_units` 批前、`authoring_update_unit`）与提案确认落库（`proposals` 的 event
+  非关系 lane，透传 `evidence.attrs`）都必须过这道闸，非法写入在落库前拒绝、不留行。
+- **参与者关系**：`actor_of`（主体 → 事件，如 `organization:bank-601398` → event）与
+  `affects`（事件 → 受影响实体，如 event → `stock:601398`）；两者都在模板 `relationship_kinds`
+  闭集内（foundation-v2 已声明），与普通关系一样发布、可遍历。
+- **manifest 形态**：事件与实体/关系同处 shape_version=2 的 manifest；顶层键集固定
+  （`domain/template_name/template_version/entity_types/relationship_kinds/entities/relationships`），
+  `shape_version` 存在发布行旁、不进 manifest；`entity_types` 含 `event` 时事件条目按 kind 被
+  wire `list_entities(kind="event")` 过滤出来，attrs 原样透传。不含事件的域 digest 算法不变。
+- **首个真域物化**：`fd-open-data-ontology` 的模板词表含
+  `event = disclosure-appointment / disclosure-change / disclosure-actual`。计划
+  `data/observatory/fd_observatory.json` 的 `disclosure_calendar` 存有同级源
+  `fd-industry-data/spiders/eastmoney-disclosure-plan` 的 32 行真实快照（4 家银行、首约日
+  ≥ 2025-01-01）；`scripts/materialize_fd_open_data_ontology.py` 按日期里程碑幂等物化 66 条 event
+  （每行预约 + 可选变更 + 可选实际披露），并建 66 条 `affects`（event→stock）与 66 条
+  `actor_of`（organization→event），另建 4 个 stock 与 4 个 bank organization 端点。
+- **真数据可追溯示例**：工商银行 601398 FY2025 年报（源行 `first_appoint_date=2026-03-31`、
+  `change_date=2026-03-28`、`actual_publish_date=2026-03-28`、`plan_status=已披露`）物化为
+  `event:disclosure-actual:601398:2025:annual`（occurred_at 2026-03-28，payload 保留整行源字段）、
+  `event:disclosure-change:601398:2025:annual` 与
+  `event:disclosure-appointment:601398:2025:annual`；前者有
+  `stock:601398 <-affects- event` 与 `organization:bank-601398 -actor_of-> event`。
+- **验证**：`.venv/bin/python -m pytest tests/test_materialize_fd_open_data_ontology.py tests/test_materialize_events.py -q`
+  在一次性库（`empty_db`）上覆盖：闭集来自模板、事件条数=源里程碑数、`actor_of`/`affects` 端点可解析、
+  重复灌入不新增行、发布 manifest shape_version=2/header 键集不变、wire `kind="event"` 投影非空。

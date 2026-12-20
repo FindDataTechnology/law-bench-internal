@@ -46,11 +46,14 @@ def test_build_plan_counts_and_kind_prefixes(mod):
     built = mod.build_plan()
     assert built["kinds"] == {
         "country": 249, "place": 31, "industry": 1699,
-        "concept": 154, "family": 12, "source": 14, "organization": 3,
+        "concept": 154, "family": 12, "source": 14, "organization": 7,
+        "stock": 4, "event": 66,
     }
-    # 171 indicator->family belongs_to + 31 place->country located_in.
-    assert len(built["relationships"]) == 202
-    assert _relation_kinds(built) == {"belongs_to": 171, "located_in": 31}
+    # 171 indicator->family belongs_to + 31 place->country located_in
+    # + 66 event->stock affects + 66 organization->event actor_of.
+    assert len(built["relationships"]) == 334
+    assert _relation_kinds(built) == {
+        "belongs_to": 171, "located_in": 31, "affects": 66, "actor_of": 66}
 
     keys = {u["external_key"] for u in built["units"]}
     # The standards collision case: province code `12` and industry code `12`.
@@ -78,7 +81,8 @@ def test_build_plan_counts_and_kind_prefixes(mod):
 def test_derived_relations_closed_set_and_shape(mod):
     built = mod.build_plan()
     keys = {u["external_key"] for u in built["units"]}
-    assert set(mod.RELATIONSHIP_KINDS) == {"belongs_to", "located_in", "has_sector"}
+    assert set(mod.RELATIONSHIP_KINDS) == {
+        "belongs_to", "located_in", "has_sector", "actor_of", "affects"}
     assert {e["kind"] for e in built["relationships"]} <= set(mod.RELATIONSHIP_KINDS)
 
     located = [e for e in built["relationships"] if e["kind"] == "located_in"]
@@ -123,14 +127,14 @@ def test_key_sources_go_from_zero_to_edges(mod, tmp_path):
 
     before = mod.build_plan(plan_path=before_plan)
     assert before["kinds"].get("source", 0) == 0
-    assert len(before["relationships"]) == 185
+    assert len(before["relationships"]) == 317
     source_keys_before = {u["external_key"] for u in before["units"]
                           if u["kind"] == "source"}
     assert source_keys_before == set()
 
     after = mod.build_plan()
     assert after["kinds"]["source"] == 14
-    assert len(after["relationships"]) == 202
+    assert len(after["relationships"]) == 334
     source_keys = {u["external_key"] for u in after["units"]
                    if u["kind"] == "source"}
     edge_from = {e["from"] for e in after["relationships"]}
@@ -183,8 +187,8 @@ def test_dry_run_writes_nothing(empty_db, mod, capsys):
         mod.main(["--dry-run"])
         assert empty_db.execute("SELECT count(*) c FROM domains").fetchone()["c"] == 0
         out = capsys.readouterr().out
-        assert "units=2162" in out
-        assert "relationships=202" in out
+        assert "units=2236" in out
+        assert "relationships=334" in out
         assert "proposals=3" in out
         assert "dry_run=True" in out
     finally:
@@ -223,6 +227,8 @@ def test_reanchors_template_that_predates_new_kinds(empty_db, mod):
         assert set(mod.ENTITY_TYPES) <= set(latest["schema"]["entity_types"])
         assert set(mod.RELATIONSHIP_KINDS) <= set(
             latest["schema"]["relationship_kinds"])
+        assert latest["schema"]["event_types"] == json.loads(
+            _PLAN.read_text(encoding="utf-8"))["event_types"]
 
         mod._ensure_domain(empty_db, _DOMAIN)  # idempotent: no second bump
         assert templates.get_template(empty_db, name=name)["version"] \
@@ -239,8 +245,10 @@ def test_materialize_idempotent_and_publishes_without_collision(empty_db, mod):
     try:
         mod.main([])
         expected = {"country": 249, "place": 31, "industry": 1699,
-                    "concept": 154, "family": 12, "source": 14, "organization": 3,
+                    "concept": 154, "family": 12, "source": 14, "organization": 7,
+                    "stock": 4, "event": 66,
                     "belongs_to": 171, "located_in": 31,
+                    "affects": 66, "actor_of": 66,
                     "standard": 2, "standard-alignment": 498}
         assert _units(empty_db, _DOMAIN) == expected
         assert _duplicate_external_keys(empty_db, _DOMAIN) == []
@@ -255,10 +263,10 @@ def test_materialize_idempotent_and_publishes_without_collision(empty_db, mod):
             "JOIN domains d ON d.id = p.domain_id WHERE d.key = %s "
             "ORDER BY p.version DESC LIMIT 1", (_DOMAIN,)).fetchone()
         assert pub["version"] == 1
-        assert len(pub["manifest"]["relationships"]) == 202 > 0
+        assert len(pub["manifest"]["relationships"]) == 334 > 0
         # Publication identity is the bare external_key: no key may repeat.
         published_keys = [e["external_key"] for e in pub["manifest"]["entities"]]
-        assert len(published_keys) == len(set(published_keys)) == 2162
+        assert len(published_keys) == len(set(published_keys)) == 2236
         assert _units(empty_db, _DOMAIN) == expected
         assert _duplicate_external_keys(empty_db, _DOMAIN) == []
     finally:
@@ -320,9 +328,9 @@ def test_crosswalk_ledger_partitions_every_entity_three_states(empty_db, mod):
         ledger = coverage_view.domain_ledger(
             empty_db, domain=workspaces.get_domain(empty_db, domain_key=_DOMAIN))
         counts = ledger["counts"]
-        assert ledger["total"] == 2162
+        assert ledger["total"] == 2236
         assert counts == {"aligned": 249, "intentionally_unaligned": 12,
-                          "unmapped": 1901}
+                          "unmapped": 1975}
         assert sum(counts.values()) == ledger["total"]
 
         # Deterministically derivable country -> aligned.
@@ -335,6 +343,7 @@ def test_crosswalk_ledger_partitions_every_entity_three_states(empty_db, mod):
         # Unmapped is the default for everything without a deterministic rule.
         assert "concept:emission.co2" in ledger["unmapped"]
         assert "industry:A" in ledger["unmapped"]
+        assert "event:disclosure-actual:601398:2025:annual" in ledger["unmapped"]
 
         # Exactly once, in exactly one state.
         seen = (ledger["aligned"]
@@ -379,35 +388,47 @@ def test_materialize_emits_pending_proposals_not_live_edges(empty_db, mod, capsy
         close_shared_conn()
 
 
-def test_event_types_closed_set_and_sources_declare_one(mod):
-    assert mod.EVENT_TYPES == ["earnings-announcement", "dividend"]
+def test_event_types_come_from_plan_declaration_not_a_local_constant(mod):
+    # The closed vocabulary is not declared in the script (change
+    # add-ontology-event-units task 3.1): it comes from the template event_types,
+    # which materialization seeds from the plan's declared closure.
+    assert "EVENT_TYPES" not in _SCRIPT.read_text(encoding="utf-8")
     built = mod.build_plan()
+    assert built["event_types"] == [
+        "disclosure-appointment", "disclosure-change", "disclosure-actual"]
     decls = built["event_type_declarations"]
-    # A real event-type source declares a closed type (业绩公告).
-    assert {"source": "eastmoney-disclosure-plan",
-            "event_type": "earnings-announcement",
-            "locator": "fd-industry-data/spiders/eastmoney-disclosure-plan/manifest.yaml"} in decls
-    assert {d["event_type"] for d in decls} <= set(mod.EVENT_TYPES)
-    assert len({d["source"] for d in decls}) == len(decls)
+    assert {(d["source"], d["event_type"]) for d in decls} == {
+        ("eastmoney-disclosure-plan", t) for t in built["event_types"]}
+    assert {d["event_type"] for d in decls} <= set(built["event_types"])
 
 
 def test_each_closed_event_type_is_declarable(mod):
-    for event_type in mod.EVENT_TYPES:
+    allowed = mod.build_plan()["event_types"]
+    for event_type in allowed:
         mod.assert_event_types_closed([{"source": "some-source",
-                                        "event_type": event_type}])
+                                        "event_type": event_type}], allowed)
 
 
 def test_unknown_event_type_rejected(mod):
+    allowed = mod.build_plan()["event_types"]
     with pytest.raises(ValueError, match="not in the closed event-type set"):
-        mod.assert_event_types_closed([{"source": "x", "event_type": "ipo"}])
+        mod.assert_event_types_closed(
+            [{"source": "x", "event_type": "ipo"}], allowed)
 
 
-def test_source_cannot_declare_two_event_types(mod):
-    with pytest.raises(ValueError, match="more than one event type"):
+def test_duplicate_source_event_type_declaration_rejected(mod):
+    allowed = mod.build_plan()["event_types"]
+    with pytest.raises(ValueError, match="more than once"):
         mod.assert_event_types_closed([
-            {"source": "x", "event_type": "dividend"},
-            {"source": "x", "event_type": "earnings-announcement"},
-        ])
+            {"source": "x", "event_type": allowed[0]},
+            {"source": "x", "event_type": allowed[0]},
+        ], allowed)
+
+
+def test_event_types_closed_requires_template_vocabulary(mod):
+    with pytest.raises(ValueError, match="declares no event_types"):
+        mod.assert_event_types_closed(
+            [{"source": "x", "event_type": "disclosure-actual"}], [])
 
 
 def test_build_plan_rejects_unknown_event_type(tmp_path, mod):
