@@ -18,6 +18,8 @@ The four rules this file pins:
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from src.bench import inheritance, templates
@@ -298,3 +300,42 @@ def test_event_vocabulary_without_event_entity_type_is_refused_with_the_reason()
     )
     assert problems, "a template that cannot hold events must not declare an event vocabulary"
     assert any(templates.EVENT_ENTITY_TYPE in p for p in problems), problems
+
+
+def test_industry_child_of_foundation_v2_inherits_the_event_edges(db_conn):
+    """foundation-v2's participant edges reach children unchanged.
+
+    The event layer is declared once, on the foundation (change
+    ``add-ontology-event-units``); an industry template that extends it inherits
+    ``actor_of`` / ``affects`` and then names its own closed ``event_types`` —
+    which must not collide with either edge or with an entity type.
+    """
+    import importlib.util
+
+    root = Path(__file__).resolve().parent.parent
+    script = root / "scripts" / "register_layered_templates.py"
+    spec = importlib.util.spec_from_file_location("register_layered_templates_fv2", script)
+    registry = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(registry)
+
+    foundation_v2 = registry.foundation_v2_schema()
+    templates.create_template(db_conn, name="foundation-v2", schema=foundation_v2,
+                              created_by="t")
+    child = {
+        **foundation_v2,
+        "layer": "industry",
+        "extends": {"name": "foundation-v2", "version": 1},
+        "entity_types": list(foundation_v2["entity_types"]) + ["instrument"],
+        "relationship_kinds": list(foundation_v2["relationship_kinds"]) + ["issued_by"],
+        "event_types": ["earnings-announcement", "dividend"],
+    }
+    assert templates.validate_template_schema(child) == []
+
+    effective = inheritance.resolve_template_schema(db_conn, child)
+    assert set(effective["entity_types"]) == set(foundation_v2["entity_types"]) | {"instrument"}
+    for edge in ("actor_of", "affects"):
+        assert edge in effective["relationship_kinds"]
+    assert effective["event_types"] == ["earnings-announcement", "dividend"]
+    assert effective["concept_structures"]["event"] == [
+        "event_type", "occurred_at", "ends_at",
+    ]

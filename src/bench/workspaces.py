@@ -276,16 +276,105 @@ def archive_domain(conn: Any, *, domain_key: str, actor: str) -> dict:
     return get_domain(conn, domain_key=domain_key)
 
 
+#: Vocabularies a re-anchor may never narrow. They are exactly what the write
+#: gates read to decide whether a unit or an edge is still legal, so losing a
+#: word here would silently orphan rows already written.
+REANCHOR_VOCAB_KEYS = ("entity_types", "relationship_kinds", "event_types")
+
+
+def _vocab_words(schema: Any, key: str) -> list[str]:
+    """The declared words of one vocabulary (``[]`` when unusable)."""
+    value = (schema or {}).get(key) if isinstance(schema, dict) else None
+    return [x for x in value if isinstance(x, str)] if isinstance(value, list) else []
+
+
+def _layer_rank(schema: Any) -> int:
+    """How specific a template's vocabulary is, low = general.
+
+    ``unlayered`` ranks below ``foundation``: a pre-layering template is the
+    absence of a declared layer, so adopting one is specialising, and retreating
+    to it is not.
+    """
+    layer = templates.template_layer(schema or {})
+    if layer == templates.UNLAYERED:
+        return -1
+    return templates.LAYERS.index(layer)
+
+
+def _authority_class(schema: Any) -> str:
+    """``external`` or ``platform`` — ``legacy`` is platform ownership unstated.
+
+    ``templates.template_authority`` documents a pre-layering template as
+    platform-owned by definition, so naming ``platform`` explicitly is not a
+    change of owner; only the external boundary is a real one.
+    """
+    return "external" if templates.template_authority(schema or {}) == "external" else "platform"
+
+
+def reanchor_problems(*, old_schema: dict, new_schema: dict) -> list[str]:
+    """Everything that must refuse a re-anchor (empty list = allowed).
+
+    Pure, so the rules can be pinned without a database. A re-anchor changes
+    which vocabulary gates every later write into the domain, and the rows
+    already stored stay; therefore the target must be at least as permissive and
+    at least as specific as what it replaces:
+
+    - no vocabulary may narrow (``entity_types``, ``relationship_kinds``, and —
+      since change ``add-ontology-event-units`` — ``event_types``): a word that
+      disappears turns live units into unreadable history;
+    - the layer may specialise (foundation → industry) but never generalise: a
+      domain dropping to a broader vocabulary loses the guarantees it was opened
+      under;
+    - the authority must stay on the same side: an ``external`` vocabulary has a
+      different release cycle, and sliding a domain onto one without an import
+      is the same silent fork inheritance already refuses.
+    """
+    problems: list[str] = []
+    old_auth, new_auth = _authority_class(old_schema), _authority_class(new_schema)
+    if old_auth != new_auth:
+        problems.append(
+            f"target template changes the vocabulary authority "
+            f"({templates.template_authority(old_schema or {})!r} -> "
+            f"{templates.template_authority(new_schema or {})!r}); an external "
+            "vocabulary is picked up by importing a new version, not by "
+            "re-anchoring a domain onto it"
+        )
+    old_layer, new_layer = _layer_rank(old_schema), _layer_rank(new_schema)
+    if new_layer < old_layer:
+        problems.append(
+            f"target template is less specific than the anchored one "
+            f"({templates.template_layer(old_schema or {})!r} -> "
+            f"{templates.template_layer(new_schema or {})!r}); a re-anchor may "
+            "specialise, never generalise"
+        )
+    for key in REANCHOR_VOCAB_KEYS:
+        missing = [w for w in _vocab_words(old_schema, key)
+                   if w not in _vocab_words(new_schema, key)]
+        if missing:
+            problems.append(
+                f"target template narrows {key}: missing {sorted(set(missing))}"
+            )
+    return problems
+
+
 def reanchor_template(
     conn: Any, *, domain_key: str, to_version: int, actor: str,
+    to_template: Optional[str] = None,
 ) -> dict:
-    """Point a domain at a newer template version, conservatively.
+    """Point a domain at a newer template, conservatively.
 
-    Rules (change ``deepen-finance-graph``, spec domain-lifecycle):
+    Rules (change ``deepen-finance-graph``, spec domain-lifecycle; ``to_template``
+    added by change ``add-ontology-event-units`` task 1.4):
 
-    * the target version must exist and be strictly newer than the current one;
-    * its vocabularies must be a **superset** of the current template's — a kind
-      that units already use may never lose its legality;
+    * with ``to_template`` omitted the domain stays on its own template and the
+      version must move strictly forward;
+    * ``to_template`` names a *different* template the domain moves onto — the
+      only way out of a vocabulary that cannot express what the domain now
+      needs (``foundation-v1`` → ``foundation-v2``, or a domain template that
+      gained an ``event_types`` closure). Version numbers are per name, so
+      "forward" is meaningless across names; what is enforced instead is
+      :func:`reanchor_problems` — no vocabulary narrows, the layer may only
+      specialise, and the authority may not flip;
     * ``actor`` is required and must not be a machine identity.
 
     No event table exists for domain metadata, so the audit trail is the CLI
@@ -301,17 +390,19 @@ def reanchor_template(
     if domain is None:
         raise ValueError(f"domain {domain_key!r} not found")
     current_version = int(domain.get("template_version") or 0)
-    if int(to_version) <= current_version:
+    target_name = (to_template or "").strip() or domain["template_name"]
+    same_template = target_name == domain["template_name"]
+    if same_template and int(to_version) <= current_version:
         raise ValueError(
             f"template version can only move forward: {to_version} <= {current_version}")
     target = conn.execute(
         "SELECT id, name, version, schema FROM ontology_templates "
         "WHERE name = %s AND version = %s",
-        (domain["template_name"], to_version),
+        (target_name, to_version),
     ).fetchone()
     if target is None:
         raise ValueError(
-            f"template {domain['template_name']!r} version {to_version} not found")
+            f"template {target_name!r} version {to_version} not found")
     current = conn.execute(
         "SELECT schema FROM ontology_templates WHERE id = %s",
         (domain["template_id"],)).fetchone()
@@ -320,11 +411,9 @@ def reanchor_template(
     import json as _json
     old_schema = _json.loads(old_schema) if isinstance(old_schema, str) else old_schema
     new_schema = _json.loads(new_schema) if isinstance(new_schema, str) else new_schema
-    for key in ("entity_types", "relationship_kinds"):
-        missing = set((old_schema or {}).get(key) or []) - set((new_schema or {}).get(key) or [])
-        if missing:
-            raise ValueError(
-                f"target template narrows {key}: missing {sorted(missing)}")
+    problems = reanchor_problems(old_schema=old_schema, new_schema=new_schema)
+    if problems:
+        raise ValueError("; ".join(problems))
     conn.execute(
         "UPDATE domains SET template_id = %s, template_version = %s WHERE id = %s",
         (target["id"], target["version"], domain["id"]))

@@ -57,3 +57,88 @@ def test_reanchor_refuses_narrowing(conn):
 def test_reanchor_requires_actor(conn):
     with pytest.raises(ValueError):
         workspaces.reanchor_template(conn, domain_key="d", to_version=2, actor="")
+
+
+# ------------------------------- event vocabulary (add-ontology-event-units)
+
+
+def _event_aware_schema(event_types):
+    """A template that can hold events and names the closed event vocabulary."""
+    return {
+        "entity_types": ["organization", "event"],
+        "concept_structures": {"event": ["event_type", "occurred_at", "ends_at"]},
+        "relationship_kinds": ["part_of", "actor_of", "affects"],
+        "tier_vocabulary": list(TIERS),
+        "sensitivity_vocabulary": list(SENSITIVITY_LEVELS),
+        "corpus_declaration": {},
+        "event_types": list(event_types),
+    }
+
+
+def test_reanchor_onto_a_version_that_declares_event_types(empty_db):
+    """A same-name version bump is how an existing domain gains the closure.
+
+    Before the move the domain's gate reads no event vocabulary at all, so every
+    ``kind=event`` write must be refused; after it, ``_vocabulary`` answers with
+    the closed set (task 1.4's acceptance).
+    """
+    from src.bench import authoring
+
+    ensure_schema(db_path=empty_db)
+    templates.create_template(
+        conn=empty_db, name="observer",
+        schema=_schema(["organization", "event"], ["part_of"]), created_by="t")
+    workspaces.instantiate_domain(
+        conn=empty_db, key="fd", name="FD", template_name="observer",
+        template_version=1, created_by="t")
+    domain = workspaces.get_domain(empty_db, domain_key="fd")
+    assert authoring._vocabulary(empty_db, domain=domain, key="event_types") == []
+
+    templates.update_template(
+        conn=empty_db, name="observer",
+        schema=_event_aware_schema(["earnings-announcement", "dividend"]),
+        created_by="ops:x/y")
+    workspaces.reanchor_template(
+        empty_db, domain_key="fd", to_version=2, actor="ops:x/y")
+
+    domain = workspaces.get_domain(empty_db, domain_key="fd")
+    assert domain["template_version"] == 2
+    assert authoring._vocabulary(empty_db, domain=domain, key="event_types") == [
+        "earnings-announcement", "dividend"
+    ]
+    from src.eval.db import close_shared_conn
+
+    close_shared_conn()
+
+
+def test_reanchor_refuses_a_version_that_drops_an_event_type(empty_db):
+    """``event_types`` is a closed vocabulary: dropping a word turns the events
+    already written with it into unreadable history, so the move is refused."""
+    ensure_schema(db_path=empty_db)
+    templates.create_template(
+        conn=empty_db, name="observer",
+        schema=_event_aware_schema(["earnings-announcement", "dividend"]),
+        created_by="t")
+    workspaces.instantiate_domain(
+        conn=empty_db, key="fd", name="FD", template_name="observer",
+        template_version=1, created_by="t")
+    templates.update_template(
+        conn=empty_db, name="observer",
+        schema=_event_aware_schema(["earnings-announcement"]), created_by="ops:x/y")
+
+    with pytest.raises(ValueError) as exc:
+        workspaces.reanchor_template(empty_db, domain_key="fd", to_version=2,
+                                     actor="ops:x/y")
+    assert "event_types" in str(exc.value) and "dividend" in str(exc.value)
+    assert workspaces.get_domain(empty_db, domain_key="fd")["template_version"] == 1
+    from src.eval.db import close_shared_conn
+
+    close_shared_conn()
+
+
+def test_naming_the_same_template_keeps_the_forward_only_rule(conn):
+    """``to_template`` equal to the anchored name is the same-name path — it must
+    not become a way to step backwards."""
+    with pytest.raises(ValueError):
+        workspaces.reanchor_template(
+            conn, domain_key="d", to_version=1, to_template="tpl", actor="ops:x/y")

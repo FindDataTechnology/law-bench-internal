@@ -5,11 +5,21 @@ Four templates, one script, because they share one vocabulary decision table and
 splitting them would let the four drift apart the moment somebody edits one.
 
     foundation-v1         layer=foundation   authority=platform
+    foundation-v2         layer=foundation   authority=platform
     enterprise-base       layer=industry     authority=platform   extends foundation-v1
     finance-market        layer=industry     authority=platform   extends foundation-v1
     (external-world-*  is NOT here — it is imported read-only from the protocol
      package by ``scripts/import_protocol_ontology.py``, because its authority
      lives outside this repository.)
+
+``foundation-v2`` is a *new template name*, not an edit of v1: a domain pins an
+exact template version, so changing what ``event`` means underneath a pinned
+version would retroactively rewrite the contract of every domain anchored to it.
+v2 differs from v1 in exactly one area — events became a first-class unit with a
+typed time window and participant edges (change ``add-ontology-event-units``):
+
+    concept_structures.event: ["occurred_at", "kind"]  ->  ["event_type", "occurred_at", "ends_at"]
+    relationship_kinds:      + actor_of (entity -> event), affects (event -> entity)
 
 Why `customer` is a relationship and not an entity type: the same company is a
 customer in one system, a vendor in another and a supplier in a third, and each
@@ -133,6 +143,24 @@ def _base_schema() -> dict:
     }
 
 
+#: What an event must carry once it is a first-class unit (change
+#: add-ontology-event-units, design D4). ``kind`` was a placeholder that said
+#: nothing a consumer could act on; ``event_type`` is the closed vocabulary word,
+#: ``occurred_at`` the instant, ``ends_at`` the optional end of a spanned event
+#: (a disclosure window, a campaign). The validator that enforces these lives in
+#: ``src/bench/events.py`` — this is the declaration the templates copy.
+FOUNDATION_V2_EVENT_STRUCTURE = ("event_type", "occurred_at", "ends_at")
+
+#: Participant edges. A participant is a relationship, never an attribute: only
+#: edges get endpoint validation, cross-domain references and traversal. The
+#: arrow directions are part of the contract (``actor_of``: entity → event,
+#: ``affects``: event → entity), so they are written down where they are added.
+FOUNDATION_V2_RELATIONSHIP_ADDITIONS = (
+    "actor_of",  # organization / person / item -> event: who or what took part
+    "affects",   # event -> entity: what the event changed or concerns
+)
+
+
 def foundation_schema() -> dict:
     schema = _base_schema()
     schema.update(
@@ -145,6 +173,31 @@ def foundation_schema() -> dict:
     schema["relationship_kinds"] = list(FOUNDATION["relationship_kinds"])
     schema["concept_structures"] = dict(FOUNDATION["concept_structures"])
     schema["corpus_declaration"] = dict(FOUNDATION["corpus_declaration"])
+    return schema
+
+
+def foundation_v2_schema() -> dict:
+    """foundation-v1 plus the event layer (change add-ontology-event-units).
+
+    Built *from* :func:`foundation_schema` rather than written out again, so the
+    two can never disagree about the eight entity types or the four original
+    relations. Everything v2 adds is additive: a domain re-anchored onto it keeps
+    every word it already used, which is the superset rule
+    ``workspaces.reanchor_problems`` enforces.
+
+    ``event_types`` is deliberately left undeclared. The foundation holds the
+    generic ``event`` entity type, but "what kinds of event exist" is a domain's
+    own vocabulary: a generic list here would either be empty (rejected by the
+    schema) or pretend every domain records the same events.
+    """
+    schema = foundation_schema()
+    schema["concept_structures"] = {
+        **schema["concept_structures"],
+        "event": list(FOUNDATION_V2_EVENT_STRUCTURE),
+    }
+    schema["relationship_kinds"] = list(dict.fromkeys(
+        list(schema["relationship_kinds"]) + list(FOUNDATION_V2_RELATIONSHIP_ADDITIONS)
+    ))
     return schema
 
 
@@ -178,9 +231,39 @@ def _child_schema(additions: dict, *, name: str) -> dict:
 def plans() -> list[tuple[str, dict]]:
     return [
         ("foundation-v1", foundation_schema()),
+        ("foundation-v2", foundation_v2_schema()),
         ("enterprise-base", _child_schema(ENTERPRISE_BASE_ADDITIONS, name="enterprise-base")),
         ("finance-market", _child_schema(FINANCE_MARKET_ADDITIONS, name="finance-market")),
     ]
+
+
+def register(conn, *, plan_list: list[tuple[str, dict]] | None = None) -> dict:
+    """Write every planned template that is not present yet; reuse the rest.
+
+    Idempotent by *name*: a re-run finds the name and writes nothing, so this
+    script can be replayed on every deploy without minting a new version (a new
+    version would silently change the vocabulary under every domain anchored to
+    the old one). The caller owns the connection and is responsible for the
+    schema existing — ``main`` does that once before calling this.
+
+    Returns ``{"created": [{"name", "version", "id"}...], "reused": [...]}`` so a
+    caller (and a test) can tell a first run from a replay without diffing
+    ``ontology_templates``.
+    """
+    created: list[dict] = []
+    reused: list[dict] = []
+    for name, schema in (plan_list if plan_list is not None else plans()):
+        existing = templates.get_template(conn, name=name)
+        if existing is not None:
+            reused.append(
+                {"name": name, "version": existing["version"], "id": existing["id"]}
+            )
+            continue
+        row = templates.create_template(
+            conn, name=name, schema=schema, created_by=CREATED_BY
+        )
+        created.append({"name": name, "version": row["version"], "id": row["id"]})
+    return {"created": created, "reused": reused}
 
 
 def _describe(name: str, schema: dict) -> str:
@@ -230,17 +313,12 @@ def main(argv: list[str] | None = None) -> int:
     conn = psycopg.connect(dsn, row_factory=psycopg.rows.dict_row)
     try:
         eval_store.ensure_schema(db_path=conn)
-        for name, schema in plans():
-            existing = templates.get_template(conn, name=name)
-            if existing is not None:
-                print(f"reuse {name} v{existing['version']} (id={existing['id']}) — "
-                      "no new version written")
-                continue
-            created = templates.create_template(
-                conn, name=name, schema=schema, created_by=CREATED_BY
-            )
-            print(f"created {name} v{created['version']} (id={created['id']}): "
-                  f"{_describe(name, schema)}")
+        outcome = register(conn)
+        for row in outcome["reused"]:
+            print(f"reuse {row['name']} v{row['version']} (id={row['id']}) — "
+                  "no new version written")
+        for row in outcome["created"]:
+            print(f"created {row['name']} v{row['version']} (id={row['id']})")
         print("\nsummary:")
         for row in templates.list_templates(conn):
             schema = row["schema"]
