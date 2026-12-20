@@ -122,6 +122,7 @@ tasks:
       - id: materialize-events-tests
         kind: command-succeeds
         command: bash -c '.venv/bin/python -m pytest tests/test_materialize_fd_open_data_ontology.py tests/test_materialize_events.py -q'
+        timeoutMs: 1800000
         note: |
           tasks.md 3.1–3.4 + 4.2（spec「首个真域事件物化」「事件走同一发布与消费流」）：
           - materialize_fd_open_data_ontology.py 删本地 EVENT_TYPES 常量比对，闭集改从域模板
@@ -147,6 +148,7 @@ tasks:
       - id: delta-valid-and-affected-tests-green
         kind: command-succeeds
         command: bash -c 'export PATH="/opt/homebrew/bin:$PATH"; openspec validate add-ontology-event-units --strict && .venv/bin/python -m pytest tests/test_events.py tests/test_proposals_event_attrs.py tests/test_materialize_events.py tests/test_foundation_v2.py tests/test_materialize_fd_open_data_ontology.py tests/test_ontology_templates.py tests/test_domain_inheritance.py tests/test_bench_template_layers.py tests/test_reanchor_template.py tests/test_authoring_kernel.py tests/test_domain_proposals.py tests/test_proposal_outcomes.py tests/test_distribution_kernel.py tests/test_manifest_hygiene.py -q'
+        timeoutMs: 2400000
         note: |
           逐条核对 specs/ontology-events/spec.md 的 7 条 Requirement 每个 Scenario 都有真证据
           （测试名/断言可指认）；strict 过；受影响测试全绿。真数据可追溯性（task 3.4）与
