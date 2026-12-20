@@ -30,7 +30,7 @@ import json
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from . import keys, store, templates, workspaces
+from . import events, keys, store, templates, workspaces
 
 # Distribution-contract anchor (see module docstring): the deterministic
 # external-key convention for relationship units. Do not change it.
@@ -296,7 +296,19 @@ def _create_unit(
     **The whole write is one transaction.** The kernel cannot open one; the
     adapter must, or an event failure would leave a content change with no
     audit row.
+
+    ``kind == "event"`` is additionally gated by
+    :func:`src.bench.events.validate_event` **before** the transaction opens:
+    the kernel only judges the kind name, so the event contract (closed
+    ``event_type``, parseable ``occurred_at``, ``ends_at >= occurred_at``, key
+    prefix, payload shape) is this surface's judgement, and a refused event
+    leaves neither a unit row nor an audit event.
     """
+    if kind == events.EVENT_KIND:
+        events.validate_event(
+            conn, domain=domain, external_key=external_key, attrs=attrs
+        )
+
     from . import kernel_ports
 
     kernel = kernel_ports.kernel_for(conn, domain=domain)
@@ -649,6 +661,13 @@ def authoring_create_units(
             raise ValueError(f"duplicate key in one batch: {kind!r}/{key!r}")
         seen.add((kind, key))
         _gate_kind(conn, domain=domain, kind=kind, vocab_key="entity_types")
+        if kind == events.EVENT_KIND:
+            # Before the first write, not during the loop: one bad event must
+            # refuse the whole batch, and by the time the loop runs the
+            # transaction is already open around it.
+            events.validate_event(
+                conn, domain=domain, external_key=key, attrs=attrs
+            )
         folded.append({**unit, "external_key": key, "attrs": attrs})
     units = folded
 
@@ -712,6 +731,13 @@ def authoring_update_unit(
         if prior is None:
             raise ValueError(
                 f"unit {kind!r}/{external_key!r} not found in domain {domain_key!r}"
+            )
+        if kind == events.EVENT_KIND:
+            # An update rewrites ``attrs`` wholesale (the store's upsert), so an
+            # event update has to restate a valid contract — passing ``None``
+            # would silently blank the very fields the gate exists to protect.
+            events.validate_event(
+                conn, domain=domain, external_key=external_key, attrs=attrs
             )
         # The kernel decides create-vs-update from prior existence; the explicit
         # lookup above is what makes "update must exist" this surface's rule.

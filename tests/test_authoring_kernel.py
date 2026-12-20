@@ -761,3 +761,156 @@ def test_event_failure_rolls_back_on_the_production_autocommit_conn(empty_db, mo
         )
     finally:
         conn.close()
+
+
+# ---------------------------------------------- 事件写闸覆盖所有写入口
+#
+# change add-ontology-event-units, task 2.2. ``validate_event`` is wired into
+# ``_create_unit`` (which every single-unit creator shares),
+# ``authoring_create_units``' pre-write loop, and ``authoring_update_unit``.
+# What is asserted here is *coverage*, not the contract itself (that lives in
+# tests/test_events.py): each entry point refuses an illegal event **before**
+# anything is written, so no entry can be used to smuggle a row past the gate.
+
+
+def event_schema() -> dict:
+    """The authoring template plus an event layer (same shape as production v2)."""
+    schema = authoring_schema()
+    schema["entity_types"] = ["company", "indicator", "event"]
+    schema["relationship_kinds"] = ["belongs_to"]
+    schema["event_types"] = ["earnings-announcement", "dividend"]
+    schema["concept_structures"] = {"event": ["event_type", "occurred_at", "ends_at"]}
+    return schema
+
+
+def make_event_domain(conn, key: str) -> dict:
+    tmpl = templates.create_template(
+        conn, name=f"tpl-{key}", schema=event_schema(), created_by="admin-1"
+    )
+    return workspaces.instantiate_domain(
+        conn,
+        key=key,
+        name=f"Domain {key}",
+        template_name=f"tpl-{key}",
+        template_version=tmpl["version"],
+        created_by="admin-1",
+    )
+
+
+def good_event(key: str = "event:earnings-announcement:600519:2026-12-18") -> dict:
+    return {
+        "kind": "event",
+        "external_key": key,
+        "body": "贵州茅台披露",
+        "attrs": {
+            "event_type": "earnings-announcement",
+            "occurred_at": "2026-12-18T09:00:00+08:00",
+        },
+    }
+
+
+def test_event_gate_refuses_illegal_events_on_single_create_entry(db_conn):
+    """入口一：authoring_create_unit（经 _create_unit）写前拒绝缺时间的 event。"""
+    domain = make_event_domain(db_conn, "dom-gate-single")
+
+    with pytest.raises(ValueError) as exc:
+        authoring.authoring_create_unit(
+            db_conn,
+            domain_key="dom-gate-single",
+            kind="event",
+            external_key="event:earnings-announcement:600519:2026-12-18",
+            body="缺时间",
+            operator="expert-1",
+            attrs={"event_type": "earnings-announcement"},
+        )
+    assert "occurred_at" in str(exc.value)
+    assert ku_count(db_conn, "dom-gate-single") == 0
+    assert event_count(db_conn, domain["id"]) == 0
+
+
+def test_event_gate_refuses_whole_batch_before_first_write(db_conn):
+    """入口二：authoring_create_units——批里一条坏 event，整批一行不写。"""
+    domain = make_event_domain(db_conn, "dom-gate-batch")
+
+    bad = good_event("event:earnings-announcement:600000:2026-12-19")
+    bad["attrs"] = {"event_type": "earnings-announcement"}  # no occurred_at
+
+    with pytest.raises(ValueError) as exc:
+        authoring.authoring_create_units(
+            db_conn,
+            domain_key="dom-gate-batch",
+            units=[good_event(), bad],
+            operator="expert-1",
+        )
+    assert "occurred_at" in str(exc.value)
+    # the good row would have been first in the loop: all-or-none means zero
+    assert ku_count(db_conn, "dom-gate-batch") == 0
+    assert event_count(db_conn, domain["id"]) == 0
+
+
+def test_event_gate_refuses_update_that_would_blank_the_contract(db_conn):
+    """入口三：authoring_update_unit——update 整体重写 attrs，因此必须重述契约。"""
+    domain = make_event_domain(db_conn, "dom-gate-update")
+    authoring.authoring_create_unit(
+        db_conn,
+        domain_key="dom-gate-update",
+        kind="event",
+        external_key="event:earnings-announcement:600519:2026-12-18",
+        body="原始披露",
+        operator="expert-1",
+        attrs=good_event()["attrs"],
+    )
+
+    with pytest.raises(ValueError) as exc:
+        authoring.authoring_update_unit(
+            db_conn,
+            domain_key="dom-gate-update",
+            kind="event",
+            external_key="event:earnings-announcement:600519:2026-12-18",
+            body="改成没有时间的版本",
+            operator="expert-1",
+            attrs={"event_type": "earnings-announcement"},
+        )
+    assert "occurred_at" in str(exc.value)
+
+    # attrs=None would blank every protected field, so it is refused too
+    with pytest.raises(ValueError) as exc_none:
+        authoring.authoring_update_unit(
+            db_conn,
+            domain_key="dom-gate-update",
+            kind="event",
+            external_key="event:earnings-announcement:600519:2026-12-18",
+            body="清空 attrs",
+            operator="expert-1",
+            attrs=None,
+        )
+    assert "event_type" in str(exc_none.value)
+
+    # neither refusal wrote anything: still one row, still the original attrs,
+    # still exactly one audit event
+    stored = get_knowledge_unit(
+        db_conn,
+        kind="event",
+        external_key="event:earnings-announcement:600519:2026-12-18",
+        namespace="dom-gate-update",
+    )
+    assert stored["attrs"]["occurred_at"] == "2026-12-18T09:00:00+08:00"
+    assert stored["body"] == "原始披露"
+    assert ku_count(db_conn, "dom-gate-update") == 1
+    assert event_count(db_conn, domain["id"]) == 1
+
+    # a valid update still lands (the gate is a gate, not a wall)
+    updated = authoring.authoring_update_unit(
+        db_conn,
+        domain_key="dom-gate-update",
+        kind="event",
+        external_key="event:earnings-announcement:600519:2026-12-18",
+        body="延期到下午",
+        operator="expert-1",
+        attrs={
+            "event_type": "earnings-announcement",
+            "occurred_at": "2026-12-18T15:00:00+08:00",
+        },
+    )
+    assert updated["attrs"]["occurred_at"] == "2026-12-18T15:00:00+08:00"
+    assert event_count(db_conn, domain["id"], op="update") == 1
