@@ -14,7 +14,7 @@ import json
 from fastapi import Request
 from fastapi.templating import Jinja2Templates
 
-from ..settings import COPILOT_RUNTIME_URL, OFFICIAL_BENCH_URL
+from ..settings import ASSISTANT_UI, COPILOT_RUNTIME_URL, OFFICIAL_BENCH_URL
 from .i18n import (
     DEFAULT,
     LABELS,
@@ -216,6 +216,9 @@ def _locale_context(request: Request) -> dict:
         # The domain the island is bound to; the template hands it to the island
         # bootstrap so every chat request carries it.
         "assistant_domain_key": _assistant_domain_key(request, user),
+        # Which renderer the self-mounting island uses. Unknown values fall
+        # through to the original CopilotPopup, never to a blank window.
+        "assistant_ui": ASSISTANT_UI if ASSISTANT_UI == "chatkit" else "copilotkit",
     }
 
 

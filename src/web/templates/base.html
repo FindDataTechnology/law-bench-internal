@@ -134,7 +134,7 @@
     .assistant-mount-status.is-failed .assistant-mount-failed { display: inline; }
   </style>
   <link rel="stylesheet" href="{{ url_for('static', path='assistant/style.css') }}">
-  <div id="lawbench-assistant-root" data-domain="{{ assistant_domain_key }}">{% if t.assistant and t.assistant.loading is defined %}<div class="assistant-mount-status" id="lawbench-assistant-status" role="status"><span class="assistant-mount-loading">{{ t.assistant.loading }}</span><span class="assistant-mount-failed">{{ t.assistant.failed }}</span></div>{% endif %}</div>
+  <div id="lawbench-assistant-root" data-domain="{{ assistant_domain_key }}" data-ui="{{ assistant_ui }}">{% if t.assistant and t.assistant.loading is defined %}<div class="assistant-mount-status" id="lawbench-assistant-status" role="status"><span class="assistant-mount-loading">{{ t.assistant.loading }}</span><span class="assistant-mount-failed">{{ t.assistant.failed }}</span></div>{% endif %}</div>
   <script type="module" src="{{ url_for('static', path='assistant/assistant.js') }}" onerror="var s=document.getElementById('lawbench-assistant-status');if(s){s.classList.add('is-failed');}"></script>
   {% endif %}
   {% block scripts %}{% endblock %}

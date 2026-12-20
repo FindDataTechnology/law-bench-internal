@@ -1,0 +1,20 @@
+/* law-bench ChatKit island: layout only; colors come from chat-kit tokens. */
+.lawbench-chatkit {
+  max-width: 980px;
+  margin: 0.8rem auto;
+  padding: 1rem;
+  border: 1px solid var(--border, #d8dce3);
+  border-radius: var(--radius, 8px);
+  background: var(--panel, #fff);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.lawbench-chatkit-turns {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 60vh;
+  overflow-y: auto;
+}

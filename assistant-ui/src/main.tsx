@@ -14,7 +14,9 @@
 import { CopilotKit } from "@copilotkit/react-core";
 import { CopilotPopup } from "@copilotkit/react-ui";
 import "@copilotkit/react-ui/styles.css";
+import "@finddatatechnology/chat-kit/styles.css";
 import { createRoot } from "react-dom/client";
+import { ChatKitIsland } from "./chatkit-island";
 
 function AssistantIsland({ domainKey }: { domainKey: string }) {
   return (
@@ -52,8 +54,15 @@ function AssistantIsland({ domainKey }: { domainKey: string }) {
 
 const mount = document.getElementById("lawbench-assistant-root");
 const domainKey = mount?.getAttribute("data-domain") || "";
+const renderer = mount?.getAttribute("data-ui") || "copilotkit";
 // No domain means no assistant: the server would refuse every request anyway,
 // and offering a chat that cannot answer is worse than offering nothing.
 if (mount && domainKey) {
-  createRoot(mount).render(<AssistantIsland domainKey={domainKey} />);
+  createRoot(mount).render(
+    renderer === "chatkit" ? (
+      <ChatKitIsland domainKey={domainKey} />
+    ) : (
+      <AssistantIsland domainKey={domainKey} />
+    ),
+  );
 }
