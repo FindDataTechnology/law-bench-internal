@@ -48,7 +48,7 @@ from typing import Any, Iterable, Optional
 from fd_ontology_kernel import proposals as kernel_proposals
 from fd_ontology_kernel.errors import ProposalStaleEvidence
 
-from . import agent_ids, authoring, crosswalk, distribution, keys, submitters, templates, workspaces
+from . import agent_ids, authoring, crosswalk, distribution, events, keys, submitters, templates, workspaces
 
 #: The KU kind a crosswalk assertion is stored under. Deliberately NOT part of
 #: any template's `entity_types` vocabulary: asserting "this entity maps to that
@@ -727,6 +727,17 @@ def _write_through_kernel(
     # 确认产出 `silver`：被确认过但没有人工核验。升 `gold` 须走升档并给 reviewer，
     # 所以人的判断落在升档而不是确认上——这是「事实可闭环、判断须人签」的落点
     # （change add-agent-autonomous-iteration）。
+    #
+    # 事件（kind == "event"）的 attrs 随 evidence 提交（提案行没有 attrs 列）：
+    # 确认时原样透传给内核写路径——authoring._create_unit 会先过
+    # events.validate_event 同一道闸，attrs 缺失或非法即写前拒绝、DB 无行。
+    # 其余 lane 行为不动（不把 evidence 里的无关字段灌进 unit attrs）。
+    attrs = None
+    if kind == events.EVENT_KIND:
+        evidence = proposal.get("evidence")
+        raw_attrs = evidence.get("attrs") if isinstance(evidence, dict) else None
+        if isinstance(raw_attrs, dict):
+            attrs = dict(raw_attrs)
     return authoring.authoring_create_unit(
         conn,
         domain_key=domain["key"],
@@ -734,6 +745,7 @@ def _write_through_kernel(
         external_key=proposal["external_key"],
         body=proposal["body"],
         operator=actor,
+        attrs=attrs,
         tier="silver",
     )
 
