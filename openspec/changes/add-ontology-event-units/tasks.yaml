@@ -1,0 +1,153 @@
+# tide task plan for add-ontology-event-units
+#
+# 这是 tide 派发的唯一输入（tasks.md 是人读投影）。卡序按依赖串成一条链：
+# 1.1 模板 event_types 闭集 → 1.2 foundation-v2 与域 re-anchor → 1.3 事件契约写闸
+# → 1.4 提案箱 attrs 透传 → 1.5 首个真域物化与发布 → 2.1 复核（combined verify）。
+# 详细背景读同目录 proposal.md / specs/ontology-events/spec.md / design.md / tasks.md。
+review_verify: combined
+tasks:
+  - id: "1.1"
+    kind: implement
+    role: tide-implementer
+    change: add-ontology-event-units
+    harness: doubao
+    files:
+      - src/bench/templates.py
+      - src/bench/inheritance.py
+      - tests/test_ontology_templates.py
+      - tests/test_domain_inheritance.py
+      - tests/test_bench_template_layers.py
+    acceptance:
+      - id: template-event-types-tests
+        kind: command-succeeds
+        command: bash -c '.venv/bin/python -m pytest tests/test_ontology_templates.py tests/test_domain_inheritance.py tests/test_bench_template_layers.py -q'
+        note: |
+          tasks.md 1.1 + 1.2（spec ontology-events「模板 event_types 闭集词表与继承」）：
+          - src/bench/templates.py：_LIST_KEYS 增可选键 event_types；validate_template_schema 校验：
+            非空 list[str]；仅当 entity_types 含 event 时可声明；与 entity_types ∪ relationship_kinds
+            不相交（重词被拒并点名）。
+          - src/bench/inheritance.py：EXTENSIBLE_KEYS 加 event_types（父子合并去重、只增不删；
+            子模板漏掉父项被拒）。
+          - 单测覆盖正例与负例（无 event 却声明 event_types / 重词 / 非法形状 / 子删父项）。
+
+  - id: "1.2"
+    kind: implement
+    role: tide-implementer
+    change: add-ontology-event-units
+    harness: doubao
+    needs: ["1.1"]
+    files:
+      - scripts/register_layered_templates.py
+      - scripts/reanchor_domain_template.py
+      - src/bench/workspaces.py
+      - src/bench/templates.py
+      - tests/test_foundation_v2.py
+      - tests/test_reanchor_template.py
+      - tests/test_bench_template_layers.py
+    acceptance:
+      - id: foundation-v2-tests
+        kind: command-succeeds
+        command: bash -c '.venv/bin/python -m pytest tests/test_foundation_v2.py tests/test_reanchor_template.py tests/test_bench_template_layers.py -q'
+        note: |
+          tasks.md 1.3 + 1.4（spec「参与者以关系边表达」的模板侧）：
+          - register_layered_templates.py 增 foundation-v2：concept_structures.event =
+            ["event_type","occurred_at","ends_at"]；relationship_kinds 追加 actor_of（entity→event）
+            与 affects（event→entity）；登记脚本可重放幂等（重跑不新增行）。
+          - 需要事件层的域模板（fd-open-data-ontology 的模板等）能 re-anchor / 升版到可声明
+            event_types 闭集的版本；若现有 reanchor_template 只支持同 name 升版不够用，可在
+            workspaces.py 以「只增/超集」方式补能力，既有 reanchor 测试必须保持绿。
+          - 一次性库（empty_db fixture）跑通：reanchor 后
+            authoring._vocabulary(conn, domain=..., key="event_types") 非空。
+
+  - id: "1.3"
+    kind: implement
+    role: tide-implementer
+    change: add-ontology-event-units
+    harness: doubao
+    needs: ["1.2"]
+    files:
+      - src/bench/events.py
+      - src/bench/authoring.py
+      - tests/test_events.py
+      - tests/test_authoring_kernel.py
+    acceptance:
+      - id: events-contract-gate-tests
+        kind: command-succeeds
+        command: bash -c '.venv/bin/python -m pytest tests/test_events.py tests/test_authoring_kernel.py -q'
+        note: |
+          tasks.md 2.1 + 2.2（spec「事件以 kind=event 的本体单元表达」「事件时间与字段契约」
+          「事件写闸覆盖所有写入口」）：
+          - 新增 src/bench/events.py::validate_event（签名按 design.md D3）：event_type 必填且
+            ∈ 模板有效 event_types（VOCAB_OUT_OF_SET + 允许值；模板无 event_types 直接点名）；
+            occurred_at 必填可解析 ISO-8601；ends_at 可选且 ≥ occurred_at；
+            external_key 前缀 == event:{event_type}:；payload 若在必为 dict。
+          - 接入 authoring._create_unit、authoring_create_units 批前循环、authoring_update_unit：
+            kind == "event" 时写前调 validate_event，非法即 raise 且 DB 无新行。
+          - tests/test_events.py：正例 + 负例（越界 event_type / 缺 occurred_at / ends_at 倒挂 /
+            前缀不符 / 模板无 event_types）。
+
+  - id: "1.4"
+    kind: implement
+    role: tide-implementer
+    change: add-ontology-event-units
+    harness: doubao
+    needs: ["1.3"]
+    files:
+      - src/bench/proposals.py
+      - tests/test_proposals_event_attrs.py
+      - tests/test_domain_proposals.py
+      - tests/test_proposal_outcomes.py
+    acceptance:
+      - id: proposals-event-attrs-tests
+        kind: command-succeeds
+        command: bash -c '.venv/bin/python -m pytest tests/test_proposals_event_attrs.py tests/test_domain_proposals.py tests/test_proposal_outcomes.py -q'
+        note: |
+          tasks.md 2.3 + 2.4：proposals._write_through_kernel 非关系 lane 在 kind == "event" 时
+          从 proposal["evidence"]["attrs"] 取 dict 透传给 authoring.authoring_create_unit
+          （其余 lane 行为不动）；确认后经同一 validate_event 闸：合法 attrs 完整落库、非法 attrs 被拒。
+
+  - id: "1.5"
+    kind: implement
+    role: tide-implementer
+    change: add-ontology-event-units
+    harness: doubao
+    needs: ["1.4"]
+    files:
+      - scripts/materialize_fd_open_data_ontology.py
+      - data/observatory/fd_observatory.json
+      - tests/test_materialize_fd_open_data_ontology.py
+      - tests/test_materialize_events.py
+      - docs/industry-ontology.md
+    acceptance:
+      - id: materialize-events-tests
+        kind: command-succeeds
+        command: bash -c '.venv/bin/python -m pytest tests/test_materialize_fd_open_data_ontology.py tests/test_materialize_events.py -q'
+        note: |
+          tasks.md 3.1–3.4 + 4.2（spec「首个真域事件物化」「事件走同一发布与消费流」）：
+          - materialize_fd_open_data_ontology.py 删本地 EVENT_TYPES 常量比对，闭集改从域模板
+            event_types 读；eastmoney-disclosure-plan 行映射为 kind=event unit
+            （attrs 含 event_type / occurred_at / 可选 ends_at / payload），并建 affects（event→stock）
+            与 actor_of（organization→event）边；重复灌入幂等。
+          - 源数据说明：同级仓 fd-industry-data/spiders/eastmoney-disclosure-plan（README 有端点与字段；
+            golden/001-eastmoney-disclosure-plan.json 有真实样本行）。测试用一次性库（empty_db）
+            验物化条数、幂等、发布 manifest shape_version=2 / header 键集不变、wire
+            list_entities(kind="event") 非空；不碰真实库。
+          - docs/industry-ontology.md 增「事件层」一节（契约 / event_types 闭集 / 写闸 / actor_of、affects /
+            manifest 形态）。跨仓 Builder 认知面（us-tb-ontology-event-aware）不在本卡做。
+
+  - id: "2.1"
+    kind: verify
+    role: tide-verifier
+    change: add-ontology-event-units
+    harness: doubao
+    needs: ["1.5"]
+    files: []
+    cls: codeable
+    acceptance:
+      - id: delta-valid-and-affected-tests-green
+        kind: command-succeeds
+        command: bash -c 'export PATH="/opt/homebrew/bin:$PATH"; openspec validate add-ontology-event-units --strict && .venv/bin/python -m pytest tests/test_events.py tests/test_proposals_event_attrs.py tests/test_materialize_events.py tests/test_foundation_v2.py tests/test_materialize_fd_open_data_ontology.py tests/test_ontology_templates.py tests/test_domain_inheritance.py tests/test_bench_template_layers.py tests/test_reanchor_template.py tests/test_authoring_kernel.py tests/test_domain_proposals.py tests/test_proposal_outcomes.py tests/test_distribution_kernel.py tests/test_manifest_hygiene.py -q'
+        note: |
+          逐条核对 specs/ontology-events/spec.md 的 7 条 Requirement 每个 Scenario 都有真证据
+          （测试名/断言可指认）；strict 过；受影响测试全绿。真数据可追溯性（task 3.4）与
+          「旧域 digest 不变 / manifest header 键集不变」须在 verifier 结论里点名证据。
