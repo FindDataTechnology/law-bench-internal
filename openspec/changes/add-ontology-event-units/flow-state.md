@@ -4,9 +4,10 @@ step1_clarify: done
 step2_explore: done
 step3_blueprint: done
 step4_propose: done
-step5_dispatch: running
-step6_accept: pending
+step5_dispatch: done
+step6_accept: running
 step7_archive: pending
+wave: backlog-1797765796607-cofnlf（worktree /Users/chengsishi/finddata/law-bench-internal-drive-ontology-event-wt，branch drive/add-ontology-event-units，base beaea72，harness doubao，7 卡：5 implement + review-verify + merge）
 
 # 人拍板记录（写具体结论，不写「已确认」）
 decision1_boundary: 2026-12-20 用户在本会话确认按「事件即对象」设计开工（原话「起」），并追加两条：① 事件机制要放到构造和优化智能体团队的智能体与团队（Builder 建队队 / team-builder）能意识和知道的地方——建队默认带的知验台本体资产与建队说明里写明事件契约；② 后面让 tide + 该智能体团队并行改造现有所有领域。主 change 落 law-bench-internal（openspec root）；Builder 认知面落 paas-tide（team-builder 蓝图 / 知验台本体资产）另行衔接。
