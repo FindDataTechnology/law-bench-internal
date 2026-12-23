@@ -17,7 +17,9 @@ Hermetic: requires a reachable local PostgreSQL (maintenance DSN derived from
 
 from __future__ import annotations
 
+import atexit
 import os
+import sys
 from pathlib import Path
 from urllib.parse import urlparse, urlunparse
 
@@ -124,29 +126,109 @@ def _maint_dsn() -> str:
 
 
 _counter = {"n": 0}
+_TEST_DB_PREFIX = "law_bench_test_"
+_created_test_dbs: set[str] = set()
 
 
 def _new_db_name() -> str:
     _counter["n"] += 1
-    return f"law_bench_test_{os.getpid()}_{_counter['n']}"
+    return f"{_TEST_DB_PREFIX}{os.getpid()}_{_counter['n']}"
+
+
+def _test_db_pid(name: str) -> int | None:
+    """Return the owning PID encoded in a law_bench_test_* database name."""
+    if not name.startswith(_TEST_DB_PREFIX):
+        return None
+    parts = name[len(_TEST_DB_PREFIX):].rsplit("_", 1)
+    if len(parts) != 2 or not all(p.isdigit() for p in parts):
+        return None
+    return int(parts[0])
+
+
+def _pid_alive(pid: int) -> bool:
+    if pid <= 0:
+        return False
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
 
 
 def _create_db(name: str) -> None:
     conn = psycopg.connect(_maint_dsn())
     conn.autocommit = True
     try:
-        conn.execute(f'CREATE DATABASE {name}')
+        conn.execute(f'CREATE DATABASE "{name}"')
+        _created_test_dbs.add(name)
     finally:
         conn.close()
 
 
 def _drop_db(name: str) -> None:
-    conn = psycopg.connect(_maint_dsn())
+    """Drop a disposable test DB even when sessions still hold connections.
+
+    ``WITH (FORCE)`` terminates any straggling connection (e.g. the shared
+    connection from load_vocab_from_db or a test's own connect()) before
+    dropping; plain DROP leaves law_bench_test_* shells behind on interrupt or
+    teardown failure. Kept best-effort so cleanup never masks a test failure.
+    """
+    try:
+        conn = psycopg.connect(_maint_dsn())
+    except Exception as exc:  # noqa: BLE001 - cleanup failure must not mask tests
+        print(f"[conftest] drop {name} skipped: {exc}", file=sys.stderr)
+        return
     conn.autocommit = True
     try:
-        conn.execute(f'DROP DATABASE IF EXISTS {name}')
+        conn.execute(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')
+    except Exception as exc:  # noqa: BLE001
+        print(f"[conftest] drop {name} failed: {exc}", file=sys.stderr)
     finally:
         conn.close()
+        _created_test_dbs.discard(name)
+
+
+def _drop_created_test_dbs() -> None:
+    """atexit backstop for a test run interrupted before fixture teardown."""
+    for name in list(_created_test_dbs):
+        _drop_db(name)
+
+
+def _cleanup_stale_test_dbs() -> list[str]:
+    """Drop law_bench_test_* DBs left by previous test processes that died.
+
+    The owning PID is parsed from the database name; DBs owned by the current
+    process or any live process are left alone. Returns dropped names.
+    """
+    current = os.getpid()
+    try:
+        conn = psycopg.connect(_maint_dsn())
+    except Exception:  # noqa: BLE001 - no DB yet; tests will fail with a clearer error
+        return []
+    conn.autocommit = True
+    dropped: list[str] = []
+    try:
+        rows = conn.execute(
+            "SELECT datname FROM pg_database WHERE datname LIKE 'law_bench_test_%'"
+        ).fetchall()
+        for (name,) in rows:
+            pid = _test_db_pid(name)
+            if pid is None or pid == current or _pid_alive(pid):
+                continue
+            try:
+                conn.execute(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')
+                _created_test_dbs.discard(name)
+                dropped.append(name)
+            except Exception as exc:  # noqa: BLE001 - keep reaping the rest
+                print(f"[conftest] stale drop {name} failed: {exc}", file=sys.stderr)
+    finally:
+        conn.close()
+    return dropped
+
+
+atexit.register(_drop_created_test_dbs)
 
 
 def seed_db(conn) -> None:
@@ -171,6 +253,12 @@ def seed_db(conn) -> None:
         "SELECT id, 'c2', 'd', 'g', 1 FROM rubrics WHERE name = 'l_rubric';"
     )
     conn.commit()
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _reap_stale_test_dbs() -> None:
+    """Reap law_bench_test_* DBs from dead test processes once per session."""
+    _cleanup_stale_test_dbs()
 
 
 @pytest.fixture(scope="session")
@@ -231,11 +319,14 @@ def _session_db_name() -> str:
     # Close any process-wide cached connection to the session DB so the DROP
     # below isn't blocked by "database is being accessed by other users" (the
     # shared connection opened by load_vocab_from_db / store calls via
-    # get_shared_conn leaks across the session otherwise).
+    # get_shared_conn leaks across the session otherwise). _drop_db also uses
+    # WITH (FORCE) as the belt-and-braces path.
     from src.eval.db import close_shared_conn
 
-    close_shared_conn()
-    _drop_db(name)
+    try:
+        close_shared_conn()
+    finally:
+        _drop_db(name)
 
 
 @pytest.fixture
@@ -257,9 +348,11 @@ def empty_db(monkeypatch) -> "psycopg.Connection":
     dsn = _with_db(_base_dsn(), name)
     monkeypatch.setenv("database_url", dsn)
     conn = psycopg.connect(dsn, row_factory=dict_row)
-    yield conn
-    conn.close()
-    _drop_db(name)
+    try:
+        yield conn
+    finally:
+        conn.close()
+        _drop_db(name)
 
 
 def _test_user(request: Request) -> User:
