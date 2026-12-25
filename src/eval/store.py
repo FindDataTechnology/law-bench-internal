@@ -615,9 +615,12 @@ def ensure_schema(db_path=DEFAULT_DB) -> None:
             from ..bench.store import BENCH_SCHEMA
             from ..bench.workspace_store import WORKSPACE_SCHEMA
             from ..bench.libraries import LIBRARY_SCHEMA
+            from ..workspace.store import LEX_WORKSPACE_SCHEMA
 
             conn.execute(BENCH_SCHEMA)
             conn.execute(WORKSPACE_SCHEMA)
+            # 良律工作台（matter workspace）：ws_matters / ws_materials / ws_runs / ws_skills
+            conn.execute(LEX_WORKSPACE_SCHEMA)
             # Domain tree + shared corpus libraries (add-domain-tree-and-shared-
             # libraries). Runs after WORKSPACE_SCHEMA because its ALTERs touch
             # domains / knowledge_units, and it backfills the pre-tree rows.

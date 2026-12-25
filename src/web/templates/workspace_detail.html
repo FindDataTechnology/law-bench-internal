@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}{{ matter.title }} · 事项工作台{% endblock %}
+{% block content %}
+<div class="toolbar between">
+  <div>
+    <a href="/workspace">← 事项列表</a>
+    <h1>{{ matter.title }}</h1>
+    <div class="muted">
+      事项 ID <code>{{ matter.id }}</code> · 状态 {{ matter.status }}
+      {% if matter.cause %} · 案由 {{ matter.cause }}{% endif %}
+    </div>
+  </div>
+  <div>
+    <a class="btn" href="/workspace/{{ matter.id }}/export?fmt=md">导出 Markdown</a>
+    <a class="btn" href="/workspace/{{ matter.id }}/export?fmt=docx">导出 Word</a>
+  </div>
+</div>
+
+<div class="panel" id="materials">
+  <h2>材料（{{ materials|length }}）</h2>
+  <form method="post" action="/workspace/{{ matter.id }}/materials" enctype="multipart/form-data" class="inline-form">
+    <input type="file" name="file" required>
+    <button class="btn btn-primary" type="submit">上传材料</button>
+  </form>
+  <p class="muted">支持 txt / md / csv / json / html / docx / pdf；抽不出文本的材料会如实标 <code>unavailable</code>，不编造内容。</p>
+  {% if materials %}
+  <table>
+    <thead><tr><th>文件</th><th>大小</th><th>文本</th><th>摘要</th><th>上传时间</th><th>操作</th></tr></thead>
+    <tbody>
+      {% for m in materials %}
+      <tr>
+        <td><strong>{{ m.filename }}</strong></td>
+        <td>{{ m.size_bytes }} B</td>
+        <td>
+          {% if m.text_status == 'extracted' %}<span class="badge local">extracted</span>{% else %}<span class="badge">{{ m.text_status }}</span>{% endif %}
+        </td>
+        <td class="muted">{{ m.text_len }} 字 · <code>{{ m.sha256[:16] }}…</code></td>
+        <td class="muted">{{ (m.created_at or '')[:19] }}</td>
+        <td>
+          <form method="post" action="/workspace/{{ matter.id }}/materials/{{ m.id }}/delete" class="inline-form">
+            <button class="btn btn-sm btn-danger" type="submit">删除</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">还没有材料。上传合同、判决书或案卷材料后即可运行审查。</p>
+  {% endif %}
+</div>
+
+<div class="panel" id="run">
+  <h2>运行</h2>
+
+  <h3>审查表（材料 × 问题）</h3>
+  <form method="post" action="/workspace/{{ matter.id }}/runs">
+    <input type="hidden" name="kind" value="review_table">
+    <label>问题（每行一个）<br>
+      <textarea name="questions" rows="3" cols="70">{{ default_questions }}</textarea>
+    </label>
+    {% if skills %}
+    <label>技能（可选）<br>
+      <select name="skill_id">
+        <option value="">（无）</option>
+        {% for s in skills %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+      </select>
+    </label>
+    {% endif %}
+    <button class="btn btn-primary" type="submit">运行审查表</button>
+  </form>
+
+  <h3>研究（法条检索 → 综合 → 引证核验）</h3>
+  <form method="post" action="/workspace/{{ matter.id }}/runs" class="inline-form">
+    <input type="hidden" name="kind" value="research">
+    <input type="text" name="query" placeholder="研究问题，例如：违约金过高的调整标准" size="60">
+    <button class="btn btn-primary" type="submit">运行研究</button>
+  </form>
+
+  <h3>引证核验</h3>
+  <form method="post" action="/workspace/{{ matter.id }}/runs">
+    <input type="hidden" name="kind" value="verify">
+    <textarea name="query" rows="3" cols="70" placeholder="粘贴要核验的文本（含《法规全称》第X条 / 案号）"></textarea>
+    <br>
+    <button class="btn btn-primary" type="submit">核验引证</button>
+  </form>
+</div>
+
+<div class="panel" id="runs">
+  <h2>运行记录（{{ runs|length }}）</h2>
+  {% if not runs %}<p class="muted">还没有运行。先上传材料，再运行审查表或研究。</p>{% endif %}
+  {% for run in runs %}
+  <div class="ledger-sheet">
+    <h3>{{ run.kind }} · {{ run.status }} <span class="muted"><code>{{ run.id }}</code> · {{ (run.created_at or '')[:19] }}</span></h3>
+    <ul>
+      {% for step in run.plan %}
+      <li>[{{ step.status }}] {{ step.step }}：{{ step.detail or '' }}</li>
+      {% endfor %}
+    </ul>
+
+    {% if run.kind == 'review_table' and run.result.rows %}
+      {% for row in run.result.rows %}
+      <h4>{{ row.filename }}</h4>
+      <table>
+        <thead><tr><th>问题</th><th>结论</th><th>状态</th></tr></thead>
+        <tbody>
+          {% for c in row.cells %}
+          <tr>
+            <td>{{ c.question }}</td>
+            <td>{{ c.answer or c.error or '' }}</td>
+            <td>{% if c.status == 'ok' %}<span class="badge local">ok</span>{% else %}<span class="badge">{{ c.status }}</span>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endfor %}
+    {% elif run.kind == 'research' %}
+      <p>{% if run.result.answer %}{{ run.result.answer }}{% else %}（无回答：{{ run.result.error or '未知' }}）{% endif %}</p>
+      {% if run.result.hits %}
+      <details>
+        <summary class="muted">检索命中 {{ run.result.hits|length }} 段</summary>
+        <ul>
+          {% for h in run.result.hits %}
+          <li><strong>{{ h.title }}</strong>（{{ h.law_status or '状态未知' }}）<div class="muted">{{ (h.chunk_text or '')[:240] }}</div></li>
+          {% endfor %}
+        </ul>
+      </details>
+      {% endif %}
+    {% endif %}
+
+    {% if run.citations %}
+    <h4>引证核验（{{ run.citations|length }} 条）</h4>
+    <table>
+      <thead><tr><th>引证</th><th>判定</th><th>状态</th><th>说明</th><th>as_of</th></tr></thead>
+      <tbody>
+        {% for c in run.citations %}
+        <tr>
+          <td>{{ c.citation }}</td>
+          <td>
+            {% if c.verdict == 'ok' %}<span class="badge local">ok</span>
+            {% elif c.verdict == 'fail' %}<span class="badge"><strong>fail</strong></span>
+            {% else %}<span class="badge">{{ c.verdict }}</span>{% endif %}
+          </td>
+          <td>{{ c.status or '-' }}</td>
+          <td class="muted">{{ c.note or '' }}</td>
+          <td class="muted">{{ c.as_of or '-' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

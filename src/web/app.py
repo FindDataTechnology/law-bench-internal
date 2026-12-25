@@ -59,6 +59,7 @@ from .routes import (
     review,
     samples,
     search,
+    workspace,
 )
 
 from src.settings import check_auth_config
@@ -137,6 +138,8 @@ def create_app() -> FastAPI:
     app.include_router(asset_transfer.router)
     app.include_router(console.read_only_router)
     app.include_router(console.write_router)
+    app.include_router(workspace.router)
+    app.include_router(workspace.api_router)
 
     # Resolve the active locale once per request, stash it for the template
     # context processor, and persist the choice as a cookie so it sticks.

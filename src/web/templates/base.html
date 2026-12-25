@@ -28,6 +28,7 @@
           working, they are simply no longer offered as top-level navigation.
           Keeping the old list here would keep teaching users the old model. -#}
       <a href="/d"{% if request.url.path == '/d' %} aria-current="page"{% endif %}>{{ t.nav.estate }}</a>
+      <a href="/workspace"{% if request.url.path.startswith('/workspace') or request.url.path.startswith('/skills') %} aria-current="page"{% endif %}>事项工作台</a>
       {% endif %}
       {# 我的域 (web-rbac delta, C5 域优先): ONE entry point, not two links per
          domain. The domain list is the primary navigation surface for choosing

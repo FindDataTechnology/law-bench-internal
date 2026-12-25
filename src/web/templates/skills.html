@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Skills Builder · {{ t.nav.brand }}{% endblock %}
+{% block content %}
+<div class="toolbar between">
+  <div>
+    <a href="/workspace">← 事项工作台</a>
+    <h1>Skills Builder</h1>
+  </div>
+</div>
+<p class="muted">可复用的审查技能：名称 + 额外审阅要求（prompt）。<code>shared</code> = 共享给所有登录用户。</p>
+
+<div class="panel">
+  <h2>新建技能</h2>
+  <form method="post" action="/skills" class="inline-form">
+    <input type="text" name="name" placeholder="技能名称（必填）" required maxlength="120">
+    <input type="text" name="description" placeholder="说明（可缺）" maxlength="300">
+    <select name="kind">
+      <option value="review_table">review_table</option>
+      <option value="research">research</option>
+      <option value="verify">verify</option>
+    </select>
+    <button class="btn btn-primary" type="submit">新建</button>
+    <br>
+    <textarea name="prompt" rows="4" cols="80" placeholder="额外审阅要求，例如：重点检查违约责任是否对等；缺失条款要指出。"></textarea>
+    <label class="check"><input type="checkbox" name="shared" value="1"> 共享给所有人</label>
+  </form>
+</div>
+
+<div class="panel">
+  <h2>技能（{{ skills|length }}）</h2>
+  {% if skills %}
+  <table>
+    <thead><tr><th>名称</th><th>类型</th><th>说明</th><th>审阅要求</th><th>共享</th><th>操作</th></tr></thead>
+    <tbody>
+      {% for s in skills %}
+      <tr>
+        <td><strong>{{ s.name }}</strong><div class="muted"><code>{{ s.id }}</code></div></td>
+        <td><span class="badge">{{ s.kind }}</span></td>
+        <td class="muted">{{ s.description or '' }}</td>
+        <td class="muted">{{ (s.prompt or '')[:120] }}</td>
+        <td>{{ '是' if s.shared else '否' }}</td>
+        <td>
+          <form method="post" action="/skills/{{ s.id }}/delete" class="inline-form">
+            <button class="btn btn-sm btn-danger" type="submit">删除</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">还没有技能。新建一个后可在事项的「审查表」里选用。</p>
+  {% endif %}
+</div>
+{% endblock %}

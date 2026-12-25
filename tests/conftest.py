@@ -104,6 +104,11 @@ _ALL_TABLES = (
     "rag_corpora",
     "domains",
     "ontology_templates",
+    # 良律工作台（src/workspace/store.py）：引用方（ws_runs/ws_materials）在前
+    "ws_runs",
+    "ws_materials",
+    "ws_skills",
+    "ws_matters",
 )
 
 
