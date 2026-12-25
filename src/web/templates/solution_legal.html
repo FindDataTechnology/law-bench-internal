@@ -11,6 +11,7 @@
   .ls-pill.warn, .ls-pill.attention { background: #fffbeb; color: #92400e; border-color: #fde68a; }
   .ls-pill.fail { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
   .ls-pill.blocked, .ls-pill.unknown, .ls-pill.unavailable { background: #f3f4f6; color: #4b5563; border-color: #e5e7eb; }
+  .ls-pill.na, .ls-chip.na { background: #eef2ff; color: #4338ca; }
   .ls-section { margin: 1.4rem 0; }
   .ls-section h2 { font-size: 1rem; margin: 0 0 0.5rem; display: flex; align-items: baseline; gap: 0.5rem; }
   .ls-section h2 .muted { font-weight: 400; font-size: 0.78rem; }
@@ -54,7 +55,7 @@
   </div>
 </div>
 
-<p class="hint">指标来自线上 PostgreSQL（良律工作台 / 法律域 / 合同起草评测）+ HTTP/TCP 探针 + bench 公开检索评测 JSON；只读聚合，不触发模型调用。未实探项显示 unknown，不折算为通过。</p>
+<p class="hint">指标来自线上 PostgreSQL（良律工作台 / 法律域 / 合同起草评测）+ HTTP/TCP 探针 + bench 公开检索评测 JSON + K8s CronJob API；judge 健康用一次 max_tokens=1 的真实调用实探，其余只读聚合。未实探项显示 unknown，不折算为通过。</p>
 
 <section class="ls-section" aria-label="核心指标">
   <div class="ls-kpis">
@@ -129,6 +130,36 @@
   </div>
   {% else %}
   <div class="ls-note">{{ m.domain_quality.note }}</div>
+  {% endif %}
+</section>
+
+<section class="ls-section" aria-label="K8s CronJob 状态">
+  <h2>K8s CronJob 状态 <span class="muted">cluster batch/v1 · {{ m.cronjobs.namespace if m.cronjobs else 'law-bench' }} namespace</span></h2>
+  {% if m.cronjobs and m.cronjobs.available %}
+  <div class="ls-table-wrap">
+    <table class="ls-table">
+      <thead><tr><th>CronJob</th><th>排期（时区）</th><th>状态</th><th>最近成功</th><th>最近一次 Job</th><th>说明</th></tr></thead>
+      <tbody>
+        {% for cj in m.cronjobs['items'] %}
+        <tr>
+          <td><strong>{{ cj.name }}</strong></td>
+          <td class="num">{{ cj.schedule }} <span class="detail">({{ cj.timezone }})</span></td>
+          <td><span class="ls-chip {{ cj.status }}">{{ cj.status }}</span></td>
+          <td class="num">{{ cj.last_successful_time or '—' }}</td>
+          <td class="num">
+            {% if cj.latest_job %}
+              {{ cj.latest_job.name }}<div class="detail">{{ cj.latest_job.state }} · {{ cj.latest_job.completed_at or cj.latest_job.started_at or '—' }}</div>
+            {% else %}—{% endif %}
+          </td>
+          <td class="detail">{{ cj.note }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="ls-note" style="margin-top:0.5rem">{{ m.cronjobs.note }}</div>
+  {% else %}
+  <div class="ls-note">{{ m.cronjobs.note if m.cronjobs else '未取得 K8s CronJob 状态' }}</div>
   {% endif %}
 </section>
 

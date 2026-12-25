@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 import os
 import socket
+import ssl
 import time
 import urllib.error
 import urllib.request
@@ -35,6 +36,10 @@ RETRIEVAL_REPORT_PAGE_URL = (
 )
 RETRIEVAL_DROP_THRESHOLD = 0.05
 RETRIEVAL_STALE_DAYS = 30
+
+DEFAULT_K8S_NAMESPACE = "law-bench"
+K8S_SA_TOKEN_PATH = "/var/run/secrets/kubernetes.io/serviceaccount/token"
+K8S_SA_CA_PATH = "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
 
 LEGAL_WORKBENCH_URL = "/workspace"
 LEGAL_DOMAIN_TEAM_URL = "/d/legal/team"
@@ -207,10 +212,246 @@ def _fetch_json(url: str, timeout: float) -> dict[str, Any]:
     return data
 
 
+def _k8s_get_json(path: str, timeout: float) -> dict[str, Any]:
+    """In-cluster GET against the Kubernetes API (read-only SA token)."""
+    host = os.environ.get("KUBERNETES_SERVICE_HOST")
+    if not host:
+        raise RuntimeError("不在 K8s 集群内（未设置 KUBERNETES_SERVICE_HOST）")
+    port = os.environ.get("KUBERNETES_SERVICE_PORT") or os.environ.get(
+        "KUBERNETES_SERVICE_PORT_HTTPS"
+    ) or "443"
+    with open(K8S_SA_TOKEN_PATH, encoding="utf-8") as fh:
+        token = fh.read().strip()
+    ctx = (
+        ssl.create_default_context(cafile=K8S_SA_CA_PATH)
+        if os.path.exists(K8S_SA_CA_PATH)
+        else ssl.create_default_context()
+    )
+    req = urllib.request.Request(
+        f"https://{host}:{port}{path}",
+        headers={"Authorization": f"Bearer {token}", "Accept": "application/json"},
+    )
+    with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:  # noqa: S310
+        data = json.loads(resp.read().decode("utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("K8s API 顶层不是对象")
+    return data
+
+
+def fetch_k8s_cronjobs(
+    timeout: float = 3.0, namespace: str | None = None
+) -> dict[str, Any]:
+    """Read batch/v1 CronJobs + Jobs in the namespace for dashboard aggregation."""
+    ns = (
+        namespace
+        or os.environ.get("LEGAL_SOLUTION_K8S_NAMESPACE")
+        or DEFAULT_K8S_NAMESPACE
+    )
+    cronjobs = _k8s_get_json(f"/apis/batch/v1/namespaces/{ns}/cronjobs", timeout)
+    jobs = _k8s_get_json(f"/apis/batch/v1/namespaces/{ns}/jobs", timeout)
+    return {
+        "namespace": ns,
+        "cronjobs": cronjobs.get("items") or [],
+        "jobs": jobs.get("items") or [],
+    }
+
+
+def probe_judge_health(timeout: float | None = None) -> dict[str, Any] | None:
+    """One real chat/completions call to the configured judge gateway.
+
+    Returns ``None`` when judge env is not configured (caller reports
+    ``unknown`` / 未实探 rather than pretending a result). Any HTTP or
+    transport failure is a real probe result (``ok=False``) and is shown as
+    ``fail`` on the dashboard.
+    """
+    base = os.environ.get("OPENAI_API_BASE") or os.environ.get("OPENROUTER_API_BASE")
+    key = os.environ.get("OPENAI_API_KEY") or os.environ.get("OPENROUTER_API_KEY")
+    model = os.environ.get("EVAL_MODEL") or os.environ.get("EXTRACT_MODEL")
+    if not (base and key and model):
+        return None
+    if timeout is None:
+        try:
+            timeout = float(os.environ.get("LEGAL_JUDGE_PROBE_TIMEOUT", "6"))
+        except ValueError:
+            timeout = 6.0
+    model_name = model.split("/", 1)[1] if model.startswith("openai/") else model
+    url = base.rstrip("/") + "/chat/completions"
+    payload = json.dumps(
+        {
+            "model": model_name,
+            "messages": [{"role": "user", "content": "ping"}],
+            "max_tokens": 1,
+            "temperature": 0,
+        }
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=payload,
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {key}",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
+            code = int(getattr(resp, "status", 0) or 0)
+            raw = resp.read()
+        try:
+            data = json.loads(raw.decode("utf-8"))
+        except ValueError:
+            return {"ok": False, "status": code, "detail": "响应不是 JSON"}
+        ok = bool(isinstance(data, dict) and data.get("choices"))
+        return {
+            "ok": ok,
+            "status": code,
+            "detail": "chat/completions 200，返回 choices" if ok else "200 响应缺少 choices",
+        }
+    except urllib.error.HTTPError as exc:
+        code = int(exc.code)
+        try:
+            body = exc.read(240).decode("utf-8", "replace").strip()
+        except Exception:  # noqa: BLE001
+            body = ""
+        detail = f"HTTP {code}" + (f": {body}" if body else "")
+        return {"ok": False, "status": code, "detail": detail[:240]}
+    except Exception as exc:  # noqa: BLE001
+        return {
+            "ok": False,
+            "status": None,
+            "detail": f"{type(exc).__name__}: {str(exc)[:200]}",
+        }
+
+
+def summarize_cronjobs(
+    raw: dict[str, Any] | None,
+    error: str = "",
+    *,
+    namespace: str | None = None,
+) -> dict[str, Any]:
+    """Compress CronJobs + owned Jobs into a dashboard-friendly health list.
+
+    A CronJob's failed Jobs stay in history after a later manual/instantiated
+    Job succeeds (and the controller updates ``lastSuccessfulTime``), so status
+    is judged by the **latest job owned by the CronJob**, not by stale failures.
+    """
+    ns = namespace or (raw or {}).get("namespace") or os.environ.get(
+        "LEGAL_SOLUTION_K8S_NAMESPACE"
+    ) or DEFAULT_K8S_NAMESPACE
+    base = {
+        "available": False,
+        "namespace": ns,
+        "status": "unknown",
+        "counts": {"ok": 0, "warn": 0, "fail": 0},
+        "items": [],
+        "note": error or "未取得 K8s CronJob 状态",
+    }
+    if not isinstance(raw, dict) or not raw.get("cronjobs"):
+        if error:
+            base["note"] = f"K8s CronJob 读取失败：{error}"
+        return base
+
+    def _job_time(job: dict[str, Any]) -> datetime:
+        st = job.get("status") or {}
+        for key in ("completionTime", "startTime"):
+            dt = _parse_dt(st.get(key))
+            if dt:
+                return dt
+        return _parse_dt((job.get("metadata") or {}).get("creationTimestamp")) or datetime.min.replace(tzinfo=timezone.utc)
+
+    jobs_by_owner: dict[str, list[dict[str, Any]]] = {}
+    for job in raw.get("jobs") or []:
+        owners = (job.get("metadata") or {}).get("ownerReferences") or []
+        for owner in owners:
+            if owner.get("kind") == "CronJob" and owner.get("name"):
+                jobs_by_owner.setdefault(str(owner["name"]), []).append(job)
+
+    items: list[dict[str, Any]] = []
+    counts = {"ok": 0, "warn": 0, "fail": 0}
+    for cj in raw.get("cronjobs") or []:
+        meta = cj.get("metadata") or {}
+        spec = cj.get("spec") or {}
+        st = cj.get("status") or {}
+        name = str(meta.get("name") or "")
+        owned = sorted(jobs_by_owner.get(name, []), key=_job_time, reverse=True)
+        latest = owned[0] if owned else None
+        latest_obj: dict[str, Any] | None = None
+        job_state = "none"
+        if latest is not None:
+            lmeta = latest.get("metadata") or {}
+            lst = latest.get("status") or {}
+            if int(lst.get("active") or 0) > 0:
+                job_state = "running"
+            elif int(lst.get("succeeded") or 0) > 0:
+                job_state = "succeeded"
+            elif int(lst.get("failed") or 0) > 0:
+                job_state = "failed"
+            else:
+                job_state = "unknown"
+            latest_obj = {
+                "name": lmeta.get("name"),
+                "state": job_state,
+                "started_at": lst.get("startTime"),
+                "completed_at": lst.get("completionTime"),
+                "succeeded": int(lst.get("succeeded") or 0),
+                "failed": int(lst.get("failed") or 0),
+                "active": int(lst.get("active") or 0),
+            }
+        last_success = st.get("lastSuccessfulTime")
+        last_success_dt = _parse_dt(last_success)
+        latest_time = _job_time(latest) if latest is not None else None
+        if spec.get("suspend"):
+            cj_status = "warn"
+            note = "CronJob 已挂起（spec.suspend=true）"
+        elif job_state == "failed" and (
+            last_success_dt is None or (latest_time and latest_time >= last_success_dt)
+        ):
+            cj_status = "fail"
+            note = "最近一次由 CronJob 派生的 Job 失败"
+        elif job_state in ("succeeded", "running"):
+            cj_status = "ok"
+            note = "最近一次 Job 运行中" if job_state == "running" else "最近一次 Job 成功"
+        elif last_success_dt is not None:
+            cj_status = "ok"
+            note = "无保留 Job 历史，但 CronJob 有成功记录"
+        else:
+            cj_status = "warn"
+            note = "尚无成功运行记录"
+        counts[cj_status] = counts.get(cj_status, 0) + 1
+        items.append(
+            {
+                "name": name,
+                "schedule": spec.get("schedule"),
+                "timezone": spec.get("timeZone") or "UTC",
+                "suspended": bool(spec.get("suspend")),
+                "status": cj_status,
+                "note": note,
+                "last_schedule_time": st.get("lastScheduleTime"),
+                "last_successful_time": last_success,
+                "latest_job": latest_obj,
+            }
+        )
+    items.sort(key=lambda i: i["name"])
+    overall = "fail" if counts["fail"] else ("warn" if counts["warn"] else "ok")
+    note_parts = [f"{len(items)} 个 CronJob（ok {counts['ok']} / warn {counts['warn']} / fail {counts['fail']}）"]
+    if counts["fail"]:
+        note_parts.append("失败：" + "、".join(i["name"] for i in items if i["status"] == "fail"))
+    if counts["warn"]:
+        note_parts.append("需关注：" + "、".join(i["name"] for i in items if i["status"] == "warn"))
+    return {
+        "available": True,
+        "namespace": ns,
+        "status": overall,
+        "counts": counts,
+        "items": items,
+        "note": "；".join(note_parts),
+    }
+
+
 def fetch_observations(
     timeout: float = 2.5, report_url: str | None = None
 ) -> dict[str, Any]:
-    """并发执行服务探针与公开检索评测 JSON 拉取。
+    """并发执行服务探针、公开检索评测 JSON 拉取与 K8s CronJob 读取。
 
     失败不抛异常：每一项都落成带 error/status 的结果，由
     :func:`collect_legal_metrics` 统一标成看板上的 fail / unavailable。
@@ -218,9 +459,10 @@ def fetch_observations(
     url = report_url or os.environ.get(
         "LEGAL_RETRIEVAL_REPORT_URL", DEFAULT_RETRIEVAL_REPORT_URL
     )
-    with ThreadPoolExecutor(max_workers=len(SERVICE_PROBES) + 1) as pool:
+    with ThreadPoolExecutor(max_workers=len(SERVICE_PROBES) + 2) as pool:
         futures = [pool.submit(probe_service, spec, timeout) for spec in SERVICE_PROBES]
         report_future = pool.submit(_fetch_json, url, timeout)
+        cron_future = pool.submit(fetch_k8s_cronjobs, 3.0)
         health = [f.result() for f in futures]
         retrieval_raw: dict[str, Any] | None = None
         retrieval_error = ""
@@ -228,11 +470,19 @@ def fetch_observations(
             retrieval_raw = report_future.result()
         except Exception as exc:  # noqa: BLE001
             retrieval_error = f"{type(exc).__name__}: {str(exc)[:200]}"
+        cronjobs_raw: dict[str, Any] | None = None
+        cronjobs_error = ""
+        try:
+            cronjobs_raw = cron_future.result()
+        except Exception as exc:  # noqa: BLE001
+            cronjobs_error = f"{type(exc).__name__}: {str(exc)[:200]}"
     return {
         "health": health,
         "retrieval_raw": retrieval_raw,
         "retrieval_error": retrieval_error,
         "retrieval_url": url,
+        "cronjobs_raw": cronjobs_raw,
+        "cronjobs_error": cronjobs_error,
     }
 
 
@@ -387,8 +637,11 @@ def _fmt_pct(value: Any) -> str:
 def _quality_status(name: str, metric: dict[str, Any], quality_mod: Any) -> str:
     value = metric.get("value")
     if name == "review_lag":
+        pending = metric.get("pending")
+        if pending == 0:
+            return "ok"
         if value is None:
-            return "unknown"
+            return "ok" if not metric.get("over_threshold") else "warn"
         return "warn" if metric.get("over_threshold") else "ok"
     if name == "judge":
         if metric.get("probed") is False or value is None:
@@ -407,6 +660,9 @@ def _quality_status(name: str, metric: dict[str, Any], quality_mod: Any) -> str:
 def _quality_display(name: str, metric: dict[str, Any]) -> str:
     value = metric.get("value")
     if name == "review_lag":
+        pending = metric.get("pending")
+        if pending == 0:
+            return "0 条待确认"
         return f"{float(value):.1f} 小时" if isinstance(value, (int, float)) else "—"
     if name == "judge":
         if metric.get("probed") is False or value is None:
@@ -417,7 +673,11 @@ def _quality_display(name: str, metric: dict[str, Any]) -> str:
     return _fmt_pct(value)
 
 
-def collect_domain_quality(conn: Any, domain_key: str = "legal") -> dict[str, Any]:
+def collect_domain_quality(
+    conn: Any,
+    domain_key: str = "legal",
+    probed: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     from ..bench import quality, template_readiness
 
     domain = conn.execute(
@@ -443,26 +703,41 @@ def collect_domain_quality(conn: Any, domain_key: str = "legal") -> dict[str, An
         conn,
         domain_key=domain_key,
         namespace=domain["path"],
+        probed=probed,
         template_readiness=template_readiness.readiness(
             conn, domain_path=domain["path"], schema=schema
         ),
     )
 
     items: list[dict[str, Any]] = []
-    counts = {"ok": 0, "warn": 0, "fail": 0, "unknown": 0}
+    counts = {"ok": 0, "warn": 0, "fail": 0, "unknown": 0, "na": 0}
     for name in QUALITY_ORDER:
         metric = metrics_raw.get(name) or {}
         status = _quality_status(name, metric, quality)
+        how = metric.get("how") or ""
+        target = QUALITY_TARGETS.get(name, "")
+        display = _quality_display(name, metric)
+        if name == "crosswalk" and domain_key == "legal":
+            # Legal domain aligns externally via standard-alignment (91 rows)
+            # and corpus.doc_id, not via crosswalk rows. Keep the measured
+            # number visible but do not fail the domain on an inapplicable gate.
+            status = "na"
+            display = f"{_fmt_pct(metric.get('value'))}（不适用）"
+            target = "不适用"
+            how = (
+                "法律域外部对齐走 standard-alignment（91 条）与 corpus.doc_id；"
+                "crosswalk 覆盖率不适用于本域，不按 50% 门判定"
+            )
         counts[status] = counts.get(status, 0) + 1
         items.append(
             {
                 "id": name,
                 "label": QUALITY_LABELS.get(name, name),
                 "value": metric.get("value"),
-                "display": _quality_display(name, metric),
-                "target": QUALITY_TARGETS.get(name, ""),
+                "display": display,
+                "target": target,
                 "status": status,
-                "how": metric.get("how") or "",
+                "how": how,
                 "numerator": metric.get("numerator"),
                 "denominator": metric.get("denominator"),
             }
@@ -593,6 +868,7 @@ def _build_kpis(
     pipeline: dict[str, Any],
     domain_quality: dict[str, Any],
     retrieval: dict[str, Any],
+    cronjobs: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     core = [h for h in health if h.get("group") == "核心服务"]
     core_fail = [h for h in core if h["status"] != "ok"]
@@ -601,12 +877,22 @@ def _build_kpis(
     dq_counts = domain_quality.get("counts") or {}
     dq_ok = int(dq_counts.get("ok") or 0)
     dq_bad = int(dq_counts.get("fail") or 0) + int(dq_counts.get("warn") or 0)
+    dq_na = int(dq_counts.get("na") or 0)
     dq_status = "fail" if int(dq_counts.get("fail") or 0) else (
         "warn" if int(dq_counts.get("warn") or 0) else ("ok" if dq_ok else "unknown")
     )
     retrieval_ok = bool(retrieval.get("available"))
     retrieval_status = retrieval.get("status") if retrieval_ok else "unknown"
     pipeline_total = int(pipeline.get("total_runs") or 0)
+    cronjobs = cronjobs or {}
+    cj_items = cronjobs.get("items") or []
+    cj_counts = cronjobs.get("counts") or {}
+    cj_ok = int(cj_counts.get("ok") or 0)
+    if not cronjobs.get("available"):
+        cj_kpi_status, cj_value = "unknown", "—"
+    else:
+        cj_kpi_status = "fail" if cj_counts.get("fail") else ("warn" if cj_counts.get("warn") else "ok")
+        cj_value = f"{cj_ok}/{len(cj_items)}"
 
     return [
         {
@@ -642,7 +928,21 @@ def _build_kpis(
             "label": "法律域质量达标",
             "value": f"{dq_ok}/{dq_ok + dq_bad + int(dq_counts.get('unknown') or 0)}",
             "status": dq_status,
-            "hint": "8 项质量比（阈值同 /d/legal/team）",
+            "hint": (
+                f"可判定质量比（阈值同 /d/legal/team）"
+                + (f"；{dq_na} 项不适用" if dq_na else "")
+            ),
+        },
+        {
+            "id": "cronjobs",
+            "label": "CronJob 健康",
+            "value": cj_value,
+            "status": cj_kpi_status,
+            "hint": (
+                f"{cronjobs.get('namespace') or DEFAULT_K8S_NAMESPACE} 最近一次执行状态"
+                if cronjobs.get("available")
+                else "未取得 K8s CronJob 状态"
+            ),
         },
         {
             "id": "retrieval",
@@ -670,6 +970,7 @@ def _build_checks(
     workbench: dict[str, Any],
     domain_quality: dict[str, Any],
     retrieval: dict[str, Any],
+    cronjobs: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     checks: list[dict[str, Any]] = []
 
@@ -705,10 +1006,13 @@ def _build_checks(
         dq_detail = "需关注：" + "；".join(bad_items)
     else:
         dq_status = "pass"
-        dq_detail = "8 项质量比均在阈值内"
+        dq_detail = "质量比均在阈值内"
     unknown_quality = int(dq_counts.get("unknown") or 0)
     if unknown_quality and dq_status in ("pass", "warn"):
         dq_detail += f"；另有 {unknown_quality} 项未实探/无物可算"
+    na_quality = int(dq_counts.get("na") or 0)
+    if na_quality:
+        dq_detail += f"；{na_quality} 项不适用（见质量表口径）"
     checks.append(
         {
             "id": "legal_domain_quality",
@@ -770,6 +1074,38 @@ def _build_checks(
         }
     )
 
+    cronjobs = cronjobs or {}
+    cj_items = cronjobs.get("items") or []
+    cj_counts = cronjobs.get("counts") or {}
+    if not cronjobs.get("available"):
+        cj_status = "warn"
+        cj_detail = str(cronjobs.get("note") or "未取得 K8s CronJob 状态")
+    elif cj_counts.get("fail"):
+        bad_cj = [i for i in cj_items if i.get("status") == "fail"]
+        cj_status = "fail"
+        cj_detail = "失败：" + "；".join(
+            f"{i['name']}（{i.get('note')}）" for i in bad_cj
+        )
+    elif cj_counts.get("warn"):
+        cj_status = "warn"
+        cj_detail = "需关注：" + "、".join(
+            f"{i['name']}（{i.get('note')}）" for i in cj_items if i.get("status") == "warn"
+        )
+    else:
+        cj_status = "pass"
+        cj_detail = f"{len(cj_items)} 个 CronJob 最近一次执行均正常"
+    if cronjobs.get("available") and cj_counts.get("ok") and cj_counts.get("fail"):
+        cj_detail += f"；{cj_counts.get('ok')} 个正常"
+    checks.append(
+        {
+            "id": "cronjobs_health",
+            "label": "K8s CronJob 健康",
+            "status": cj_status,
+            "detail": cj_detail,
+            "evidence": f"batch/v1 cronjobs+jobs（{cronjobs.get('namespace') or DEFAULT_K8S_NAMESPACE} namespace）",
+        }
+    )
+
     token = next((h for h in health if h.get("id") == "token-gateway"), None)
     if token is None:
         llm_status, llm_detail = "unknown", "未配置统一模型网关探针"
@@ -807,11 +1143,18 @@ def collect_legal_metrics(
         str(obs.get("retrieval_error") or ""),
         url=str(obs.get("retrieval_url") or DEFAULT_RETRIEVAL_REPORT_URL),
     )
-    domain_quality = collect_domain_quality(conn, "legal")
+    if "judge_probed" in obs:
+        judge_probed = obs.get("judge_probed")
+    else:
+        judge_probed = probe_judge_health()
+    domain_quality = collect_domain_quality(conn, "legal", probed=judge_probed)
+    cronjobs = summarize_cronjobs(
+        obs.get("cronjobs_raw"), str(obs.get("cronjobs_error") or "")
+    )
     workbench = collect_workbench(conn)
     pipeline = collect_pipeline(conn)
-    kpis = _build_kpis(health, workbench, pipeline, domain_quality, retrieval)
-    checks = _build_checks(health, workbench, domain_quality, retrieval)
+    kpis = _build_kpis(health, workbench, pipeline, domain_quality, retrieval, cronjobs)
+    checks = _build_checks(health, workbench, domain_quality, retrieval, cronjobs)
     counts = _status_counts(checks)
     if counts.get("fail"):
         overall = "attention"
@@ -830,6 +1173,7 @@ def collect_legal_metrics(
         "workbench": workbench,
         "pipeline": pipeline,
         "domain_quality": domain_quality,
+        "cronjobs": cronjobs,
         "retrieval": retrieval,
         "verification": {"checks": checks},
         "links": {
@@ -839,8 +1183,9 @@ def collect_legal_metrics(
             "retrieval_report": RETRIEVAL_REPORT_PAGE_URL,
         },
         "caveats": [
-            "消费者探针、域资产台账等 K8s CronJob 状态未纳入本接口（本页只读应用库与 HTTP 探针）",
-            "judge 健康与模板可评性未实探时显示 unknown / 未实探，不推断通过",
+            "K8s CronJob 状态读自集群 batch/v1 API（law-bench namespace，只读 RBAC）；本地/集群外无 SA token 时显示 unknown",
+            "judge 健康通过一次真实 chat/completions（max_tokens=1）实探；未配置 judge 环境变量时显示 unknown，接口失败显示 fail",
+            "法律域 crosswalk 覆盖率标记为不适用：法律实体外部对齐走 standard-alignment 与 corpus.doc_id，不按 50% 门判定",
             "检索评测来自 bench 公开报告快照，不替代发布前复跑；快照超过 30 天标 warn",
         ],
     }

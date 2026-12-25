@@ -33,6 +33,7 @@ REQUIRED_KEYS = (
     "workbench",
     "pipeline",
     "domain_quality",
+    "cronjobs",
     "retrieval",
     "verification",
 )

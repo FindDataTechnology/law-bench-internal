@@ -55,6 +55,55 @@ def test_quality_status_mapping():
     assert legal._quality_status("review_lag", lag, quality) == "warn"
     assert legal._quality_display("review_lag", lag) == "48.0 小时"
     assert legal._quality_display("judge", metrics["judge"]) == "未实探"
+    assert legal._quality_status("review_lag", {"value": None, "pending": 0, "over_threshold": False}, quality) == "ok"
+    assert legal._quality_display("review_lag", {"value": None, "pending": 0}) == "0 条待确认"
+
+
+def test_summarize_cronjobs_uses_latest_owned_job():
+    raw = {
+        "namespace": "law-bench",
+        "cronjobs": [
+            {
+                "metadata": {"name": "bench-consumer-probe"},
+                "spec": {"schedule": "20 7 * * *", "timeZone": "Asia/Shanghai"},
+                "status": {
+                    "lastScheduleTime": "2026-12-24T23:20:00Z",
+                    "lastSuccessfulTime": "2026-12-25T21:29:15Z",
+                },
+            }
+        ],
+        "jobs": [
+            {
+                "metadata": {
+                    "name": "old-failed",
+                    "ownerReferences": [{"kind": "CronJob", "name": "bench-consumer-probe"}],
+                },
+                "status": {"failed": 1, "startTime": "2026-12-24T23:20:00Z"},
+            },
+            {
+                "metadata": {
+                    "name": "manual-ok",
+                    "ownerReferences": [{"kind": "CronJob", "name": "bench-consumer-probe"}],
+                },
+                "status": {
+                    "succeeded": 1,
+                    "startTime": "2026-12-25T21:27:44Z",
+                    "completionTime": "2026-12-25T21:29:15Z",
+                },
+            },
+        ],
+    }
+    out = legal.summarize_cronjobs(raw)
+    assert out["available"] is True
+    assert out["status"] == "ok"
+    item = out["items"][0]
+    assert item["latest_job"]["name"] == "manual-ok"
+    assert item["status"] == "ok"
+    assert item["last_successful_time"] == "2026-12-25T21:29:15Z"
+    # No raw data (outside cluster) stays unavailable instead of pretending healthy.
+    off = legal.summarize_cronjobs(None, "RuntimeError: not in cluster")
+    assert off["available"] is False
+    assert off["status"] == "unknown"
 
 
 def test_summarize_retrieval_fresh_ok_and_drop_fail():
@@ -110,7 +159,7 @@ def test_collect_legal_metrics_builds_attention_snapshot(seeded_db, monkeypatch)
     monkeypatch.setattr(
         legal,
         "collect_domain_quality",
-        lambda conn, domain_key="legal": {
+        lambda conn, domain_key="legal", probed=None: {
             "domain": {"key": "legal", "name": "法律域", "path": "legal"},
             "status": "fail",
             "counts": {"ok": 6, "warn": 1, "fail": 1, "unknown": 0},
@@ -136,6 +185,27 @@ def test_collect_legal_metrics_builds_attention_snapshot(seeded_db, monkeypatch)
         "retrieval_raw": _fresh_report(now),
         "retrieval_error": "",
         "retrieval_url": legal.DEFAULT_RETRIEVAL_REPORT_URL,
+        "judge_probed": {"ok": False, "status": 503, "detail": "HTTP 503"},
+        "cronjobs_raw": {
+            "namespace": "law-bench",
+            "cronjobs": [
+                {
+                    "metadata": {"name": "bench-consumer-probe"},
+                    "spec": {"schedule": "20 7 * * *", "timeZone": "Asia/Shanghai"},
+                    "status": {"lastSuccessfulTime": "2026-12-25T21:29:15Z"},
+                }
+            ],
+            "jobs": [
+                {
+                    "metadata": {
+                        "name": "manual-ok",
+                        "ownerReferences": [{"kind": "CronJob", "name": "bench-consumer-probe"}],
+                    },
+                    "status": {"succeeded": 1, "completionTime": "2026-12-25T21:29:15Z"},
+                }
+            ],
+        },
+        "cronjobs_error": "",
     }
     out = legal.collect_legal_metrics(seeded_db, observations=observations)
     assert out["schema"] == "legal-solution-metrics/v1"
@@ -144,6 +214,8 @@ def test_collect_legal_metrics_builds_attention_snapshot(seeded_db, monkeypatch)
     assert checks["workbench_usage"]["status"] == "warn"
     assert checks["llm_upstream"]["status"] == "blocked"
     assert checks["retrieval_eval"]["status"] == "pass"
+    assert checks["cronjobs_health"]["status"] == "pass"
+    assert out["cronjobs"]["status"] == "ok"
     assert out["overall"]["status"] == "attention"
     assert out["kpis"][0]["value"] == "1/1"
 
