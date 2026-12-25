@@ -59,6 +59,7 @@ from .routes import (
     review,
     samples,
     search,
+    solution,
     workspace,
 )
 
@@ -140,6 +141,7 @@ def create_app() -> FastAPI:
     app.include_router(console.write_router)
     app.include_router(workspace.router)
     app.include_router(workspace.api_router)
+    app.include_router(solution.router)
 
     # Resolve the active locale once per request, stash it for the template
     # context processor, and persist the choice as a cookie so it sticks.

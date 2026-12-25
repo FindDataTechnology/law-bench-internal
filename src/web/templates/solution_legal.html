@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}法律领域解决方案 · 管理看板 · {{ t.nav.brand }}{% endblock %}
+
+{% block content %}
+<style>
+  .ls-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.25rem; }
+  .ls-head h1 { margin: 0; }
+  .ls-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; font-size: 0.8rem; color: var(--muted); }
+  .ls-pill { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.12rem 0.5rem; border-radius: 999px; font-size: 0.76rem; font-weight: 700; border: 1px solid transparent; white-space: nowrap; }
+  .ls-pill.ok, .ls-pill.pass, .ls-pill.healthy { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+  .ls-pill.warn, .ls-pill.attention { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+  .ls-pill.fail { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+  .ls-pill.blocked, .ls-pill.unknown, .ls-pill.unavailable { background: #f3f4f6; color: #4b5563; border-color: #e5e7eb; }
+  .ls-section { margin: 1.4rem 0; }
+  .ls-section h2 { font-size: 1rem; margin: 0 0 0.5rem; display: flex; align-items: baseline; gap: 0.5rem; }
+  .ls-section h2 .muted { font-weight: 400; font-size: 0.78rem; }
+  .ls-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.65rem; margin: 1rem 0 0.25rem; }
+  .ls-kpi { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.7rem 0.8rem; }
+  .ls-kpi .k-label { display: flex; justify-content: space-between; align-items: center; gap: 0.3rem; font-size: 0.75rem; color: var(--muted); font-weight: 700; }
+  .ls-kpi .k-value { margin-top: 0.25rem; font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .ls-kpi .k-hint { margin-top: 0.15rem; font-size: 0.7rem; color: var(--muted); }
+  .ls-table-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; }
+  .ls-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .ls-table th, .ls-table td { padding: 0.48rem 0.65rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .ls-table th { color: var(--muted); font-size: 0.72rem; font-weight: 700; white-space: nowrap; background: #fafbfc; }
+  .ls-table tr:last-child td { border-bottom: none; }
+  .ls-table .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ls-table .detail { color: var(--muted); font-size: 0.78rem; }
+  .ls-chip { display: inline-block; padding: 0.06rem 0.42rem; border-radius: 4px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+  .ls-chip.ok, .ls-chip.pass { background: #ecfdf5; color: #047857; }
+  .ls-chip.warn { background: #fffbeb; color: #92400e; }
+  .ls-chip.fail { background: #fef2f2; color: #b91c1c; }
+  .ls-chip.blocked, .ls-chip.unknown, .ls-chip.unavailable { background: #f3f4f6; color: #4b5563; }
+  .ls-note { background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius); padding: 0.75rem 0.9rem; font-size: 0.8rem; color: var(--muted); }
+  .ls-note ul { margin: 0.25rem 0 0; padding-left: 1.1rem; }
+  .ls-links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .ls-link { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.32rem 0.62rem; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); font-size: 0.8rem; }
+  .ls-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+  @media (max-width: 720px) { .ls-two { grid-template-columns: 1fr; } }
+</style>
+
+<div class="ls-head">
+  <div>
+    <h1>法律领域解决方案 · 管理看板</h1>
+    <div class="ls-meta">
+      <span>快照时间 <span class="num">{{ m.as_of }}</span></span>
+      <span class="ls-pill {{ m.overall.status }}">{{ '需关注' if m.overall.status == 'attention' else '健康' }}</span>
+      <span>验证项：{% for k, v in m.overall.checks.items() %}{{ k }}={{ v }} {% endfor %}</span>
+    </div>
+  </div>
+  <div class="ls-meta">
+    <a href="/solution">立即刷新</a>
+    <span>· 每 60 秒自动刷新</span>
+  </div>
+</div>
+
+<p class="hint">指标来自线上 PostgreSQL（良律工作台 / 法律域 / 合同起草评测）+ HTTP/TCP 探针 + bench 公开检索评测 JSON；只读聚合，不触发模型调用。未实探项显示 unknown，不折算为通过。</p>
+
+<section class="ls-section" aria-label="核心指标">
+  <div class="ls-kpis">
+    {% for k in m.kpis %}
+    <div class="ls-kpi">
+      <div class="k-label"><span>{{ k.label }}</span><span class="ls-chip {{ k.status }}">{{ k.status }}</span></div>
+      <div class="k-value num">{{ k.value }}</div>
+      <div class="k-hint">{{ k.hint }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="ls-section" aria-label="验证体系">
+  <h2>验证体系 <span class="muted">可复跑清单（scripts/verify_legal_solution.py）</span></h2>
+  <div class="ls-table-wrap">
+    <table class="ls-table">
+      <thead><tr><th>检查项</th><th>状态</th><th>结论</th><th>证据 / 口径</th></tr></thead>
+      <tbody>
+        {% for c in m.verification.checks %}
+        <tr>
+          <td><strong>{{ c.label }}</strong><div class="detail">{{ c.id }}</div></td>
+          <td><span class="ls-chip {{ c.status }}">{{ c.status }}</span></td>
+          <td>{{ c.detail }}</td>
+          <td class="detail">{{ c.evidence }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="ls-section" aria-label="服务健康">
+  <h2>服务健康探针 <span class="muted">只读探针，每秒级实时</span></h2>
+  <div class="ls-table-wrap">
+    <table class="ls-table">
+      <thead><tr><th>服务</th><th>分组</th><th>状态</th><th>HTTP</th><th>耗时</th><th>地址 / 说明</th></tr></thead>
+      <tbody>
+        {% for h in m.health %}
+        <tr>
+          <td><strong>{{ h.label }}</strong><div class="detail">{{ h.id }}</div></td>
+          <td><span class="detail">{{ h.group }}</span></td>
+          <td><span class="ls-chip {{ h.status }}">{{ '可达' if h.status == 'ok' else '不可达' }}</span></td>
+          <td class="num">{{ h.http_status if h.http_status is not none else 'TCP' }}</td>
+          <td class="num">{{ h.latency_ms }} ms</td>
+          <td class="detail">{{ h.url }}{% if h.note %} · {{ h.note }}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="ls-section" aria-label="法律域质量指标">
+  <h2>法律域质量指标 <span class="muted">域 = {{ m.domain_quality.domain.name if m.domain_quality.domain else '未找到' }} · 阈值同 /d/legal/team</span></h2>
+  {% if m.domain_quality.domain %}
+  <div class="ls-table-wrap">
+    <table class="ls-table">
+      <thead><tr><th>指标</th><th>当前值</th><th>目标</th><th>状态</th><th>口径</th></tr></thead>
+      <tbody>
+        {% for q in m.domain_quality.metrics %}
+        <tr>
+          <td><strong>{{ q.label }}</strong><div class="detail">{{ q.id }}</div></td>
+          <td class="num"><strong>{{ q.display }}</strong>{% if q.value is not none %}<div class="detail">{{ q.numerator }}/{{ q.denominator if q.denominator is not none else '—' }}</div>{% endif %}</td>
+          <td class="num">{{ q.target }}</td>
+          <td><span class="ls-chip {{ q.status }}">{{ q.status }}</span></td>
+          <td class="detail">{{ q.how }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="ls-note">{{ m.domain_quality.note }}</div>
+  {% endif %}
+</section>
+
+<div class="ls-two">
+  <section class="ls-section" aria-label="良律工作台">
+    <h2>良律工作台运行指标 <span class="muted">实时库表</span></h2>
+    <div class="ls-table-wrap">
+      <table class="ls-table">
+        <tbody>
+          <tr><td>事项</td><td class="num"><strong>{{ m.workbench.matters.total }}</strong>（进行中 {{ m.workbench.matters.open }} / 归档 {{ m.workbench.matters.archived }}）</td></tr>
+          <tr><td>材料</td><td class="num"><strong>{{ m.workbench.materials.total }}</strong>（已抽取 {{ m.workbench.materials.extracted }} / 不可用 {{ m.workbench.materials.unavailable }} / 空 {{ m.workbench.materials.empty }}）</td></tr>
+          <tr><td>运行</td><td class="num"><strong>{{ m.workbench.runs.total }}</strong>（成功 {{ m.workbench.runs.done }} / 失败 {{ m.workbench.runs.failed }} / 进行中 {{ m.workbench.runs.active }}）</td></tr>
+          <tr><td>引证核验</td><td class="num">总 {{ m.workbench.citations.total }} · ok {{ m.workbench.citations.ok }} / warn {{ m.workbench.citations.warn }} / fail {{ m.workbench.citations.fail }} / unverified {{ m.workbench.citations.unverified }}</td></tr>
+          <tr><td>Skills</td><td class="num">{{ m.workbench.skills.total }}（共享 {{ m.workbench.skills.shared }}）</td></tr>
+          <tr><td>合同起草评测</td><td class="num">{{ m.pipeline.total_runs }} 次运行 · 均通过率 {{ '%.1f'|format((m.pipeline.avg_pass_rate or 0) * 100) }}% · {{ m.pipeline.all_pass_count }} 次全过 · {{ m.pipeline.distinct_types }} 个合同类型</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="ls-section" aria-label="检索评测">
+    <h2>检索评测快照 <span class="muted">fd-legal-search-mcp 金集</span></h2>
+    <div class="ls-table-wrap">
+      <table class="ls-table">
+        <tbody>
+          {% if m.retrieval.available %}
+          <tr><td>核心指标</td><td><strong class="num">{{ m.retrieval.metric }} 宏平均 {{ '%.4f'|format(m.retrieval.macro or 0) }}</strong> <span class="ls-chip {{ m.retrieval.status }}">{{ m.retrieval.status }}</span></td></tr>
+          <tr><td>分域</td><td class="num">{% for d, v in m.retrieval.per_domain.items() %}{{ d }} {{ '%.4f'|format(v) }}{% if not loop.last %} · {% endif %}{% endfor %}</td></tr>
+          <tr><td>金集</td><td class="num">{{ m.retrieval.golden.total }} 条（case {{ m.retrieval.golden.by_domain.case }} / guide {{ m.retrieval.golden.by_domain.guide }} / law {{ m.retrieval.golden.by_domain.law }}）</td></tr>
+          <tr><td>快照</td><td class="num">{{ m.retrieval.generated_at }} · source {{ m.retrieval.source_sha }} · {{ m.retrieval.age_days }} 天前</td></tr>
+          <tr><td>结论</td><td class="detail">{{ m.retrieval.note }}</td></tr>
+          {% else %}
+          <tr><td colspan="2" class="detail">公开评测快照不可用：{{ m.retrieval.note }}</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<section class="ls-section" aria-label="入口与口径">
+  <h2>入口</h2>
+  <div class="ls-links">
+    <a class="ls-link" href="{{ m.links.workbench }}">良律工作台</a>
+    <a class="ls-link" href="{{ m.links.domain_team }}">法律域值班页</a>
+    <a class="ls-link" href="{{ m.links.pipeline_dashboard }}">合同起草评测看板</a>
+    <a class="ls-link" href="{{ m.links.retrieval_report }}" target="_blank" rel="noopener noreferrer">公开检索评测报告卡 ↗</a>
+    <a class="ls-link" href="/api/solution/legal/metrics" target="_blank" rel="noopener noreferrer">指标 JSON ↗</a>
+  </div>
+  <div class="ls-note" style="margin-top:0.65rem">
+    口径与限制
+    <ul>
+      {% for c in m.caveats %}<li>{{ c }}</li>{% endfor %}
+    </ul>
+  </div>
+</section>
+
+<script>
+  (function () {
+    // 页面在后台时暂停刷新，避免离开标签页后白耗探针；可见时 60 秒整页重载，
+    // 保证服务端渲染与 API 永远同源同口径（不另写一套前端渲染）。
+    window.setInterval(function () {
+      if (document.visibilityState === 'visible') window.location.reload();
+    }, 60000);
+  })();
+</script>
+{% endblock %}
