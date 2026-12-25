@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ pack.name }} · 行业包{% endblock %}
+{% block content %}
+<div class="toolbar between">
+  <div>
+    <a href="/packs">← 行业包列表</a>
+    <h1>{{ pack.name }}</h1>
+    <div class="muted">{{ pack.description }}</div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>常用案由与审查问题</h2>
+  <p><strong>案由：</strong>{{ pack.causes|join('、') }}</p>
+  <p><strong>默认审查问题：</strong>{{ pack.questions|join('、') }}</p>
+  <div class="inline-form">
+    <form method="post" action="/packs/{{ pack.key }}/install" class="inline-form">
+      <button class="btn" type="submit">安装 Skills（{{ pack.skills|length }} 个）</button>
+    </form>
+    <form method="post" action="/packs/{{ pack.key }}/matters" class="inline-form">
+      <input type="text" name="title" placeholder="事项标题（可缺，默认「{{ pack.name }}·新事项」）" size="36" maxlength="300">
+      <button class="btn btn-primary" type="submit">用此行业包新建事项</button>
+    </form>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>行业专属技能（{{ pack.skills|length }}）</h2>
+  <table>
+    <thead><tr><th>名称</th><th>类型</th><th>说明</th><th>审阅要求</th></tr></thead>
+    <tbody>
+      {% for s in pack.skills %}
+      <tr>
+        <td><strong>{{ s.name }}</strong></td>
+        <td><span class="badge">{{ s.kind }}</span></td>
+        <td class="muted">{{ s.description }}</td>
+        <td class="muted">{{ s.prompt }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}行业包 · {{ t.nav.brand }}{% endblock %}
+{% block content %}
+<div class="toolbar between">
+  <div>
+    <a href="/workspace">← 事项工作台</a>
+    <h1>垂直行业包</h1>
+  </div>
+  <a class="btn" href="/compliance">企业合规自查</a>
+</div>
+<p class="muted">每个行业包含常用案由、审查问题与专属审查技能；安装后技能写入你的 Skills，可按行业一键新建事项。</p>
+<div class="panel">
+  {% for p in packs %}
+  <div class="ledger-sheet">
+    <h2><a href="/packs/{{ p.key }}">{{ p.name }}</a> <span class="badge">{{ p.skills|length }} 个技能</span></h2>
+    <p class="muted">{{ p.description }}</p>
+    <div class="muted">常用案由：{{ p.causes|join('、') }}</div>
+    <div class="inline-form" style="margin-top:8px">
+      <form method="post" action="/packs/{{ p.key }}/install" class="inline-form">
+        <button class="btn btn-sm" type="submit">安装 Skills</button>
+      </form>
+      <form method="post" action="/packs/{{ p.key }}/matters" class="inline-form">
+        <button class="btn btn-sm btn-primary" type="submit">用此行业包新建事项</button>
+      </form>
+      <a class="btn btn-sm" href="/packs/{{ p.key }}">查看详情</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}企业合规自查 · {{ t.nav.brand }}{% endblock %}
+{% block content %}
+<div class="toolbar between">
+  <div>
+    <a href="/workspace">← 事项工作台</a>
+    <h1>企业合规自查</h1>
+  </div>
+  <a class="btn" href="/packs">垂直行业包</a>
+</div>
+<p class="muted">按合规模块生成自查事项：自动预置「自查清单」审查技能，上传制度/合同/流程材料后逐项给出「符合 / 不符合 / 材料不足」与依据。</p>
+<div class="panel">
+  {% for m in modules %}
+  <div class="ledger-sheet">
+    <h2><a href="/compliance/{{ m.key }}">{{ m.name }}</a> <span class="badge">{{ m['items']|length }} 项检查</span></h2>
+    <p class="muted">{{ m.description }}</p>
+    <div class="inline-form" style="margin-top:8px">
+      <form method="post" action="/compliance/{{ m.key }}/matters" class="inline-form">
+        <button class="btn btn-sm btn-primary" type="submit">生成自查事项</button>
+      </form>
+      <a class="btn btn-sm" href="/compliance/{{ m.key }}">查看清单</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

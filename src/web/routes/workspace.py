@@ -6,9 +6,12 @@
 - ``GET  /workspace/{id}``               事项工作台：材料 / 运行 / 审查表 / 引证核验
 - ``POST /workspace/{id}/materials``     上传材料（multipart）
 - ``POST /workspace/{id}/materials/{mid}/delete``
-- ``POST /workspace/{id}/runs``          执行一次运行（kind=review_table|research|verify）
-- ``GET  /workspace/{id}/export``        导出（``?fmt=md|docx``）
-- ``GET  /skills`` + ``POST /skills`` + ``POST /skills/{id}/delete``  Skills Builder
+- ``POST /workspace/{id}/runs``          执行一次运行（kind=review_table|batch_review|research|verify）
+- ``GET  /workspace/{id}/export``        导出（``?fmt=md|docx|zip|csv|docx-rev[&material_id=]``）
+- ``GET  /skills`` + ``POST /skills`` + ``POST /skills/{id}/edit`` + ``POST /skills/from-template``
+  + ``POST /skills/{id}/delete``  Skills Builder（模板库 / 编辑）
+- ``GET  /packs`` + ``GET /packs/{key}`` + ``POST /packs/{key}/install|matters``  垂直行业包
+- ``GET  /compliance`` + ``GET /compliance/{key}`` + ``POST /compliance/{key}/matters``  企业合规自查
 
 JSON API（/api/workspace/*）与页面共用同一套 store / run 函数。
 
@@ -28,7 +31,7 @@ from pydantic import BaseModel, Field
 from ..auth.deps import User, get_current_user, require_scope
 from ..deps import DbConn, get_db
 from ..templating import templates as _templates
-from ...workspace import authority, extract
+from ...workspace import authority, deliverable, extract, packs, revisions
 from ...workspace import run as run_mod
 from ...workspace import store
 
@@ -97,7 +100,7 @@ def workspace_create_matter(
 
 @router.get("/workspace/{matter_id}", include_in_schema=False, name="page_workspace_detail",
             dependencies=[Depends(require_scope("content:read"))])
-def workspace_detail(request: Request, matter_id: str,
+def workspace_detail(request: Request, matter_id: str, skill: str = "",
                      user: User = Depends(get_current_user),
                      db: DbConn = Depends(get_db)):
     matter = _own_matter(db, user, matter_id)
@@ -109,6 +112,8 @@ def workspace_detail(request: Request, matter_id: str,
         "materials": materials,
         "runs": runs,
         "skills": skills,
+        "has_review_run": any(r["kind"] in run_mod.REVIEW_KINDS for r in runs),
+        "preselected_skill": skill,
         "default_questions": "\n".join(run_mod.REVIEW_TABLE_DEFAULT_QUESTIONS),
     })
 
@@ -117,15 +122,20 @@ def workspace_detail(request: Request, matter_id: str,
              dependencies=[Depends(require_scope("content:write"))])
 async def workspace_upload_material(
     matter_id: str,
-    file: UploadFile = File(None),
+    files: list[UploadFile] | None = File(None),
+    file: UploadFile | None = File(None),
     user: User = Depends(get_current_user),
     db: DbConn = Depends(get_db),
 ):
     _own_matter(db, user, matter_id)
-    if file is None:
+    uploads = [f for f in (files or []) if f is not None]
+    if file is not None:
+        uploads.append(file)
+    if not uploads:
         raise HTTPException(status_code=400, detail="缺少上传文件")
-    data = await file.read()
-    _save_upload(db, matter_id, file.filename or "未命名材料", file.content_type, data)
+    for up in uploads:
+        data = await up.read()
+        _save_upload(db, matter_id, up.filename or "未命名材料", up.content_type, data)
     return RedirectResponse(f"/workspace/{matter_id}#materials", status_code=303)
 
 
@@ -163,19 +173,54 @@ def workspace_run(
 
 @router.get("/workspace/{matter_id}/export", include_in_schema=False,
             dependencies=[Depends(require_scope("content:read"))])
-def workspace_export(matter_id: str, fmt: str = "md",
+def workspace_export(matter_id: str, fmt: str = "md", material_id: str = "",
                      user: User = Depends(get_current_user),
                      db: DbConn = Depends(get_db)):
     matter = _own_matter(db, user, matter_id)
     materials = store.list_materials(db, matter_id)
     runs = store.list_runs(db, matter_id)
+    docx_media = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     if fmt == "docx":
         data = _build_docx(matter, materials, runs)
         return Response(
             content=data,
-            media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            media_type=docx_media,
             headers={"Content-Disposition": f'attachment; filename="matter-{matter["id"]}.docx"'},
         )
+    if fmt == "zip":
+        full = [store.get_material(db, m["id"], matter_id) or m for m in materials]
+        data = deliverable.build_delivery_zip(matter, full, runs)
+        return Response(
+            content=data,
+            media_type="application/zip",
+            headers={"Content-Disposition": f'attachment; filename="matter-{matter["id"]}-delivery.zip"'},
+        )
+    if fmt == "csv":
+        try:
+            csv_text, _ = run_mod.render_batch_csv(runs)
+        except ValueError as err:
+            raise HTTPException(status_code=404, detail=str(err)) from err
+        return Response(
+            content="\ufeff" + csv_text,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="matter-{matter["id"]}-review.csv"'},
+        )
+    if fmt == "docx-rev":
+        run = revisions.pick_review_run(runs)
+        if run is None:
+            raise HTTPException(status_code=404, detail="没有审查运行（review_table / batch_review），无法生成修订稿")
+        picked = revisions.pick_material(materials, (material_id or "").strip() or None)
+        if picked is None:
+            raise HTTPException(status_code=404, detail="事项没有材料，无法生成修订稿")
+        full = store.get_material(db, picked["id"], matter_id) or picked
+        data = revisions.build_tracked_docx(matter, full, run)
+        return Response(
+            content=data,
+            media_type=docx_media,
+            headers={"Content-Disposition": f'attachment; filename="matter-{matter["id"]}-revisions.docx"'},
+        )
+    if fmt != "md":
+        raise HTTPException(status_code=400, detail=f"不支持的导出格式：{fmt}（可选 md|docx|zip|csv|docx-rev）")
     md = run_mod.render_markdown(matter, materials, runs)
     return Response(
         content=md,
@@ -188,8 +233,10 @@ def workspace_export(matter_id: str, fmt: str = "md",
             dependencies=[Depends(require_scope("content:read"))])
 def skills_page(request: Request, user: User = Depends(get_current_user),
                 db: DbConn = Depends(get_db)):
-    return _templates.TemplateResponse(request, "skills.html",
-                                       {"skills": store.list_skills(db, user.sub)})
+    return _templates.TemplateResponse(request, "skills.html", {
+        "skills": store.list_skills(db, user.sub),
+        "skill_templates": packs.SKILL_TEMPLATES,
+    })
 
 
 @router.post("/skills", include_in_schema=False,
@@ -207,6 +254,35 @@ def skills_create(name: str = Form(""), description: str = Form(""),
     return RedirectResponse("/skills", status_code=303)
 
 
+@router.post("/skills/from-template", include_in_schema=False,
+             dependencies=[Depends(require_scope("content:write"))])
+def skills_from_template(template_key: str = Form(""),
+                         user: User = Depends(get_current_user),
+                         db: DbConn = Depends(get_db)):
+    res = packs.install_skill_template(db, user.sub, (template_key or "").strip())
+    if res is None:
+        return RedirectResponse("/skills?err=template", status_code=303)
+    n, k = len(res["installed"]), len(res["skipped"])
+    return RedirectResponse(f"/skills?installed={n}&skipped={k}", status_code=303)
+
+
+@router.post("/skills/{skill_id}/edit", include_in_schema=False,
+             dependencies=[Depends(require_scope("content:write"))])
+def skills_edit(skill_id: str, name: str = Form(""), description: str = Form(""),
+                kind: str = Form("review_table"), prompt: str = Form(""),
+                shared: str = Form(""), user: User = Depends(get_current_user),
+                db: DbConn = Depends(get_db)):
+    updated = store.update_skill(
+        db, skill_id, user.sub,
+        name=name.strip() or None, description=description or None,
+        kind=kind or None, prompt=prompt,
+        shared=shared in {"1", "true", "on"},
+    )
+    if updated is None:
+        return RedirectResponse("/skills?err=forbidden", status_code=303)
+    return RedirectResponse("/skills?updated=1", status_code=303)
+
+
 @router.post("/skills/{skill_id}/delete", include_in_schema=False,
              dependencies=[Depends(require_scope("content:write"))])
 def skills_delete(skill_id: str, user: User = Depends(get_current_user),
@@ -215,62 +291,81 @@ def skills_delete(skill_id: str, user: User = Depends(get_current_user),
     return RedirectResponse("/skills", status_code=303)
 
 
+# ── 垂直行业包 & 企业合规自查（页面）──────────────────────────────────────────
+
+
+@router.get("/packs", include_in_schema=False, name="page_packs",
+            dependencies=[Depends(require_scope("content:read"))])
+def packs_page(request: Request, user: User = Depends(get_current_user)):
+    return _templates.TemplateResponse(request, "packs.html", {"packs": packs.INDUSTRY_PACKS})
+
+
+@router.get("/packs/{pack_key}", include_in_schema=False, name="page_pack_detail",
+            dependencies=[Depends(require_scope("content:read"))])
+def pack_detail_page(request: Request, pack_key: str,
+                     user: User = Depends(get_current_user)):
+    pack = packs.get_pack(pack_key)
+    if pack is None:
+        raise HTTPException(status_code=404, detail="行业包不存在")
+    return _templates.TemplateResponse(request, "pack_detail.html", {"pack": pack})
+
+
+@router.post("/packs/{pack_key}/install", include_in_schema=False,
+             dependencies=[Depends(require_scope("content:write"))])
+def pack_install(pack_key: str, user: User = Depends(get_current_user),
+                 db: DbConn = Depends(get_db)):
+    res = packs.install_pack(db, user.sub, pack_key)
+    if res is None:
+        raise HTTPException(status_code=404, detail="行业包不存在")
+    n, k = len(res["installed"]), len(res["skipped"])
+    return RedirectResponse(f"/skills?installed={n}&skipped={k}", status_code=303)
+
+
+@router.post("/packs/{pack_key}/matters", include_in_schema=False,
+             dependencies=[Depends(require_scope("content:write"))])
+def pack_create_matter(pack_key: str, title: str = Form(""),
+                       user: User = Depends(get_current_user),
+                       db: DbConn = Depends(get_db)):
+    matter = packs.create_pack_matter(db, user.sub, pack_key, title)
+    if matter is None:
+        raise HTTPException(status_code=404, detail="行业包不存在")
+    return RedirectResponse(f"/workspace/{matter['id']}", status_code=303)
+
+
+@router.get("/compliance", include_in_schema=False, name="page_compliance",
+            dependencies=[Depends(require_scope("content:read"))])
+def compliance_page(request: Request, user: User = Depends(get_current_user)):
+    return _templates.TemplateResponse(request, "compliance_list.html",
+                                       {"modules": packs.COMPLIANCE_MODULES})
+
+
+@router.get("/compliance/{module_key}", include_in_schema=False, name="page_compliance_detail",
+            dependencies=[Depends(require_scope("content:read"))])
+def compliance_detail_page(request: Request, module_key: str,
+                           user: User = Depends(get_current_user)):
+    mod = packs.get_compliance_module(module_key)
+    if mod is None:
+        raise HTTPException(status_code=404, detail="合规模块不存在")
+    return _templates.TemplateResponse(request, "compliance_detail.html", {"module": mod})
+
+
+@router.post("/compliance/{module_key}/matters", include_in_schema=False,
+             dependencies=[Depends(require_scope("content:write"))])
+def compliance_create_matter(module_key: str, title: str = Form(""),
+                             user: User = Depends(get_current_user),
+                             db: DbConn = Depends(get_db)):
+    res = packs.create_compliance_matter(db, user.sub, module_key, title)
+    if res is None:
+        raise HTTPException(status_code=404, detail="合规模块不存在")
+    return RedirectResponse(
+        f"/workspace/{res['matter']['id']}?skill={res['skill']['id']}#run", status_code=303
+    )
+
+
 def _build_docx(matter: dict[str, Any], materials: list[dict[str, Any]],
                 runs: list[dict[str, Any]]) -> bytes:
-    """把事项与最近一次运行导出为 Word（.docx）。"""
-    from docx import Document
-
-    doc = Document()
-    doc.add_heading(matter["title"], level=0)
-    doc.add_paragraph(f"事项 ID：{matter['id']}　状态：{matter.get('status')}")
-    if matter.get("cause"):
-        doc.add_paragraph(f"案由：{matter['cause']}")
-    doc.add_heading("材料", level=1)
-    for m in materials:
-        doc.add_paragraph(
-            f"{m['filename']}（{m['size_bytes']} bytes，文本：{m['text_status']}，sha256 {m['sha256'][:16]}…）",
-            style="List Bullet",
-        )
-    doc.add_heading("运行记录", level=1)
-    for run in runs[:3]:
-        doc.add_heading(f"{run['kind']} · {run['status']}", level=2)
-        for step in run.get("plan") or []:
-            doc.add_paragraph(f"[{step.get('status')}] {step.get('step')}：{step.get('detail', '')}",
-                              style="List Bullet")
-        res = run.get("result") or {}
-        if run["kind"] == "review_table":
-            qs = res.get("questions") or []
-            for row in res.get("rows") or []:
-                doc.add_heading(row["filename"], level=3)
-                table = doc.add_table(rows=1, cols=3)
-                table.style = "Table Grid"
-                hdr = table.rows[0].cells
-                hdr[0].text, hdr[1].text, hdr[2].text = "问题", "结论", "状态"
-                for c in row.get("cells") or []:
-                    cells = table.add_row().cells
-                    cells[0].text = str(c.get("question") or "")
-                    cells[1].text = str(c.get("answer") or c.get("error") or "")
-                    cells[2].text = str(c.get("status") or "")
-            if qs:
-                doc.add_paragraph("")
-        elif run["kind"] == "research":
-            doc.add_paragraph(res.get("answer") or f"（无回答：{res.get('error')}）")
-        cites = run.get("citations") or []
-        if cites:
-            doc.add_heading("引证核验", level=3)
-            table = doc.add_table(rows=1, cols=4)
-            table.style = "Table Grid"
-            hdr = table.rows[0].cells
-            hdr[0].text, hdr[1].text, hdr[2].text, hdr[3].text = "引证", "判定", "状态", "说明"
-            for c in cites:
-                cells = table.add_row().cells
-                cells[0].text = str(c.get("citation") or "")
-                cells[1].text = str(c.get("verdict") or "")
-                cells[2].text = str(c.get("status") or "-")
-                cells[3].text = str(c.get("note") or "") + f"（as_of {c.get('as_of') or '-'}）"
-    buf = io.BytesIO()
-    doc.save(buf)
-    return buf.getvalue()
+    """把事项与最近一次运行导出为加厚版 Word（.docx）；实现见 workspace.deliverable。"""
+    return deliverable.build_report_docx(matter, materials, runs)
 
 
 # ── JSON API ───────────────────────────────────────────────────────────────
@@ -391,3 +486,58 @@ def api_delete_skill(skill_id: str, user: User = Depends(get_current_user),
     if not store.delete_skill(db, skill_id, user.sub):
         raise HTTPException(status_code=404, detail="技能不存在")
     return {"deleted": True}
+
+
+@api_router.get("/packs", dependencies=[Depends(require_scope("content:read"))])
+def api_list_packs():
+    return {"packs": packs.INDUSTRY_PACKS}
+
+
+@api_router.get("/compliance", dependencies=[Depends(require_scope("content:read"))])
+def api_list_compliance():
+    return {"modules": packs.COMPLIANCE_MODULES}
+
+
+@api_router.get("/skill-templates", dependencies=[Depends(require_scope("content:read"))])
+def api_list_skill_templates():
+    return {"templates": packs.SKILL_TEMPLATES}
+
+
+@api_router.post("/skill-templates/{template_key}/install",
+                 dependencies=[Depends(require_scope("content:write"))])
+def api_install_skill_template(template_key: str, user: User = Depends(get_current_user),
+                               db: DbConn = Depends(get_db)):
+    res = packs.install_skill_template(db, user.sub, template_key)
+    if res is None:
+        raise HTTPException(status_code=404, detail="模板不存在")
+    return res
+
+
+@api_router.post("/packs/{pack_key}/install",
+                 dependencies=[Depends(require_scope("content:write"))])
+def api_install_pack(pack_key: str, user: User = Depends(get_current_user),
+                     db: DbConn = Depends(get_db)):
+    res = packs.install_pack(db, user.sub, pack_key)
+    if res is None:
+        raise HTTPException(status_code=404, detail="行业包不存在")
+    return res
+
+
+@api_router.post("/packs/{pack_key}/matters",
+                 dependencies=[Depends(require_scope("content:write"))])
+def api_pack_matter(pack_key: str, user: User = Depends(get_current_user),
+                    db: DbConn = Depends(get_db)):
+    matter = packs.create_pack_matter(db, user.sub, pack_key)
+    if matter is None:
+        raise HTTPException(status_code=404, detail="行业包不存在")
+    return matter
+
+
+@api_router.post("/compliance/{module_key}/matters",
+                 dependencies=[Depends(require_scope("content:write"))])
+def api_compliance_matter(module_key: str, user: User = Depends(get_current_user),
+                          db: DbConn = Depends(get_db)):
+    res = packs.create_compliance_matter(db, user.sub, module_key)
+    if res is None:
+        raise HTTPException(status_code=404, detail="合规模块不存在")
+    return res

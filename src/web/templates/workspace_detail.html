@@ -13,16 +13,22 @@
   <div>
     <a class="btn" href="/workspace/{{ matter.id }}/export?fmt=md">导出 Markdown</a>
     <a class="btn" href="/workspace/{{ matter.id }}/export?fmt=docx">导出 Word</a>
+    <a class="btn btn-primary" href="/workspace/{{ matter.id }}/export?fmt=zip">导出交付包（zip）</a>
+    {% if has_review_run %}
+    <a class="btn" href="/workspace/{{ matter.id }}/export?fmt=csv">导出批量 CSV</a>
+    <a class="btn" href="/workspace/{{ matter.id }}/export?fmt=docx-rev">导出 Word 修订版</a>
+    {% endif %}
   </div>
 </div>
+<p class="muted">交付包（zip）= 审查报告 md + Word 报告 + 引证清单 CSV + 修订稿 docx（有审查运行时）+ 批量审查 CSV + manifest.json。Word 修订版 = 原文 + 修订插入（w:ins，可在 Word/WPS 审阅中接受/拒绝）+ 批注。</p>
 
 <div class="panel" id="materials">
   <h2>材料（{{ materials|length }}）</h2>
   <form method="post" action="/workspace/{{ matter.id }}/materials" enctype="multipart/form-data" class="inline-form">
-    <input type="file" name="file" required>
-    <button class="btn btn-primary" type="submit">上传材料</button>
+    <input type="file" name="files" multiple required>
+    <button class="btn btn-primary" type="submit">上传材料（可多选）</button>
   </form>
-  <p class="muted">支持 txt / md / csv / json / html / docx / pdf；抽不出文本的材料会如实标 <code>unavailable</code>，不编造内容。</p>
+  <p class="muted">支持 txt / md / csv / json / html / docx / pdf，可一次选多份；抽不出文本的材料会如实标 <code>unavailable</code>，不编造内容。</p>
   {% if materials %}
   <table>
     <thead><tr><th>文件</th><th>大小</th><th>文本</th><th>摘要</th><th>上传时间</th><th>操作</th></tr></thead>
@@ -37,6 +43,9 @@
         <td class="muted">{{ m.text_len }} 字 · <code>{{ m.sha256[:16] }}…</code></td>
         <td class="muted">{{ (m.created_at or '')[:19] }}</td>
         <td>
+          {% if has_review_run and m.text_status == 'extracted' %}
+          <a class="btn btn-sm" href="/workspace/{{ matter.id }}/export?fmt=docx-rev&material_id={{ m.id }}">修订稿</a>
+          {% endif %}
           <form method="post" action="/workspace/{{ matter.id }}/materials/{{ m.id }}/delete" class="inline-form">
             <button class="btn btn-sm btn-danger" type="submit">删除</button>
           </form>
@@ -53,7 +62,7 @@
 <div class="panel" id="run">
   <h2>运行</h2>
 
-  <h3>审查表（材料 × 问题）</h3>
+  <h3>审查表（材料 × 问题，上限 12 格）</h3>
   <form method="post" action="/workspace/{{ matter.id }}/runs">
     <input type="hidden" name="kind" value="review_table">
     <label>问题（每行一个）<br>
@@ -63,11 +72,28 @@
     <label>技能（可选）<br>
       <select name="skill_id">
         <option value="">（无）</option>
-        {% for s in skills %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+        {% for s in skills %}<option value="{{ s.id }}"{% if preselected_skill == s.id %} selected{% endif %}>{{ s.name }}</option>{% endfor %}
       </select>
     </label>
     {% endif %}
     <button class="btn btn-primary" type="submit">运行审查表</button>
+  </form>
+
+  <h3>批量审查（B 端批量纠纷：多份材料 × 同一套问题，上限 120 格）</h3>
+  <form method="post" action="/workspace/{{ matter.id }}/runs">
+    <input type="hidden" name="kind" value="batch_review">
+    <label>问题（每行一个，所有材料共用）<br>
+      <textarea name="questions" rows="3" cols="70">{{ default_questions }}</textarea>
+    </label>
+    {% if skills %}
+    <label>技能（可选）<br>
+      <select name="skill_id">
+        <option value="">（无）</option>
+        {% for s in skills %}<option value="{{ s.id }}"{% if preselected_skill == s.id %} selected{% endif %}>{{ s.name }}</option>{% endfor %}
+      </select>
+    </label>
+    {% endif %}
+    <button class="btn btn-primary" type="submit">运行批量审查</button>
   </form>
 
   <h3>研究（法条检索 → 综合 → 引证核验）</h3>
@@ -91,14 +117,14 @@
   {% if not runs %}<p class="muted">还没有运行。先上传材料，再运行审查表或研究。</p>{% endif %}
   {% for run in runs %}
   <div class="ledger-sheet">
-    <h3>{{ run.kind }} · {{ run.status }} <span class="muted"><code>{{ run.id }}</code> · {{ (run.created_at or '')[:19] }}</span></h3>
+    <h3>{{ run.kind }} · {{ run.status }}{% if run.result and run.result.batch %} <span class="badge">批量</span>{% endif %} <span class="muted"><code>{{ run.id }}</code> · {{ (run.created_at or '')[:19] }}</span></h3>
     <ul>
       {% for step in run.plan %}
       <li>[{{ step.status }}] {{ step.step }}：{{ step.detail or '' }}</li>
       {% endfor %}
     </ul>
 
-    {% if run.kind == 'review_table' and run.result.rows %}
+    {% if run.kind in ('review_table', 'batch_review') and run.result.rows %}
       {% for row in run.result.rows %}
       <h4>{{ row.filename }}</h4>
       <table>

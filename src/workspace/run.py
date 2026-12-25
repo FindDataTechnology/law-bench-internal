@@ -3,6 +3,7 @@
 支持的 ``kind``（``ws_runs.kind``）：
 
 - ``review_table``：材料 × 问题 的表格化审查（每格 = LLM 依据材料作答 + 引证核验）
+- ``batch_review``：批量纠纷审查（B 端批量材料同一套问题逐份审查，上限 120 格）
 - ``research``：研究型回答（法条语义检索 → LLM 综合 → 引证核验）
 - ``verify``：只做引证核验（query 视为待核验文本）
 
@@ -13,6 +14,8 @@
 
 from __future__ import annotations
 
+import csv
+import io
 import os
 from typing import Any, Callable
 
@@ -20,7 +23,10 @@ from . import authority, store
 
 #: 单次 review_table 允许的最大单元格数（材料 × 问题）；超出只取前 N 个并标注截断
 MAX_REVIEW_CELLS = 12
+#: 批量纠纷审查（batch_review）的单元格上限：批量材料 × 问题
+MAX_BATCH_CELLS = 120
 MATERIAL_EXCERPT_CHARS = 6000
+REVIEW_KINDS = ("review_table", "batch_review")
 
 REVIEW_TABLE_DEFAULT_QUESTIONS = ["核心结论", "法律依据", "风险等级"]
 
@@ -134,16 +140,17 @@ def execute_run(
             plan=plan, result={"verification": v}, citations=items,
         )
 
-    if kind == "review_table":
+    if kind in REVIEW_KINDS:
         qs = [q.strip() for q in (questions or []) if q and q.strip()] or list(REVIEW_TABLE_DEFAULT_QUESTIONS)
         mats = store.list_materials(db, matter_id)
         if material_ids:
             wanted = set(material_ids)
             mats = [m for m in mats if m["id"] in wanted]
+        cell_cap = MAX_BATCH_CELLS if kind == "batch_review" else MAX_REVIEW_CELLS
         truncated = False
-        if len(mats) * len(qs) > MAX_REVIEW_CELLS:
+        if len(mats) * len(qs) > cell_cap:
             truncated = True
-            per_row = max(1, MAX_REVIEW_CELLS // max(1, len(qs)))
+            per_row = max(1, cell_cap // max(1, len(qs)))
             mats = mats[:per_row]
         skill_prompt = ""
         if skill_id:
@@ -185,11 +192,12 @@ def execute_run(
         ]
         if truncated:
             plan.insert(0, {"step": "截断", "status": "warn",
-                            "detail": f"单元格超过 {MAX_REVIEW_CELLS} 个上限，仅审查前 {len(mats)} 份材料"})
+                            "detail": f"单元格超过 {cell_cap} 个上限，仅审查前 {len(mats)} 份材料"})
         result = {
             "questions": qs,
             "rows": rows,
             "truncated": truncated,
+            "batch": kind == "batch_review",
             "model": _model_name(),
             "citation_summary": summary,
         }
@@ -258,6 +266,61 @@ def _summary_text(summary: dict[str, Any]) -> str:
     )
 
 
+def summarize(materials: list[dict[str, Any]], runs: list[dict[str, Any]]) -> dict[str, Any]:
+    """汇总事项级交付摘要：材料/运行计数 + 引证去重统计 + fail/warn 明细。"""
+    seen: dict[tuple[str, str], dict[str, Any]] = {}
+    for run in runs:
+        for c in run.get("citations") or []:
+            key = (str(c.get("kind")), str(c.get("citation")))
+            if key not in seen:
+                seen[key] = c
+    items = list(seen.values())
+    counts = {"ok": 0, "warn": 0, "fail": 0, "unverified": 0}
+    for c in items:
+        verdict = str(c.get("verdict") or "unverified")
+        counts[verdict if verdict in counts else "unverified"] += 1
+    return {
+        "materials": len(materials),
+        "materials_extracted": sum(1 for m in materials if m.get("text_status") == "extracted"),
+        "runs": len(runs),
+        "citations_total": len(items),
+        **counts,
+        "fail_items": [c for c in items if c.get("verdict") == "fail"],
+        "warn_items": [c for c in items if c.get("verdict") == "warn"],
+    }
+
+
+def render_batch_csv(runs: list[dict[str, Any]]) -> tuple[str, dict[str, Any]]:
+    """把最近一次审查运行（review_table / batch_review）的每个单元格导出为 CSV 文本。
+
+    返回 ``(csv_text, run)``；没有审查运行时抛 ``ValueError``。
+    """
+    target = next((r for r in runs if r.get("kind") in REVIEW_KINDS), None)
+    if target is None:
+        raise ValueError("没有审查运行（review_table / batch_review）可导出")
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(["材料", "问题", "结论", "状态", "引证核验", "运行ID", "运行类型"])
+    res = target.get("result") or {}
+    for row in res.get("rows") or []:
+        for c in row.get("cells") or []:
+            cites = c.get("citations") or []
+            cite_text = "; ".join(
+                f"{x.get('citation')}={x.get('verdict')}" for x in cites
+            )
+            answer = (c.get("answer") or c.get("error") or "").replace("\n", " ")
+            writer.writerow([
+                row.get("filename") or "",
+                c.get("question") or "",
+                answer,
+                c.get("status") or "",
+                cite_text,
+                target.get("id") or "",
+                target.get("kind") or "",
+            ])
+    return buf.getvalue(), target
+
+
 def render_markdown(matter: dict[str, Any], materials: list[dict[str, Any]],
                     runs: list[dict[str, Any]]) -> str:
     """把事项与最近一次运行渲染成可下载的 Markdown 报告。"""
@@ -275,6 +338,34 @@ def render_markdown(matter: dict[str, Any], materials: list[dict[str, Any]],
             f"- {m['filename']}（{m['size_bytes']} bytes，文本 {m['text_status']}，sha256 `{m['sha256'][:16]}…`）"
         )
     lines.append("")
+    lines.append("## 摘要")
+    stats = summarize(materials, runs)
+    lines.append(
+        f"- 材料 {stats['materials']} 份：文本已抽取 {stats['materials_extracted']} 份，"
+        f"未抽取/空文本 {stats['materials'] - stats['materials_extracted']} 份"
+    )
+    lines.append(
+        f"- 运行 {stats['runs']} 次；引证去重 {stats['citations_total']} 条："
+        f"ok {stats['ok']} / warn {stats['warn']} / fail {stats['fail']} / unverified {stats['unverified']}"
+    )
+    lines.append("")
+    lines.append("## 风险提示（引证核验）")
+    if stats["fail_items"]:
+        lines.append("**已废止 / 不再参照（fail，不得引用）**：")
+        for c in stats["fail_items"]:
+            lines.append(f"- {c.get('citation')}（{c.get('kind')}）：{c.get('note') or ''}")
+    if stats["warn_items"]:
+        lines.append("**需复核（warn）**：")
+        for c in stats["warn_items"]:
+            lines.append(f"- {c.get('citation')}（{c.get('kind')}）：{c.get('note') or ''}")
+    if stats["unverified"]:
+        lines.append(f"- 另有 {stats['unverified']} 条未能核验（unverified），引用前需人工确认。")
+    if not (stats["fail_items"] or stats["warn_items"] or stats["unverified"]):
+        lines.append("- 未发现废止 / 需复核引证。")
+    lines.append("")
+    lines.append("## 交付说明")
+    lines.append("- 本报告由良律工作台生成，属 AI 辅助审查材料，不构成正式法律意见；引证以核验 as_of 时间为准。")
+    lines.append("")
     lines.append("## 运行记录")
     for run in runs[:3]:
         lines.append("")
@@ -282,7 +373,7 @@ def render_markdown(matter: dict[str, Any], materials: list[dict[str, Any]],
         for step in run.get("plan") or []:
             lines.append(f"- [{step.get('status')}] {step.get('step')}：{step.get('detail', '')}")
         res = run.get("result") or {}
-        if run["kind"] == "review_table":
+        if run["kind"] in REVIEW_KINDS:
             qs = res.get("questions") or []
             for row in res.get("rows") or []:
                 lines.append(f"\n#### {row['filename']}")

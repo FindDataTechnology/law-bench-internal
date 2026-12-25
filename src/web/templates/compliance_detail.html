@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ module.name }} · 合规自查{% endblock %}
+{% block content %}
+<div class="toolbar between">
+  <div>
+    <a href="/compliance">← 合规自查</a>
+    <h1>{{ module.name }}</h1>
+    <div class="muted">{{ module.description }}</div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>自查清单（{{ module['items']|length }} 项）</h2>
+  <table>
+    <thead><tr><th>#</th><th>检查项</th><th>要求</th><th>依据</th></tr></thead>
+    <tbody>
+      {% for it in module['items'] %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td><strong>{{ it.title }}</strong></td>
+        <td>{{ it.requirement }}</td>
+        <td class="muted">{{ it.basis }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="panel">
+  <h2>生成自查事项</h2>
+  <form method="post" action="/compliance/{{ module.key }}/matters" class="inline-form">
+    <input type="text" name="title" placeholder="事项标题（可缺，默认「合规自查·{{ module.name }}」）" size="40" maxlength="300">
+    <button class="btn btn-primary" type="submit">生成自查事项并预置清单技能</button>
+  </form>
+  <p class="muted">生成后跳到事项页并预选「合规自查·{{ module.name }}」技能；上传材料后运行审查表即可逐项自查。清单依据为通用法律要点，具体以现行法及引证核验为准。</p>
+</div>
+{% endblock %}

@@ -80,7 +80,7 @@ CREATE INDEX IF NOT EXISTS ws_skills_owner_idx
 
 MATTER_STATUSES = frozenset({"open", "archived"})
 TEXT_STATUSES = frozenset({"extracted", "unavailable", "empty"})
-RUN_KINDS = frozenset({"review_table", "research", "verify"})
+RUN_KINDS = frozenset({"review_table", "batch_review", "research", "verify"})
 
 
 def new_id(prefix: str) -> str:

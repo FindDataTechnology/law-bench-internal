@@ -7,7 +7,33 @@
     <h1>Skills Builder</h1>
   </div>
 </div>
-<p class="muted">可复用的审查技能：名称 + 额外审阅要求（prompt）。<code>shared</code> = 共享给所有登录用户。</p>
+<p class="muted">可复用的审查技能：名称 + 类型 + 额外审阅要求（prompt）。<code>shared</code> = 共享给所有登录用户。可从模板库一键启用，启用后可编辑。</p>
+{% if request.query_params.get('updated') %}<p class="muted">已保存修改。</p>{% endif %}
+{% if request.query_params.get('installed') %}<p class="muted">已启用 {{ request.query_params.get('installed') }} 个技能（跳过已存在 {{ request.query_params.get('skipped', 0) }} 个）。</p>{% endif %}
+{% if request.query_params.get('err') %}<p class="muted">操作未完成：{{ request.query_params.get('err') }}</p>{% endif %}
+
+<div class="panel">
+  <h2>技能模板库（{{ skill_templates|length }} 个，一键启用）</h2>
+  <table>
+    <thead><tr><th>名称</th><th>类型</th><th>说明</th><th>审阅要求</th><th>操作</th></tr></thead>
+    <tbody>
+      {% for tpl in skill_templates %}
+      <tr>
+        <td><strong>{{ tpl.name }}</strong></td>
+        <td><span class="badge">{{ tpl.kind }}</span></td>
+        <td class="muted">{{ tpl.description }}</td>
+        <td class="muted">{{ tpl.prompt[:100] }}</td>
+        <td>
+          <form method="post" action="/skills/from-template" class="inline-form">
+            <input type="hidden" name="template_key" value="{{ tpl.key }}">
+            <button class="btn btn-sm" type="submit">启用</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
 
 <div class="panel">
   <h2>新建技能</h2>
@@ -15,9 +41,9 @@
     <input type="text" name="name" placeholder="技能名称（必填）" required maxlength="120">
     <input type="text" name="description" placeholder="说明（可缺）" maxlength="300">
     <select name="kind">
-      <option value="review_table">review_table</option>
-      <option value="research">research</option>
-      <option value="verify">verify</option>
+      <option value="review_table">review_table（审查表）</option>
+      <option value="research">research（研究）</option>
+      <option value="verify">verify（核验）</option>
     </select>
     <button class="btn btn-primary" type="submit">新建</button>
     <br>
@@ -48,8 +74,29 @@
       {% endfor %}
     </tbody>
   </table>
+
+  <h3>编辑已有技能（仅创建者本人可改）</h3>
+  {% for s in skills %}
+  <details>
+    <summary>{{ s.name }} <span class="muted"><code>{{ s.id }}</code></span></summary>
+    <form method="post" action="/skills/{{ s.id }}/edit">
+      <label>名称<br><input type="text" name="name" value="{{ s.name }}" required maxlength="120" size="60"></label><br>
+      <label>说明<br><input type="text" name="description" value="{{ s.description or '' }}" maxlength="300" size="60"></label><br>
+      <label>类型<br>
+        <select name="kind">
+          <option value="review_table"{% if s.kind == 'review_table' %} selected{% endif %}>review_table（审查表）</option>
+          <option value="research"{% if s.kind == 'research' %} selected{% endif %}>research（研究）</option>
+          <option value="verify"{% if s.kind == 'verify' %} selected{% endif %}>verify（核验）</option>
+        </select>
+      </label><br>
+      <label>审阅要求（prompt）<br><textarea name="prompt" rows="4" cols="80">{{ s.prompt or '' }}</textarea></label><br>
+      <label class="check"><input type="checkbox" name="shared" value="1"{% if s.shared %} checked{% endif %}> 共享给所有人</label><br>
+      <button class="btn btn-primary btn-sm" type="submit">保存修改</button>
+    </form>
+  </details>
+  {% endfor %}
   {% else %}
-  <p class="muted">还没有技能。新建一个后可在事项的「审查表」里选用。</p>
+  <p class="muted">还没有技能。可从上方模板库启用，或新建一个后在事项的「审查表」里选用。</p>
   {% endif %}
 </div>
 {% endblock %}
