@@ -42,7 +42,7 @@ from fastapi import Depends, HTTPException, Request
 
 from src.settings import AUTH_COOKIE_NAME
 
-from . import apikey, logto, session
+from . import apikey, facet, logto, session
 from .scopes import scopes_from_claims
 
 
@@ -131,6 +131,23 @@ async def get_current_user(request: Request) -> User:
     if _is_exempt(path) or _is_app_exempt(request, path):
         request.state.user = User(sub="", channel="anonymous")
         return request.state.user
+
+    # 0. FACET gateway trusted identity (local/pack deployment). When enabled
+    # this is the ONLY channel: no fallthrough to cookie/Bearer/API key, and a
+    # missing/incorrect gateway secret is a hard 401.
+    if facet.enabled():
+        identity = facet.identity_from_headers(request.headers)
+        if identity is None:
+            raise HTTPException(status_code=401, detail="invalid facet gateway identity")
+        user = User(
+            sub=identity.email,
+            name=identity.name,
+            email=identity.email,
+            scopes=identity.scopes,
+            channel=facet.TRUST_CHANNEL,
+        )
+        request.state.user = user
+        return user
 
     # 1. Cookie session (strongest — IdP-validated at callback, signed cookie).
     if request.cookies.get(AUTH_COOKIE_NAME):

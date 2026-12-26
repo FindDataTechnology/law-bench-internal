@@ -103,6 +103,22 @@ APP_BASE_URL=http://localhost:8010
 uv run uvicorn src.web.app:app --port 8010
 ```
 
+#### Local / FACET-managed deployment (no Logto)
+
+When FACET owns the user session (local pack deployment), switch auth to the
+trusted gateway channel. FACET stamps `x-forwarded-email` /
+`x-forwarded-groups` plus the shared `x-cloud-gateway-secret` on the upstream
+hop; Logto discovery/JWKS is never contacted. The secret is still mandatory —
+missing or wrong secret is a hard 401 (fail-closed):
+
+```bash
+AUTH_MODE=facet
+FACET_GATEWAY_SECRET=$(openssl rand -hex 32)  # shared with FACET's bench kernel proxy
+# FACET_ADMIN_GROUPS=admin,owner,owners      # optional; groups mapped to admin scope
+# database_url=postgresql://facet:...@127.0.0.1:5432/zhiyantai  # same shared PG instance
+uv run uvicorn src.web.app:app --port 8010
+```
+
 ### Start the MCP server (agent access)
 
 ```bash

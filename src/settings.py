@@ -273,6 +273,44 @@ AUTH_REQUIRED_VARS = [
 ]
 
 
+# --- FACET gateway trusted-identity auth (local / pack deployment) ---------- #
+# When zhiyantai runs as a FACET-managed local kernel, FACET owns the login
+# session and stamps the verified identity on the upstream hop. Setting
+# AUTH_MODE=facet (or FACET_TRUST_AUTH=1) switches auth to that single trusted
+# channel: no Logto discovery/JWKS at boot, but the shared gateway secret is
+# still mandatory — a missing secret must fail closed, never serve open.
+
+FACET_GATEWAY_SECRET_HEADER = "x-cloud-gateway-secret"
+
+
+def facet_trust_enabled() -> bool:
+    """True when auth is delegated to the FACET gateway (read live)."""
+    mode = _env("AUTH_MODE", "").strip().lower()
+    if mode in ("facet", "facet-trust", "facet_trust"):
+        return True
+    return _env("FACET_TRUST_AUTH", "").strip().lower() in ("1", "true", "yes", "on")
+
+
+def facet_gateway_secret() -> str:
+    """Shared secret FACET stamps on the upstream hop (CELL_GATEWAY_SECRET alias)."""
+    return _env("FACET_GATEWAY_SECRET") or _env("CELL_GATEWAY_SECRET")
+
+
+def facet_admin_groups() -> frozenset[str]:
+    """Groups that map to the ``admin`` scope in FACET trust mode."""
+    raw = _env("FACET_ADMIN_GROUPS", "admin,owner,owners")
+    return frozenset(g.strip().lower() for g in raw.split(",") if g.strip())
+
+
+def check_facet_auth_config() -> None:
+    """Fail-closed startup check for FACET trust mode (secret is required)."""
+    if not facet_gateway_secret():
+        raise ConfigError(
+            "AUTH_MODE=facet requires FACET_GATEWAY_SECRET (or CELL_GATEWAY_SECRET) — "
+            "refusing to start without gateway authentication."
+        )
+
+
 def check_auth_config() -> None:
     """Raise :class:`ConfigError` if any required auth env var is unset.
 

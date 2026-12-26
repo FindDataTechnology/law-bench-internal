@@ -63,7 +63,7 @@ from .routes import (
     workspace,
 )
 
-from src.settings import check_auth_config
+from src.settings import check_auth_config, check_facet_auth_config, facet_trust_enabled
 from .auth import logto
 from .auth.deps import get_current_user
 
@@ -212,8 +212,13 @@ def create_app() -> FastAPI:
         the Logto IdP / JWKS is unreachable — never run an open server. Also
         warms the discovery + JWKS caches so the first request isn't penalized.
         """
-        check_auth_config()
-        logto.verify_reachable()
+        if facet_trust_enabled():
+            # FACET owns the user session; only the shared gateway secret is
+            # required (no Logto discovery/JWKS on the local pack path).
+            check_facet_auth_config()
+        else:
+            check_auth_config()
+            logto.verify_reachable()
 
     @app.on_event("startup")
     def _load_tag_vocab() -> None:
