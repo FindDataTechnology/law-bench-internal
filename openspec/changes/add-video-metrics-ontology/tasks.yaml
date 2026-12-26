@@ -1,0 +1,16 @@
+tasks:
+  - id: "1.1"
+    kind: implement
+    role: tide-implementer
+    change: add-video-metrics-ontology
+    files:
+      - src/bench/video_metrics_ontology.py
+      - data/ontology/video_content_metrics.json
+      - scripts/register_video_metrics_ontology.py
+      - packs/coverage/policy.json
+      - tests/test_video_metrics_ontology.py
+    acceptance:
+      - id: video-metrics-ontology-tests-green
+        kind: command-succeeds
+        command: bash -c '.venv/bin/python -m pytest -q tests/test_video_metrics_ontology.py'
+    cls: codeable

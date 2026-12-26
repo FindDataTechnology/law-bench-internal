@@ -1,0 +1,1313 @@
+{
+  "ontology_version": 1,
+  "domain": {
+    "key": "video-metrics",
+    "name": "视频内容指标本体",
+    "description": "fd-caas 视频内容闭环的四层指标体系（24 项）的机器可读定义、口径、来源与边界。",
+    "template_name": "data-ontology"
+  },
+  "metric_id_prefix": "fd-caas.content.",
+  "layer_concepts": [
+    {
+      "key": "layer:output",
+      "name": "产出层",
+      "definition": "产出层：内容生产与分发过程中可计数的工作产出，按自然日（Asia/Shanghai）统计。",
+      "order": 0
+    },
+    {
+      "key": "layer:quality",
+      "name": "质量层",
+      "definition": "质量层：审片与证据、采集质量的比率，反映流程是否可信。",
+      "order": 1
+    },
+    {
+      "key": "layer:effect",
+      "name": "效果层",
+      "definition": "效果层：content（内容）× platform（平台）的真实表现，周度平台值取各内容互动率中位数，基线取此前 28 天同平台中位数。",
+      "order": 2
+    },
+    {
+      "key": "layer:loop",
+      "name": "闭环层",
+      "definition": "闭环层：复盘与采集闭环是否形成，衡量持续迭代的基础是否具备。",
+      "order": 3
+    }
+  ],
+  "metrics": [
+    {
+      "metric_id": "fd-caas.content.topics_picked",
+      "key": "topics_picked",
+      "name": "立项选题",
+      "layer": "output",
+      "attrs": {
+        "key": "topics_picked",
+        "name": "立项选题",
+        "layer": "output",
+        "definition": "`content_items` 中 created_at 在窗口内的行数",
+        "unit": "个",
+        "grain": "day",
+        "window": "自然日（Asia/Shanghai）",
+        "sources": [
+          "content_items.created_at"
+        ],
+        "owner": "scout",
+        "polarity": "higher",
+        "threshold_policy": "record_only",
+        "metric_id": "fd-caas.content.topics_picked",
+        "ontology_version": 1,
+        "order": 0,
+        "formula": "`content_items` 中 created_at 在窗口内的行数",
+        "aggregation": "window_count",
+        "null_semantics": "无记录或无数据 → no_data / None；不补 0。",
+        "rounding": "整数",
+        "trust_levels": [
+          "internal_db"
+        ],
+        "excluded_sources": [
+          "demo:*",
+          "seed:*"
+        ],
+        "comparable_dimensions": [
+          "week"
+        ],
+        "caveats": [
+          "无数据或样本不足时状态为 no_data / insufficient，不补 0。",
+          "自然周按 Asia/Shanghai 周一至周日；as_of 为截至调用时。",
+          "demo/seed 演示数据不得进入默认统计、告警和周报。"
+        ],
+        "status": "active",
+        "definition_version": 1,
+        "definition_reviewed_at": "2026-12-26",
+        "data_source_verified_at": null,
+        "code_binding": "fd-caas:mcp-server/mcp_server/content_loop/metrics.py"
+      }
+    },
+    {
+      "metric_id": "fd-caas.content.scripts_done",
+      "key": "scripts_done",
+      "name": "脚本包",
+      "layer": "output",
+      "attrs": {
+        "key": "scripts_done",
+        "name": "脚本包",
+        "layer": "output",
+        "definition": "`content_items` 中 script 非空且 updated_at 在窗口内的行数",
+        "unit": "份",
+        "grain": "day",
+        "window": "自然日（Asia/Shanghai）",
+        "sources": [
+          "content_items.script",
+          "content_items.updated_at"
+        ],
+        "owner": "writer",
+        "polarity": "higher",
+        "threshold_policy": "record_only",
+        "metric_id": "fd-caas.content.scripts_done",
+        "ontology_version": 1,
+        "order": 1,
+        "formula": "`content_items` 中 script 非空且 updated_at 在窗口内的行数",
+        "aggregation": "window_count",
+        "null_semantics": "无记录或无数据 → no_data / None；不补 0。",
+        "rounding": "整数",
+        "trust_levels": [
+          "internal_db"
+        ],
+        "excluded_sources": [
+          "demo:*",
+          "seed:*"
+        ],
+        "comparable_dimensions": [
+          "week"
+        ],
+        "caveats": [
+          "无数据或样本不足时状态为 no_data / insufficient，不补 0。",
+          "自然周按 Asia/Shanghai 周一至周日；as_of 为截至调用时。",
+          "demo/seed 演示数据不得进入默认统计、告警和周报。"
+        ],
+        "status": "active",
+        "definition_version": 1,
+        "definition_reviewed_at": "2026-12-26",
+        "data_source_verified_at": null,
+        "code_binding": "fd-caas:mcp-server/mcp_server/content_loop/metrics.py"
+      }
+    },
+    {
+      "metric_id": "fd-caas.content.clips_rendered",
+      "key": "clips_rendered",
+      "name": "成片",
+      "layer": "output",
+      "attrs": {
+        "key": "clips_rendered",
+        "name": "成片",
+        "layer": "output",
+        "definition": "`assets` 中 type='video' 且 created_at 在窗口内的行数",
+        "unit": "支",
+        "grain": "day",
+        "window": "自然日（Asia/Shanghai）",
+        "sources": [
+          "assets(type='video').created_at"
+        ],
+        "owner": "producer",
+        "polarity": "higher",
+        "threshold_policy": "record_only",
+        "metric_id": "fd-caas.content.clips_rendered",
+        "ontology_version": 1,
+        "order": 2,
+        "formula": "`assets` 中 type='video' 且 created_at 在窗口内的行数",
+        "aggregation": "window_count",
+        "null_semantics": "无记录或无数据 → no_data / None；不补 0。",
+        "rounding": "整数",
+        "trust_levels": [
+          "internal_db"
+        ],
+        "excluded_sources": [
+          "demo:*",
+          "seed:*"
+        ],
+        "comparable_dimensions": [
+          "week"
+        ],
+        "caveats": [
+          "无数据或样本不足时状态为 no_data / insufficient，不补 0。",
+          "自然周按 Asia/Shanghai 周一至周日；as_of 为截至调用时。",
+          "demo/seed 演示数据不得进入默认统计、告警和周报。"
+        ],
+        "status": "active",
+        "definition_version": 1,
+        "definition_reviewed_at": "2026-12-26",
+        "data_source_verified_at": null,
+        "code_binding": "fd-caas:mcp-server/mcp_server/content_loop/metrics.py"
+      }
+    },
+    {
+      "metric_id": "fd-caas.content.issues_caught",
+      "key": "issues_caught",
+      "name": "拦截",
+      "layer": "output",
+      "attrs": {
+        "key": "issues_caught",
+        "name": "拦截",
+        "layer": "output",
+        "definition": "`content_items` 中 review 为 dict、reviewed_at 在窗口内、且 passed is False 或 issues 非空的片数（按片计）",
+        "unit": "处",
+        "grain": "day",
+        "window": "自然日（Asia/Shanghai）",
+        "sources": [
+          "content_items.review",
+          "content_items.reviewed_at"
+        ],
+        "owner": "reviewer",
+        "polarity": "higher",
+        "threshold_policy": "record_only",
+        "metric_id": "fd-caas.content.issues_caught",
+        "ontology_version": 1,
+        "order": 3,
+        "formula": "`content_items` 中 review 为 dict、reviewed_at 在窗口内、且 passed is False 或 issues 非空的片数（按片计）",
+        "aggregation": "window_count",
+        "null_semantics": "无记录或无数据 → no_data / None；不补 0。",
+        "rounding": "整数",
+        "trust_levels": [
+          "internal_db"
+        ],
+        "excluded_sources": [
+          "demo:*",
+          "seed:*"
+        ],
+        "comparable_dimensions": [
+          "week"
+        ],
+        "caveats": [
+          "无数据或样本不足时状态为 no_data / insufficient，不补 0。",
+          "自然周按 Asia/Shanghai 周一至周日；as_of 为截至调用时。",
+          "demo/seed 演示数据不得进入默认统计、告警和周报。"
+        ],
+        "status": "active",
+        "definition_version": 1,
+        "definition_reviewed_at": "2026-12-26",
+        "data_source_verified_at": null,
+        "code_binding": "fd-caas:mcp-server/mcp_server/content_loop/metrics.py"
+      }
+    },
+    {
+      "metric_id": "fd-caas.content.distributions_done",
+      "key": "distributions_done",
+      "name": "分发",
+      "layer": "output",
+      "attrs": {
+        "key": "distributions_done",
+        "name": "分发",
+        "layer": "output",
+        "definition": "`distribution` 中 published_at 在窗口内的行数",
+        "unit": "次",
+        "grain": "day",
+        "window": "自然日（Asia/Shanghai）",
+        "sources": [
+          "distribution.published_at"
+        ],
+        "owner": "publisher",
+        "polarity": "higher",
+        "threshold_policy": "record_only",
+        "metric_id": "fd-caas.content.distributions_done",
+        "ontology_version": 1,
+        "order": 4,
+        "formula": "`distribution` 中 published_at 在窗口内的行数",
+        "aggregation": "window_count",
+        "null_semantics": "无记录或无数据 → no_data / None；不补 0。",
+        "rounding": "整数",
+        "trust_levels": [
+          "internal_db"
+        ],
+        "excluded_sources": [
+          "demo:*",
+          "seed:*"
+        ],
+        "comparable_dimensions": [
+          "week"
+        ],
+        "caveats": [
+          "无数据或样本不足时状态为 no_data / insufficient，不补 0。",
+          "自然周按 Asia/Shanghai 周一至周日；as_of 为截至调用时。",
+          "demo/seed 演示数据不得进入默认统计、告警和周报。"
+        ],
+        "status": "active",
+        "definition_version": 1,
+        "definition_reviewed_at": "2026-12-26",
+        "data_source_verified_at": null,
+        "code_binding": "fd-caas:mcp-server/mcp_server/content_loop/metrics.py"
+      }
+    },
+    {
+      "metric_id": "fd-caas.content.replies_sent",
+      "key": "replies_sent",
+      "name": "回复",
+      "layer": "output",
+      "attrs": {
+        "key": "replies_sent",
+        "name": "回复",
+        "layer": "output",
+        "definition": "`comment_messages` 中 direction='out' 且 sent_at 在窗口内的行数",
+        "unit": "条",
+        "grain": "day",
+        "window": "自然日（Asia/Shanghai）",
+        "sources": [
+          "comment_messages(direction='out').sent_at"
+        ],
+        "owner": "engager",
+        "polarity": "higher",
+        "threshold_policy": "record_only",
+        "metric_id": "fd-caas.content.replies_sent",
+        "ontology_version": 1,
+        "order": 5,
+        "formula": "`comment_messages` 中 direction='out' 且 sent_at 在窗口内的行数",
+        "aggregation": "window_count",
+        "null_semantics": "无记录或无数据 → no_data / None；不补 0。",
+        "rounding": "整数",
+        "trust_levels": [
+          "internal_db"
+        ],
+        "excluded_sources": [
+          "demo:*",
+          "seed:*"
+        ],
+        "comparable_dimensions": [
+          "week"
+        ],
+        "caveats": [
+          "无数据或样本不足时状态为 no_data / insufficient，不补 0。",
+          "自然周按 Asia/Shanghai 周一至周日；as_of 为截至调用时。",
+          "demo/seed 演示数据不得进入默认统计、告警和周报。"
+        ],
+        "status": "active",
+        "definition_version": 1,
+        "definition_reviewed_at": "2026-12-26",
+        "data_source_verified_at": null,
+        "code_binding": "fd-caas:mcp-server/mcp_server/content_loop/metrics.py"
+      }
+    },
+    {
+      "metric_id": "fd-caas.content.leads_found",
+      "key": "leads_found",
+      "name": "线索",
+      "layer": "output",
+      "attrs": {
+        "key": "leads_found",
+        "name": "线索",
+        "layer": "output",
+        "definition": "`reply_log` 中 action='record'、detail.outcome=='escalated' 且 created_at 在窗口内的行数",
+        "unit": "条",
+        "grain": "day",
+        "window": "自然日（Asia/Shanghai）",
+        "sources": [
+          "reply_log(action='record', detail.outcome='escalated').created_at"
+        ],
+        "owner": "engager",
+        "polarity": "higher",
+        "threshold_policy": "record_only",
+        "metric_id": "fd-caas.content.leads_found",
+        "ontology_version": 1,
+        "order": 6,
+        "formula": "`reply_log` 中 action='record'、detail.outcome=='escalated' 且 created_at 在窗口内的行数",
+        "aggregation": "window_count",
+        "null_semantics": "无记录或无数据 → no_data / None；不补 0。",
+        "rounding": "整数",
+        "trust_levels": [
+          "internal_db"
+        ],
+        "excluded_sources": [
+          "demo:*",
+          "seed:*"
+        ],
+        "comparable_dimensions": [
+          "week"
+        ],
+        "caveats": [
+          "无数据或样本不足时状态为 no_data / insufficient，不补 0。",
+          "自然周按 Asia/Shanghai 周一至周日；as_of 为截至调用时。",
+          "demo/seed 演示数据不得进入默认统计、告警和周报。"
+        ],
+        "status": "active",
+        "definition_version": 1,
+        "definition_reviewed_at": "2026-12-26",
+        "data_source_verified_at": null,
+        "code_binding": "fd-caas:mcp-server/mcp_server/content_loop/metrics.py"
+      }
+    },
+    {
+      "metric_id": "fd-caas.content.metrics_collected",
+      "key": "metrics_collected",
+      "name": "数据快照",
+      "layer": "output",
+      "attrs": {
+        "key": "metrics_collected",
+        "name": "数据快照",
+        "layer": "output",
+        "definition": "`metrics_snapshots` 中 payload.status=='ok' 且 fetched_at 在窗口内的行数",
+        "unit": "条",
+        "grain": "day",
+        "window": "自然日（Asia/Shanghai）",
+        "sources": [
+          "metrics_snapshots(payload.status='ok').fetched_at"
+        ],
+        "owner": "analyst",
+        "polarity": "higher",
+        "threshold_policy": "record_only",
+        "metric_id": "fd-caas.content.metrics_collected",
+        "ontology_version": 1,
+        "order": 7,
+        "formula": "`metrics_snapshots` 中 payload.status=='ok' 且 fetched_at 在窗口内的行数",
+        "aggregation": "window_count",
+        "null_semantics": "无记录或无数据 → no_data / None；不补 0。",
+        "rounding": "整数",
+        "trust_levels": [
+          "internal_db"
+        ],
+        "excluded_sources": [
+          "demo:*",
+          "seed:*"
+        ],
+        "comparable_dimensions": [
+          "week"
+        ],
+        "caveats": [
+          "无数据或样本不足时状态为 no_data / insufficient，不补 0。",
+          "自然周按 Asia/Shanghai 周一至周日；as_of 为截至调用时。",
+          "demo/seed 演示数据不得进入默认统计、告警和周报。"
+        ],
+        "status": "active",
+        "definition_version": 1,
+        "definition_reviewed_at": "2026-12-26",
+        "data_source_verified_at": null,
+        "code_binding": "fd-caas:mcp-server/mcp_server/content_loop/metrics.py"
+      }
+    },
+    {
+      "metric_id": "fd-caas.content.lessons_distilled",
+      "key": "lessons_distilled",
+      "name": "复盘结论",
+      "layer": "output",
+      "attrs": {
+        "key": "lessons_distilled",
+        "name": "复盘结论",
+        "layer": "output",
+        "definition": "`content_notes` 中 kind='lesson' 且 created_at 在窗口内的行数",
+        "unit": "条",
+        "grain": "day",
+        "window": "自然日（Asia/Shanghai）",
+        "sources": [
+          "content_notes(kind='lesson').created_at"
+        ],
+        "owner": "analyst",
+        "polarity": "higher",
+        "threshold_policy": "record_only",
+        "metric_id": "fd-caas.content.lessons_distilled",
+        "ontology_version": 1,
+        "order": 8,
+        "formula": "`content_notes` 中 kind='lesson' 且 created_at 在窗口内的行数",
+        "aggregation": "window_count",
+        "null_semantics": "无记录或无数据 → no_data / None；不补 0。",
+        "rounding": "整数",
+        "trust_levels": [
+          "internal_db"
+        ],
+        "excluded_sources": [
+          "demo:*",
+          "seed:*"
+        ],
+        "comparable_dimensions": [
+          "week"
+        ],
+        "caveats": [
+          "无数据或样本不足时状态为 no_data / insufficient，不补 0。",
+          "自然周按 Asia/Shanghai 周一至周日；as_of 为截至调用时。",
+          "demo/seed 演示数据不得进入默认统计、告警和周报。"
+        ],
+        "status": "active",
+        "definition_version": 1,
+        "definition_reviewed_at": "2026-12-26",
+        "data_source_verified_at": null,
+        "code_binding": "fd-caas:mcp-server/mcp_server/content_loop/metrics.py"
+      }
+    },
+    {
+      "metric_id": "fd-caas.content.views",
+      "key": "views",
+      "name": "播放量",
+      "layer": "effect",
+      "attrs": {
+        "key": "views",
+        "name": "播放量",
+        "layer": "effect",
+        "definition": "`metrics_snapshots.payload.metrics.views` 的取值",
+        "unit": "次",
+        "grain": "item × platform",
+        "window": "窗口内每个 (item, platform) 取最新一条 ok 快照",
+        "sources": [
+          "metrics_snapshots.payload.metrics"
+        ],
+        "owner": "analyst",
+        "polarity": "higher",
+        "threshold_policy": "baseline_band",
+        "metric_id": "fd-caas.content.views",
+        "ontology_version": 1,
+        "order": 9,
+        "formula": "metrics_snapshots.payload.metrics.views",
+        "aggregation": "latest_ok_per_item_platform_then_weekly_median_of_engagement_rate",
+        "null_semantics": "快照非 ok 或字段缺失 → 该平台/内容无值；不补 0。",
+        "rounding": "整数",
+        "trust_levels": [
+          "fetch:<platform>",
+          "manual:*"
+        ],
+        "excluded_sources": [
+          "demo:*",
+          "seed:*"
+        ],
+        "comparable_dimensions": [
+          "platform",
+          "week",
+          "content_item"
+        ],
+        "caveats": [
+          "按内容 × 平台取窗口内最新一条 ok 快照，不把非 ok 快照当 0。",
+          "周度平台互动率取本周各内容互动率的中位数，不是总互动 / 总播放。",
+          "基线取此前 28 天同平台互动率中位数；不足 28 天只标 no_baseline，不出告警。",
+          "views 缺失或 <= 0 时派生率为 null，不补 0。",
+          "demo/seed 演示数据不得进入默认统计、告警和周报；真实抓取必须带 fetched_at 与来源。"
+        ],
+        "status": "active",
+        "definition_version": 1,
+        "definition_reviewed_at": "2026-12-26",
+        "data_source_verified_at": null,
+        "code_binding": "fd-caas:mcp-server/mcp_server/content_loop/metrics.py"
+      }
+    },
+    {
+      "metric_id": "fd-caas.content.likes",
+      "key": "likes",
+      "name": "点赞数",
+      "layer": "effect",
+      "attrs": {
+        "key": "likes",
+        "name": "点赞数",
+        "layer": "effect",
+        "definition": "`payload.metrics.likes` 的取值",
+        "unit": "次",
+        "grain": "item × platform",
+        "window": "窗口内每个 (item, platform) 取最新一条 ok 快照",
+        "sources": [
+          "metrics_snapshots.payload.metrics"
+        ],
+        "owner": "analyst",
+        "polarity": "higher",
+        "threshold_policy": "baseline_band",
+        "metric_id": "fd-caas.content.likes",
+        "ontology_version": 1,
+        "order": 10,
+        "formula": "metrics_snapshots.payload.metrics.likes",
+        "aggregation": "latest_ok_per_item_platform_then_weekly_median_of_engagement_rate",
+        "null_semantics": "快照非 ok 或字段缺失 → 该平台/内容无值；不补 0。",
+        "rounding": "整数",
+        "trust_levels": [
+          "fetch:<platform>",
+          "manual:*"
+        ],
+        "excluded_sources": [
+          "demo:*",
+          "seed:*"
+        ],
+        "comparable_dimensions": [
+          "platform",
+          "week",
+          "content_item"
+        ],
+        "caveats": [
+          "按内容 × 平台取窗口内最新一条 ok 快照，不把非 ok 快照当 0。",
+          "周度平台互动率取本周各内容互动率的中位数，不是总互动 / 总播放。",
+          "基线取此前 28 天同平台互动率中位数；不足 28 天只标 no_baseline，不出告警。",
+          "views 缺失或 <= 0 时派生率为 null，不补 0。",
+          "demo/seed 演示数据不得进入默认统计、告警和周报；真实抓取必须带 fetched_at 与来源。"
+        ],
+        "status": "active",
+        "definition_version": 1,
+        "definition_reviewed_at": "2026-12-26",
+        "data_source_verified_at": null,
+        "code_binding": "fd-caas:mcp-server/mcp_server/content_loop/metrics.py"
+      }
+    },
+    {
+      "metric_id": "fd-caas.content.comments",
+      "key": "comments",
+      "name": "评论数",
+      "layer": "effect",
+      "attrs": {
+        "key": "comments",
+        "name": "评论数",
+        "layer": "effect",
+        "definition": "`payload.metrics.comments` 的取值",
+        "unit": "条",
+        "grain": "item × platform",
+        "window": "窗口内每个 (item, platform) 取最新一条 ok 快照",
+        "sources": [
+          "metrics_snapshots.payload.metrics"
+        ],
+        "owner": "analyst",
+        "polarity": "higher",
+        "threshold_policy": "baseline_band",
+        "metric_id": "fd-caas.content.comments",
+        "ontology_version": 1,
+        "order": 11,
+        "formula": "metrics_snapshots.payload.metrics.comments",
+        "aggregation": "latest_ok_per_item_platform_then_weekly_median_of_engagement_rate",
+        "null_semantics": "快照非 ok 或字段缺失 → 该平台/内容无值；不补 0。",
+        "rounding": "整数",
+        "trust_levels": [
+          "fetch:<platform>",
+          "manual:*"
+        ],
+        "excluded_sources": [
+          "demo:*",
+          "seed:*"
+        ],
+        "comparable_dimensions": [
+          "platform",
+          "week",
+          "content_item"
+        ],
+        "caveats": [
+          "按内容 × 平台取窗口内最新一条 ok 快照，不把非 ok 快照当 0。",
+          "周度平台互动率取本周各内容互动率的中位数，不是总互动 / 总播放。",
+          "基线取此前 28 天同平台互动率中位数；不足 28 天只标 no_baseline，不出告警。",
+          "views 缺失或 <= 0 时派生率为 null，不补 0。",
+          "demo/seed 演示数据不得进入默认统计、告警和周报；真实抓取必须带 fetched_at 与来源。"
+        ],
+        "status": "active",
+        "definition_version": 1,
+        "definition_reviewed_at": "2026-12-26",
+        "data_source_verified_at": null,
+        "code_binding": "fd-caas:mcp-server/mcp_server/content_loop/metrics.py"
+      }
+    },
+    {
+      "metric_id": "fd-caas.content.collects",
+      "key": "collects",
+      "name": "收藏数",
+      "layer": "effect",
+      "attrs": {
+        "key": "collects",
+        "name": "收藏数",
+        "layer": "effect",
+        "definition": "`payload.metrics.collects` 的取值",
+        "unit": "次",
+        "grain": "item × platform",
+        "window": "窗口内每个 (item, platform) 取最新一条 ok 快照",
+        "sources": [
+          "metrics_snapshots.payload.metrics"
+        ],
+        "owner": "analyst",
+        "polarity": "higher",
+        "threshold_policy": "baseline_band",
+        "metric_id": "fd-caas.content.collects",
+        "ontology_version": 1,
+        "order": 12,
+        "formula": "metrics_snapshots.payload.metrics.collects",
+        "aggregation": "latest_ok_per_item_platform_then_weekly_median_of_engagement_rate",
+        "null_semantics": "快照非 ok 或字段缺失 → 该平台/内容无值；不补 0。",
+        "rounding": "整数",
+        "trust_levels": [
+          "fetch:<platform>",
+          "manual:*"
+        ],
+        "excluded_sources": [
+          "demo:*",
+          "seed:*"
+        ],
+        "comparable_dimensions": [
+          "platform",
+          "week",
+          "content_item"
+        ],
+        "caveats": [
+          "按内容 × 平台取窗口内最新一条 ok 快照，不把非 ok 快照当 0。",
+          "周度平台互动率取本周各内容互动率的中位数，不是总互动 / 总播放。",
+          "基线取此前 28 天同平台互动率中位数；不足 28 天只标 no_baseline，不出告警。",
+          "views 缺失或 <= 0 时派生率为 null，不补 0。",
+          "demo/seed 演示数据不得进入默认统计、告警和周报；真实抓取必须带 fetched_at 与来源。"
+        ],
+        "status": "active",
+        "definition_version": 1,
+        "definition_reviewed_at": "2026-12-26",
+        "data_source_verified_at": null,
+        "code_binding": "fd-caas:mcp-server/mcp_server/content_loop/metrics.py"
+      }
+    },
+    {
+      "metric_id": "fd-caas.content.shares",
+      "key": "shares",
+      "name": "转发数",
+      "layer": "effect",
+      "attrs": {
+        "key": "shares",
+        "name": "转发数",
+        "layer": "effect",
+        "definition": "`payload.metrics.shares` 的取值",
+        "unit": "次",
+        "grain": "item × platform",
+        "window": "窗口内每个 (item, platform) 取最新一条 ok 快照",
+        "sources": [
+          "metrics_snapshots.payload.metrics"
+        ],
+        "owner": "analyst",
+        "polarity": "higher",
+        "threshold_policy": "baseline_band",
+        "metric_id": "fd-caas.content.shares",
+        "ontology_version": 1,
+        "order": 13,
+        "formula": "metrics_snapshots.payload.metrics.shares",
+        "aggregation": "latest_ok_per_item_platform_then_weekly_median_of_engagement_rate",
+        "null_semantics": "快照非 ok 或字段缺失 → 该平台/内容无值；不补 0。",
+        "rounding": "整数",
+        "trust_levels": [
+          "fetch:<platform>",
+          "manual:*"
+        ],
+        "excluded_sources": [
+          "demo:*",
+          "seed:*"
+        ],
+        "comparable_dimensions": [
+          "platform",
+          "week",
+          "content_item"
+        ],
+        "caveats": [
+          "按内容 × 平台取窗口内最新一条 ok 快照，不把非 ok 快照当 0。",
+          "周度平台互动率取本周各内容互动率的中位数，不是总互动 / 总播放。",
+          "基线取此前 28 天同平台互动率中位数；不足 28 天只标 no_baseline，不出告警。",
+          "views 缺失或 <= 0 时派生率为 null，不补 0。",
+          "demo/seed 演示数据不得进入默认统计、告警和周报；真实抓取必须带 fetched_at 与来源。"
+        ],
+        "status": "active",
+        "definition_version": 1,
+        "definition_reviewed_at": "2026-12-26",
+        "data_source_verified_at": null,
+        "code_binding": "fd-caas:mcp-server/mcp_server/content_loop/metrics.py"
+      }
+    },
+    {
+      "metric_id": "fd-caas.content.engagement_rate",
+      "key": "engagement_rate",
+      "name": "互动率",
+      "layer": "effect",
+      "attrs": {
+        "key": "engagement_rate",
+        "name": "互动率",
+        "layer": "effect",
+        "definition": "(likes + comments + collects + shares) / views（views<=0 → None）",
+        "unit": "ratio",
+        "grain": "item × platform",
+        "window": "窗口内每个 (item, platform) 取最新一条 ok 快照",
+        "sources": [
+          "metrics_snapshots.payload.metrics"
+        ],
+        "owner": "analyst",
+        "polarity": "higher",
+        "threshold_policy": "baseline_band",
+        "metric_id": "fd-caas.content.engagement_rate",
+        "ontology_version": 1,
+        "order": 14,
+        "formula": "(likes + comments + collects + shares) / views",
+        "aggregation": "latest_ok_per_item_platform_then_weekly_median_of_engagement_rate",
+        "null_semantics": "views 缺失或 views<=0 → 派生率为 null；不补 0。",
+        "rounding": "4 位小数（RATE_ROUND=4）",
+        "trust_levels": [
+          "fetch:<platform>",
+          "manual:*"
+        ],
+        "excluded_sources": [
+          "demo:*",
+          "seed:*"
+        ],
+        "comparable_dimensions": [
+          "platform",
+          "week",
+          "content_item"
+        ],
+        "caveats": [
+          "按内容 × 平台取窗口内最新一条 ok 快照，不把非 ok 快照当 0。",
+          "周度平台互动率取本周各内容互动率的中位数，不是总互动 / 总播放。",
+          "基线取此前 28 天同平台互动率中位数；不足 28 天只标 no_baseline，不出告警。",
+          "views 缺失或 <= 0 时派生率为 null，不补 0。",
+          "demo/seed 演示数据不得进入默认统计、告警和周报；真实抓取必须带 fetched_at 与来源。"
+        ],
+        "status": "active",
+        "definition_version": 1,
+        "definition_reviewed_at": "2026-12-26",
+        "data_source_verified_at": null,
+        "code_binding": "fd-caas:mcp-server/mcp_server/content_loop/metrics.py"
+      }
+    },
+    {
+      "metric_id": "fd-caas.content.like_rate",
+      "key": "like_rate",
+      "name": "点赞率",
+      "layer": "effect",
+      "attrs": {
+        "key": "like_rate",
+        "name": "点赞率",
+        "layer": "effect",
+        "definition": "likes / views",
+        "unit": "ratio",
+        "grain": "item × platform",
+        "window": "窗口内每个 (item, platform) 取最新一条 ok 快照",
+        "sources": [
+          "metrics_snapshots.payload.metrics"
+        ],
+        "owner": "analyst",
+        "polarity": "higher",
+        "threshold_policy": "baseline_band",
+        "metric_id": "fd-caas.content.like_rate",
+        "ontology_version": 1,
+        "order": 15,
+        "formula": "likes / views",
+        "aggregation": "latest_ok_per_item_platform_then_weekly_median_of_engagement_rate",
+        "null_semantics": "views 缺失或 views<=0 → 派生率为 null；不补 0。",
+        "rounding": "4 位小数（RATE_ROUND=4）",
+        "trust_levels": [
+          "fetch:<platform>",
+          "manual:*"
+        ],
+        "excluded_sources": [
+          "demo:*",
+          "seed:*"
+        ],
+        "comparable_dimensions": [
+          "platform",
+          "week",
+          "content_item"
+        ],
+        "caveats": [
+          "按内容 × 平台取窗口内最新一条 ok 快照，不把非 ok 快照当 0。",
+          "周度平台互动率取本周各内容互动率的中位数，不是总互动 / 总播放。",
+          "基线取此前 28 天同平台互动率中位数；不足 28 天只标 no_baseline，不出告警。",
+          "views 缺失或 <= 0 时派生率为 null，不补 0。",
+          "demo/seed 演示数据不得进入默认统计、告警和周报；真实抓取必须带 fetched_at 与来源。"
+        ],
+        "status": "active",
+        "definition_version": 1,
+        "definition_reviewed_at": "2026-12-26",
+        "data_source_verified_at": null,
+        "code_binding": "fd-caas:mcp-server/mcp_server/content_loop/metrics.py"
+      }
+    },
+    {
+      "metric_id": "fd-caas.content.comment_rate",
+      "key": "comment_rate",
+      "name": "评论率",
+      "layer": "effect",
+      "attrs": {
+        "key": "comment_rate",
+        "name": "评论率",
+        "layer": "effect",
+        "definition": "comments / views",
+        "unit": "ratio",
+        "grain": "item × platform",
+        "window": "窗口内每个 (item, platform) 取最新一条 ok 快照",
+        "sources": [
+          "metrics_snapshots.payload.metrics"
+        ],
+        "owner": "analyst",
+        "polarity": "higher",
+        "threshold_policy": "baseline_band",
+        "metric_id": "fd-caas.content.comment_rate",
+        "ontology_version": 1,
+        "order": 16,
+        "formula": "comments / views",
+        "aggregation": "latest_ok_per_item_platform_then_weekly_median_of_engagement_rate",
+        "null_semantics": "views 缺失或 views<=0 → 派生率为 null；不补 0。",
+        "rounding": "4 位小数（RATE_ROUND=4）",
+        "trust_levels": [
+          "fetch:<platform>",
+          "manual:*"
+        ],
+        "excluded_sources": [
+          "demo:*",
+          "seed:*"
+        ],
+        "comparable_dimensions": [
+          "platform",
+          "week",
+          "content_item"
+        ],
+        "caveats": [
+          "按内容 × 平台取窗口内最新一条 ok 快照，不把非 ok 快照当 0。",
+          "周度平台互动率取本周各内容互动率的中位数，不是总互动 / 总播放。",
+          "基线取此前 28 天同平台互动率中位数；不足 28 天只标 no_baseline，不出告警。",
+          "views 缺失或 <= 0 时派生率为 null，不补 0。",
+          "demo/seed 演示数据不得进入默认统计、告警和周报；真实抓取必须带 fetched_at 与来源。"
+        ],
+        "status": "active",
+        "definition_version": 1,
+        "definition_reviewed_at": "2026-12-26",
+        "data_source_verified_at": null,
+        "code_binding": "fd-caas:mcp-server/mcp_server/content_loop/metrics.py"
+      }
+    },
+    {
+      "metric_id": "fd-caas.content.collect_rate",
+      "key": "collect_rate",
+      "name": "收藏率",
+      "layer": "effect",
+      "attrs": {
+        "key": "collect_rate",
+        "name": "收藏率",
+        "layer": "effect",
+        "definition": "collects / views",
+        "unit": "ratio",
+        "grain": "item × platform",
+        "window": "窗口内每个 (item, platform) 取最新一条 ok 快照",
+        "sources": [
+          "metrics_snapshots.payload.metrics"
+        ],
+        "owner": "analyst",
+        "polarity": "higher",
+        "threshold_policy": "baseline_band",
+        "metric_id": "fd-caas.content.collect_rate",
+        "ontology_version": 1,
+        "order": 17,
+        "formula": "collects / views",
+        "aggregation": "latest_ok_per_item_platform_then_weekly_median_of_engagement_rate",
+        "null_semantics": "views 缺失或 views<=0 → 派生率为 null；不补 0。",
+        "rounding": "4 位小数（RATE_ROUND=4）",
+        "trust_levels": [
+          "fetch:<platform>",
+          "manual:*"
+        ],
+        "excluded_sources": [
+          "demo:*",
+          "seed:*"
+        ],
+        "comparable_dimensions": [
+          "platform",
+          "week",
+          "content_item"
+        ],
+        "caveats": [
+          "按内容 × 平台取窗口内最新一条 ok 快照，不把非 ok 快照当 0。",
+          "周度平台互动率取本周各内容互动率的中位数，不是总互动 / 总播放。",
+          "基线取此前 28 天同平台互动率中位数；不足 28 天只标 no_baseline，不出告警。",
+          "views 缺失或 <= 0 时派生率为 null，不补 0。",
+          "demo/seed 演示数据不得进入默认统计、告警和周报；真实抓取必须带 fetched_at 与来源。"
+        ],
+        "status": "active",
+        "definition_version": 1,
+        "definition_reviewed_at": "2026-12-26",
+        "data_source_verified_at": null,
+        "code_binding": "fd-caas:mcp-server/mcp_server/content_loop/metrics.py"
+      }
+    },
+    {
+      "metric_id": "fd-caas.content.share_rate",
+      "key": "share_rate",
+      "name": "转发率",
+      "layer": "effect",
+      "attrs": {
+        "key": "share_rate",
+        "name": "转发率",
+        "layer": "effect",
+        "definition": "shares / views",
+        "unit": "ratio",
+        "grain": "item × platform",
+        "window": "窗口内每个 (item, platform) 取最新一条 ok 快照",
+        "sources": [
+          "metrics_snapshots.payload.metrics"
+        ],
+        "owner": "analyst",
+        "polarity": "higher",
+        "threshold_policy": "baseline_band",
+        "metric_id": "fd-caas.content.share_rate",
+        "ontology_version": 1,
+        "order": 18,
+        "formula": "shares / views",
+        "aggregation": "latest_ok_per_item_platform_then_weekly_median_of_engagement_rate",
+        "null_semantics": "views 缺失或 views<=0 → 派生率为 null；不补 0。",
+        "rounding": "4 位小数（RATE_ROUND=4）",
+        "trust_levels": [
+          "fetch:<platform>",
+          "manual:*"
+        ],
+        "excluded_sources": [
+          "demo:*",
+          "seed:*"
+        ],
+        "comparable_dimensions": [
+          "platform",
+          "week",
+          "content_item"
+        ],
+        "caveats": [
+          "按内容 × 平台取窗口内最新一条 ok 快照，不把非 ok 快照当 0。",
+          "周度平台互动率取本周各内容互动率的中位数，不是总互动 / 总播放。",
+          "基线取此前 28 天同平台互动率中位数；不足 28 天只标 no_baseline，不出告警。",
+          "views 缺失或 <= 0 时派生率为 null，不补 0。",
+          "demo/seed 演示数据不得进入默认统计、告警和周报；真实抓取必须带 fetched_at 与来源。"
+        ],
+        "status": "active",
+        "definition_version": 1,
+        "definition_reviewed_at": "2026-12-26",
+        "data_source_verified_at": null,
+        "code_binding": "fd-caas:mcp-server/mcp_server/content_loop/metrics.py"
+      }
+    },
+    {
+      "metric_id": "fd-caas.content.evidence_coverage",
+      "key": "evidence_coverage",
+      "name": "证据完整率",
+      "layer": "quality",
+      "attrs": {
+        "key": "evidence_coverage",
+        "name": "证据完整率",
+        "layer": "quality",
+        "definition": "带非空 source_evidence 的 content_items / 全部 content_items",
+        "unit": "ratio",
+        "grain": "as_of",
+        "window": "全量累计",
+        "sources": [
+          "content_items.source_evidence"
+        ],
+        "owner": "scout",
+        "polarity": "higher",
+        "threshold_policy": "floor",
+        "floor": 1.0,
+        "metric_id": "fd-caas.content.evidence_coverage",
+        "ontology_version": 1,
+        "order": 19,
+        "formula": "带非空 source_evidence 的 content_items / 全部 content_items",
+        "aggregation": "window_ratio_or_value",
+        "null_semantics": "分母缺失或为 0 → None；无数据时不补 0。",
+        "rounding": "4 位小数（RATE_ROUND=4）",
+        "trust_levels": [
+          "internal_db"
+        ],
+        "excluded_sources": [
+          "demo:*",
+          "seed:*"
+        ],
+        "comparable_dimensions": [
+          "week"
+        ],
+        "caveats": [
+          "无数据或样本不足时状态为 no_data / insufficient，不补 0。",
+          "自然周按 Asia/Shanghai 周一至周日；as_of 为截至调用时。",
+          "demo/seed 演示数据不得进入默认统计、告警和周报。"
+        ],
+        "status": "active",
+        "definition_version": 1,
+        "definition_reviewed_at": "2026-12-26",
+        "data_source_verified_at": null,
+        "code_binding": "fd-caas:mcp-server/mcp_server/content_loop/metrics.py"
+      }
+    },
+    {
+      "metric_id": "fd-caas.content.review_pass_rate",
+      "key": "review_pass_rate",
+      "name": "审片通过率",
+      "layer": "quality",
+      "attrs": {
+        "key": "review_pass_rate",
+        "name": "审片通过率",
+        "layer": "quality",
+        "definition": "review.passed is True 的 / 有 review dict 的 content_items",
+        "unit": "ratio",
+        "grain": "as_of",
+        "window": "全量累计",
+        "sources": [
+          "content_items.review"
+        ],
+        "owner": "reviewer",
+        "polarity": "higher",
+        "threshold_policy": "record_only",
+        "metric_id": "fd-caas.content.review_pass_rate",
+        "ontology_version": 1,
+        "order": 20,
+        "formula": "review.passed is True 的 / 有 review dict 的 content_items",
+        "aggregation": "window_ratio_or_value",
+        "null_semantics": "分母缺失或为 0 → None；无数据时不补 0。",
+        "rounding": "4 位小数（RATE_ROUND=4）",
+        "trust_levels": [
+          "internal_db"
+        ],
+        "excluded_sources": [
+          "demo:*",
+          "seed:*"
+        ],
+        "comparable_dimensions": [
+          "week"
+        ],
+        "caveats": [
+          "无数据或样本不足时状态为 no_data / insufficient，不补 0。",
+          "自然周按 Asia/Shanghai 周一至周日；as_of 为截至调用时。",
+          "demo/seed 演示数据不得进入默认统计、告警和周报。"
+        ],
+        "status": "active",
+        "definition_version": 1,
+        "definition_reviewed_at": "2026-12-26",
+        "data_source_verified_at": null,
+        "code_binding": "fd-caas:mcp-server/mcp_server/content_loop/metrics.py"
+      }
+    },
+    {
+      "metric_id": "fd-caas.content.snapshot_ok_rate",
+      "key": "snapshot_ok_rate",
+      "name": "快照成功率",
+      "layer": "quality",
+      "attrs": {
+        "key": "snapshot_ok_rate",
+        "name": "快照成功率",
+        "layer": "quality",
+        "definition": "payload.status=='ok' 的快照 / 窗口内全部快照",
+        "unit": "ratio",
+        "grain": "week",
+        "window": "自然周",
+        "sources": [
+          "metrics_snapshots.payload",
+          "metrics_snapshots.fetched_at"
+        ],
+        "owner": "analyst",
+        "polarity": "higher",
+        "threshold_policy": "floor",
+        "floor": 0.9,
+        "metric_id": "fd-caas.content.snapshot_ok_rate",
+        "ontology_version": 1,
+        "order": 21,
+        "formula": "payload.status=='ok' 的快照 / 窗口内全部快照",
+        "aggregation": "window_ratio_or_value",
+        "null_semantics": "分母缺失或为 0 → None；无数据时不补 0。",
+        "rounding": "4 位小数（RATE_ROUND=4）",
+        "trust_levels": [
+          "internal_db"
+        ],
+        "excluded_sources": [
+          "demo:*",
+          "seed:*"
+        ],
+        "comparable_dimensions": [
+          "week"
+        ],
+        "caveats": [
+          "无数据或样本不足时状态为 no_data / insufficient，不补 0。",
+          "自然周按 Asia/Shanghai 周一至周日；as_of 为截至调用时。",
+          "demo/seed 演示数据不得进入默认统计、告警和周报。"
+        ],
+        "status": "active",
+        "definition_version": 1,
+        "definition_reviewed_at": "2026-12-26",
+        "data_source_verified_at": null,
+        "code_binding": "fd-caas:mcp-server/mcp_server/content_loop/metrics.py"
+      }
+    },
+    {
+      "metric_id": "fd-caas.content.snapshot_coverage",
+      "key": "snapshot_coverage",
+      "name": "快照覆盖率",
+      "layer": "loop",
+      "attrs": {
+        "key": "snapshot_coverage",
+        "name": "快照覆盖率",
+        "layer": "loop",
+        "definition": "已发布（status ∈ PUBLISHED_STATUSES）content_items 中带 ≥1 条 ok 快照的占比",
+        "unit": "ratio",
+        "grain": "as_of",
+        "window": "全量累计",
+        "sources": [
+          "content_items.status",
+          "metrics_snapshots"
+        ],
+        "owner": "analyst",
+        "polarity": "higher",
+        "threshold_policy": "baseline_band",
+        "metric_id": "fd-caas.content.snapshot_coverage",
+        "ontology_version": 1,
+        "order": 22,
+        "formula": "已发布（status ∈ PUBLISHED_STATUSES）content_items 中带 ≥1 条 ok 快照的占比",
+        "aggregation": "window_ratio_or_value",
+        "null_semantics": "分母缺失或为 0 → None；无数据时不补 0。",
+        "rounding": "4 位小数（RATE_ROUND=4）",
+        "trust_levels": [
+          "internal_db"
+        ],
+        "excluded_sources": [
+          "demo:*",
+          "seed:*"
+        ],
+        "comparable_dimensions": [
+          "week"
+        ],
+        "caveats": [
+          "无数据或样本不足时状态为 no_data / insufficient，不补 0。",
+          "自然周按 Asia/Shanghai 周一至周日；as_of 为截至调用时。",
+          "demo/seed 演示数据不得进入默认统计、告警和周报。"
+        ],
+        "status": "active",
+        "definition_version": 1,
+        "definition_reviewed_at": "2026-12-26",
+        "data_source_verified_at": null,
+        "code_binding": "fd-caas:mcp-server/mcp_server/content_loop/metrics.py"
+      }
+    },
+    {
+      "metric_id": "fd-caas.content.lessons_active",
+      "key": "lessons_active",
+      "name": "有效复盘结论",
+      "layer": "loop",
+      "attrs": {
+        "key": "lessons_active",
+        "name": "有效复盘结论",
+        "layer": "loop",
+        "definition": "kind='lesson' 的复盘结论里仍有效（note.expires_at 缺失或晚于 now）的条数；无 lesson 行 → None",
+        "unit": "条",
+        "grain": "as_of",
+        "window": "截至调用时",
+        "sources": [
+          "content_notes(kind='lesson').note"
+        ],
+        "owner": "analyst",
+        "polarity": "higher",
+        "threshold_policy": "record_only",
+        "metric_id": "fd-caas.content.lessons_active",
+        "ontology_version": 1,
+        "order": 23,
+        "formula": "kind='lesson' 的复盘结论里仍有效（note.expires_at 缺失或晚于 now）的条数；无 lesson 行 → None",
+        "aggregation": "window_ratio_or_value",
+        "null_semantics": "无记录或无数据 → no_data / None；不补 0。",
+        "rounding": "整数",
+        "trust_levels": [
+          "internal_db"
+        ],
+        "excluded_sources": [
+          "demo:*",
+          "seed:*"
+        ],
+        "comparable_dimensions": [
+          "week"
+        ],
+        "caveats": [
+          "无数据或样本不足时状态为 no_data / insufficient，不补 0。",
+          "自然周按 Asia/Shanghai 周一至周日；as_of 为截至调用时。",
+          "demo/seed 演示数据不得进入默认统计、告警和周报。"
+        ],
+        "status": "active",
+        "definition_version": 1,
+        "definition_reviewed_at": "2026-12-26",
+        "data_source_verified_at": null,
+        "code_binding": "fd-caas:mcp-server/mcp_server/content_loop/metrics.py"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "from": "fd-caas.content.engagement_rate",
+      "kind": "references",
+      "to": "fd-caas.content.likes"
+    },
+    {
+      "from": "fd-caas.content.engagement_rate",
+      "kind": "references",
+      "to": "fd-caas.content.comments"
+    },
+    {
+      "from": "fd-caas.content.engagement_rate",
+      "kind": "references",
+      "to": "fd-caas.content.collects"
+    },
+    {
+      "from": "fd-caas.content.engagement_rate",
+      "kind": "references",
+      "to": "fd-caas.content.shares"
+    },
+    {
+      "from": "fd-caas.content.engagement_rate",
+      "kind": "references",
+      "to": "fd-caas.content.views"
+    },
+    {
+      "from": "fd-caas.content.like_rate",
+      "kind": "references",
+      "to": "fd-caas.content.likes"
+    },
+    {
+      "from": "fd-caas.content.like_rate",
+      "kind": "references",
+      "to": "fd-caas.content.views"
+    },
+    {
+      "from": "fd-caas.content.comment_rate",
+      "kind": "references",
+      "to": "fd-caas.content.comments"
+    },
+    {
+      "from": "fd-caas.content.comment_rate",
+      "kind": "references",
+      "to": "fd-caas.content.views"
+    },
+    {
+      "from": "fd-caas.content.collect_rate",
+      "kind": "references",
+      "to": "fd-caas.content.collects"
+    },
+    {
+      "from": "fd-caas.content.collect_rate",
+      "kind": "references",
+      "to": "fd-caas.content.views"
+    },
+    {
+      "from": "fd-caas.content.share_rate",
+      "kind": "references",
+      "to": "fd-caas.content.shares"
+    },
+    {
+      "from": "fd-caas.content.share_rate",
+      "kind": "references",
+      "to": "fd-caas.content.views"
+    }
+  ]
+}

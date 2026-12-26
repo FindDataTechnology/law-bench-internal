@@ -132,3 +132,22 @@ finance 域（kind=`instrument`，键 `<type>:<code>`——143 个代码在 stoc
 
 重建：`export_sql` 见 `instruments.json` 的 `_provenance`；然后
 `python scripts/seed_finance_instruments.py --domain finance [--dry-run]`。
+
+## 视频指标本体（data-ontology 子域 `video-metrics`，2026-12-26）
+
+`data-ontology` 模板 v4 新增 `metric` entity_type 与闭集 `concept_structures.metric`（machine-readable
+指标契约：`metric_id/key/name/layer/definition/formula/unit/grain/window/sources/owner/polarity/
+threshold_policy/aggregation/rounding/null_semantics/trust_levels/excluded_sources/
+comparable_dimensions/caveats/status/definition_version/definition_reviewed_at/
+data_source_verified_at/code_binding`，定义见 `src/bench/video_metrics_ontology.py::METRIC_STRUCTURE`）。
+
+- 域：`video-metrics` 是 `data-ontology` 的子域（path `data-ontology/video-metrics`），复用
+  `dataset-entity-declaration` ruler；种子 `data/ontology/video_content_metrics.json` 含 4 个层概念
+  （`layer:output|quality|effect|loop`）+ 24 个 `fd-caas.content.*` 指标 + 17 条 metric→layer 关系与
+  13 条派生指标 `references` 关系，共 37 条。
+- 发布：`distribution.publish_domain("video-metrics")`，同 digest 幂等；fd-caas 通过
+  `GET /api/v1/distribution/video-metrics/ontology`（`X-Consumer-Token`）拉取，发布快照随仓校验 digest。
+- 重放：`python scripts/register_video_metrics_ontology.py [--skip-publish] [--dry-run] [--export-snapshot PATH]`。
+- 覆盖：`packs/coverage/policy.json` 已声明本域 `metric` / `concept` 为 deliberate（自建业务口径，不并入缺口）。
+- 边界：`data_source_verified_at` 当前为 `null`（真实平台抓取未实测）；`trust_levels` 要求平台值只取
+  `fetch:<platform>` / `manual:*`，`demo:*`、`seed:*` 不得进入默认统计、告警与周报。
