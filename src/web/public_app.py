@@ -76,14 +76,13 @@ from fastapi.staticfiles import StaticFiles
 from .auth.deps import get_current_user
 from .deps import DbConn, get_db
 from .paths import STATIC_DIR
-from .routes import (
+from .routes import public_overview, search
+from packs.legal.web import (
     clauses,
     contract_context,
     contracts,
     law_info,
-    public_overview,
     samples,
-    search,
 )
 from src.settings import check_public_auth_config
 

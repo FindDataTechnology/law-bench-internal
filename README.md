@@ -116,8 +116,27 @@ AUTH_MODE=facet
 FACET_GATEWAY_SECRET=$(openssl rand -hex 32)  # shared with FACET's bench kernel proxy
 # FACET_ADMIN_GROUPS=admin,owner,owners      # optional; groups mapped to admin scope
 # database_url=postgresql://facet:...@127.0.0.1:5432/zhiyantai  # same shared PG instance
-uv run uvicorn src.web.app:app --port 8010
+# Kernel-only surface managed by FACET (recommended for local FACET deployments):
+uv run uvicorn src.web.kernel_app:app --port 8010
+# Full legal product surface (kernel + legal domain pack):
+# uv run uvicorn src.web.app:app --port 8010
 ```
+
+Two ASGI apps share the auth/locale/error scaffolding (`src/web/app_core.py`) but
+mount disjoint route sets:
+
+- `src.web.kernel_app:app` — domain-agnostic evaluation kernel only: rubrics,
+  prompts, compare/evaluate/harbor, domain console (`/d`), authoring, human
+  review, promotion, distribution, assets, API keys. It never imports
+  `packs.legal.web`; legal-business URLs (`/contracts`, `/clauses`,
+  `/law-info`, `/workspace`, `/solution`, `/packs`) are 404. FACET's
+  `BENCH_KERNEL_CMD` default targets this app.
+- `src.web.app:app` — full deployment app composed from the kernel routers
+  (`src/web/kernel_routes.py`) plus the legal domain pack
+  (`packs/legal/web/include_legal_routers`). Legal business routes live in the
+  pack, not in the kernel.
+- `src.web.public_app:app` — China read-only public API subset, also mounting
+  the legal read-only routers from `packs.legal.web`.
 
 ### Start the MCP server (agent access)
 
@@ -140,10 +159,11 @@ src/
   eval/           LLM review (rubric CRUD, multi-reviewer scoring, compare, self-healing pipeline, human review)
   law_catalog/    statute catalog (aliases, article citation resolution, successor relations, audit; implementation lives in packs/legal, this is a compatibility shim)
   search/         clause-chunk RAG (Elasticsearch, optional)
-  web/            FastAPI workbench + public read-only API (OIDC / API Key)
+  web/            FastAPI apps: kernel-only kernel_app.py, full app.py, public_app.py; shared scaffolding in app_core.py
   settings.py     all configuration (env vars only, no built-in default passwords)
 packs/
   legal/          legal domain pack (pack.yaml declaration + statute catalog implementation + domain component list)
+    web/          legal business routes (contracts / clauses / statute catalog / law workbench / solution dashboard)
 data/
   clause_seeds/   41 contract seed clause sets (YAML; 66 master templates total)
   finetune/       fine-tuning data-pipeline schema and artifacts (see 微调说明.md)

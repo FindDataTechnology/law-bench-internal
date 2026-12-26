@@ -174,6 +174,11 @@ def _locale_context(request: Request) -> dict:
     labels = LABELS.get(lang) or LABELS[DEFAULT]
     return {
         "lang": lang,
+        # "kernel" on the kernel-only app, "full" on the legal deployment; the
+        # chrome hides legal-business links when there is no legal pack mounted.
+        "app_scope": getattr(getattr(request, "app", None), "state", None)
+        and getattr(request.app.state, "app_scope", "full")
+        or "full",
         "t": t,
         # Pre-serialized for the window.__LOCALE__ bootstrap in base.html,
         # so we don't depend on a tojson filter being registered.

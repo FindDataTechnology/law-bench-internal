@@ -138,46 +138,11 @@ def _decorate_area_action(request, db, domain, area: str, cap: dict,
     return result
 
 
-# Importing the legal pack registers its asset kinds with the kernel catalog.
-# The kernel stays domain-free; this app IS the legal deployment, so the pack
-# import belongs at the app's edge (this module), never inside src/bench.
-from packs.legal import asset_catalog as _legal_asset_catalog  # noqa: F401
-# …and its deterministic checkers. Same import-means-register rule as the other
-# packs: without this the legal domain's clause units have no machine verdicts,
-# so the promotion page can only say "a human should decide" — which is exactly
-# the state this closes (legal was the last pack with no checks.py).
-from packs.legal import checks as _legal_checks  # noqa: F401
-# Same rule for the finance pack: importing it registers the `fact` shelf and its
-# publication kind. Without this the kernel has no `fact` kind, so the finance
-# domain's gold set (105 units, published as an asset version) is invisible on its
-# own console page — measured 2026-11-21: the live pod registered exactly the six
-# legal kinds. The kernel still knows no domain; the pack import lives here, at
-# the app's edge.
-#
-# `importlib` rather than an import statement: the pack directory is named
-# `finance-data` (dashes are the workspace's naming rule for package folders), and
-# a dash is not importable syntax.
-import importlib as _importlib
-
-_importlib.import_module("packs.finance-data.asset_catalog")
-# Its deterministic checkers (kind='fact') live in a separate module and register
-# on import; without this the finance domain's ruler can never run (measured
-# 2026-11-23: `checkers_for('fact')` was empty in the app process even though the
-# gold set and the ruler were in the DB). Importing it here, at the app's edge,
-# is what lets a domain-data eval of the finance domain find them.
-_importlib.import_module("packs.finance-data.checks")
-# Same rule for the second line: importing the gov pack registers its key-fold
-# rules, so a gov title folds the same way in the catalog, the ontology and
-# extraction. The pack itself stays outside src/bench.
-from packs import gov as _gov_pack  # noqa: F401
-# Its deterministic checkers (kind='gov-fact') live in a separate module that
-# registers on import; without this a domain-data eval of the gov domain finds no
-# checker for gov-fact (the registry units it lands). Same edge-import rule.
-from packs.gov import checks as _gov_checks  # noqa: F401
-# The ERP pack registers its account checkers (kind='account'), so a domain-data
-# eval of the erp domain can find them. Same rule as above: the pack stays
-# outside src/bench; the import lives at the app's edge.
-from packs import erp as _erp_pack  # noqa: F401
+# Installed domain packs register their asset kinds / checkers at import time.
+# The loader lives at the application edge (`src.web.pack_registry`); the kernel
+# (`src/bench`) and this generic console know no concrete domain. The legal
+# *business routes* are composed only by the full/legal app (packs.legal.web).
+from .. import pack_registry as _pack_registry  # noqa: F401
 from ...bench import data_eval as bench_data_eval
 from ...bench import ledger as bench_ledger
 from ...bench import quality
