@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知验台 · Zhiyantai — 法律事项工作台</title>
+<meta name="description" content="知验台（Zhiyantai）是面向律师与企业法务的法律事项工作台：按事项收材料、跑审查表、逐条核验引证，并导出审查报告、引证清单与 Word 修订稿。">
+<meta property="og:title" content="知验台 · Zhiyantai — 法律事项工作台">
+<meta property="og:description" content="按事项收材料、跑审查表、逐条核验引证，导出可直接交付的审查报告、引证清单与 Word 修订稿。">
+<meta property="og:url" content="https://zhiyantai.finddatatech.cloud/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://zhiyantai.finddatatech.cloud/og.svg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://zhiyantai.finddatatech.cloud/">
+<link rel="alternate" hreflang="zh-CN" href="https://zhiyantai.finddatatech.cloud/">
+<link rel="alternate" hreflang="en" href="https://zhiyantai.finddatatech.cloud/en/index.html">
+<link rel="alternate" hreflang="x-default" href="https://zhiyantai.finddatatech.cloud/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="24" height="24"><rect x="3" y="3" width="26" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 10h14M9 16h9M9 22h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M18.5 21.5l2.2 2.2 4-4.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+    </span>
+    <span class="brand-name">知验台</span>
+    <span class="brand-en">Zhiyantai</span>
+    <span class="brand-tag">legal matter workspace</span>
+    <nav class="topnav" aria-label="主导航">
+      <a href="#workflow">工作台</a>
+      <a href="#capabilities">审查与引证</a>
+      <a href="#packages">行业包</a>
+      <a href="#access">接入</a>
+      <a class="lang-switch" href="/en/index.html" lang="en" hreflang="en">EN</a>
+      <a class="nav-cta" href="https://zhiyantai.finddatatech.cloud/workspace">进入工作台 →</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" aria-label="知验台简介">
+  <div class="hero-left">
+    <p class="hero-kicker">Legal matter workspace · for lawyers &amp; in-house counsel</p>
+    <h1 class="hero-title">材料有归处，<br>结论<em>有依据</em>。</h1>
+    <p class="hero-sub">
+      知验台把法律审查放回同一个事项里：按事项收材料、跑审查表、逐条核验引证，
+      再导出可直接交付的审查报告、引证清单、Word 修订稿与交付包。
+      每条结论都能回溯到引证核验结果，不靠散落在聊天和本地文件里的记忆。
+    </p>
+    <div class="hero-cta">
+      <a class="cta-primary" href="https://zhiyantai.finddatatech.cloud/workspace">进入工作台 →</a>
+      <a class="cta-ghost" href="#workflow">看看怎么工作</a>
+    </div>
+    <p class="hero-proof"><strong>Web 工作台</strong>：事项 / 审查表 / 引证核验 / Skills / 导出　·　<strong>MCP</strong>：<code>mcp.finddatatech.cloud/zhiyantai/mcp</code>　·　<strong>源码开放</strong>：GitHub</p>
+    <p class="hero-proof">AI 辅助审查材料，不构成正式法律意见；引用前须人工复核。对库中无源的引证如实标注 <strong>unverified</strong>，不猜测。</p>
+  </div>
+
+  <aside class="review-card is-live" aria-label="审查运行示例">
+    <div class="review-head">
+      <span>审查运行 · 示例</span>
+      <span>matter #A-1042</span>
+    </div>
+    <p class="matter-name">设备采购合同审查 <small>fictional sample</small></p>
+    <ul class="review-list">
+      <li class="review-row"><span class="idx">01</span><span class="item">付款节点与验收条件是否挂钩</span><span class="verdict ok">ok</span></li>
+      <li class="review-row"><span class="idx">02</span><span class="item">违约责任是否对等、可执行</span><span class="verdict warn">warn</span></li>
+      <li class="review-row"><span class="idx">03</span><span class="item">争议解决条款与适用法律</span><span class="verdict ok">ok</span></li>
+      <li class="review-row"><span class="idx">04</span><span class="item">引用法条的条号与现行有效性</span><span class="verdict fail">fail</span></li>
+      <li class="review-row"><span class="idx">05</span><span class="item">指导案例引证</span><span class="verdict unverified">unverified</span></li>
+    </ul>
+    <div class="review-foot">
+      <span>引证核验 <strong>ok / warn / fail / unverified</strong></span>
+      <span class="review-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    </div>
+  </aside>
+</section>
+
+<section class="band" id="workflow" aria-label="工作方式">
+  <div class="container">
+    <header class="sec-head reveal">
+      <p class="sec-num">01</p>
+      <div>
+        <h2 class="sec-title">一个事项，从材料到交付</h2>
+        <p class="sec-lead">法律审查不再散在聊天、Word 与表格里。一个事项装下材料、审查运行、引证核验与可交付物，下次打开还在。</p>
+      </div>
+    </header>
+
+    <div class="grid-3 steps">
+      <article class="card step-card reveal">
+        <h3>收材料</h3>
+        <p>在一个事项里归集一份或多份合同、制度、证据材料；多文件可一次上传，单次批量审查上限 120 格。文本抽取为空时如实说明，不编造审查条目。</p>
+      </article>
+      <article class="card step-card reveal">
+        <h3>跑审查表</h3>
+        <p>选择技能运行审查表（如 review_table / batch_review），逐条产出问题、结论与风险提示；运行记录落库，可在事项详情页回看。</p>
+      </article>
+      <article class="card step-card reveal">
+        <h3>核引证，带走交付物</h3>
+        <p>对《法规》条号、指导案例逐条打 <span class="verdict ok">ok</span> <span class="verdict warn">warn</span> <span class="verdict fail">fail</span> <span class="verdict unverified">unverified</span>，再一键导出报告、引证清单、修订稿或整个交付包。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="capabilities" aria-label="审查与引证核验">
+  <div class="container">
+    <header class="sec-head reveal">
+      <p class="sec-num">02</p>
+      <div>
+        <h2 class="sec-title">每条结论，都过一遍引证核验</h2>
+        <p class="sec-lead">检索与引证核验复用平台法律检索能力，关系图谱复用法律知识图谱；工作台不另立数据源，也不替用户猜法条。</p>
+      </div>
+    </header>
+
+    <div class="split">
+      <div class="reveal">
+        <ul class="checklist">
+          <li><span class="tick">▸</span><div><strong>逐条判定</strong>：审查表逐条给出问题 / 结论；引证逐条给出 verdict ∈ {ok, warn, fail, unverified}。</div></li>
+          <li><span class="tick">▸</span><div><strong>可追溯</strong>：核验结果带 provenance（source / stable_id / as_of）；库中无对应源标 <code>unverified</code>，不猜测。</div></li>
+          <li><span class="tick">▸</span><div><strong>风险提示</strong>：报告摘要含「风险提示（引证核验）」段落，列出四态计数与 fail / warn 条目。</div></li>
+          <li><span class="tick">▸</span><div><strong>可机器消费</strong>：事项、材料、运行、导出、行业包、合规与技能模板均走 JSON API，agent 与批处理同样可用。</div></li>
+        </ul>
+      </div>
+
+      <figure class="code-block reveal" aria-label="引证核验输出示意">
+        <div class="code-title"><i></i> GET /api/workspace/matters/{id} · sample</div>
+        <pre><code>{
+  <span class="c-cyan">"matter"</span>: <span class="c-amber">"设备采购合同审查"</span>,
+  <span class="c-cyan">"run"</span>: { <span class="c-cyan">"skill"</span>: <span class="c-amber">"review_table"</span>, <span class="c-cyan">"status"</span>: <span class="c-green">"completed"</span> },
+  <span class="c-cyan">"citations"</span>: [
+    {
+      <span class="c-cyan">"citation"</span>: <span class="c-amber">"《…》第 X 条"</span>,
+      <span class="c-cyan">"verdict"</span>: <span class="c-green">"ok"</span>,
+      <span class="c-cyan">"provenance"</span>: { <span class="c-cyan">"source"</span>: <span class="c-amber">"legal-search"</span>, <span class="c-cyan">"as_of"</span>: <span class="c-amber">"2026-12-26"</span> }
+    },
+    {
+      <span class="c-cyan">"citation"</span>: <span class="c-amber">"指导案例 N 号"</span>,
+      <span class="c-cyan">"verdict"</span>: <span class="c-faint">"unverified"</span>,
+      <span class="c-faint">"note": "本库无对应源，不猜测"</span>
+    }
+  ],
+  <span class="c-cyan">"risk_summary"</span>: { <span class="c-cyan">"ok"</span>: <span class="c-amber">2</span>, <span class="c-cyan">"warn"</span>: <span class="c-amber">1</span>, <span class="c-cyan">"fail"</span>: <span class="c-amber">1</span>, <span class="c-cyan">"unverified"</span>: <span class="c-amber">1</span> }
+}</code></pre>
+      </figure>
+    </div>
+    <p class="note reveal"><strong>说明</strong>：页面中的事项与引证条目为虚构示例，仅用于展示字段形态；真实审查结果以运行记录与实际核验 provenance 为准。</p>
+  </div>
+</section>
+
+<section class="band" id="packages" aria-label="行业包、合规自查与 Skills">
+  <div class="container">
+    <header class="sec-head reveal">
+      <p class="sec-num">03</p>
+      <div>
+        <h2 class="sec-title">开箱即用的行业包、合规清单与 Skills</h2>
+        <p class="sec-lead">不用从零写审查模板：常用行业与合规场景预置技能，团队口径可以沉淀成可复用技能并持续编辑。</p>
+      </div>
+    </header>
+
+    <div class="packs-row">
+      <article class="card reveal">
+        <p class="card-kicker">Industry packs · 6</p>
+        <h3>垂直行业包</h3>
+        <p>一键安装对应技能，或直接建带行业技能的事项，不用每次从空白开始。</p>
+        <div class="pack-tags">
+          <span>construction</span><span>ecommerce</span><span>education</span>
+          <span>medical</span><span>hr</span><span>finance</span>
+        </div>
+      </article>
+      <article class="card reveal">
+        <p class="card-kicker">Compliance · 6 modules</p>
+        <h3>企业合规自查</h3>
+        <p>按模块查看带法条依据的自查项，一键建事项并预置对应自查技能。</p>
+        <div class="pack-tags">
+          <span>labor</span><span>data</span><span>contract</span>
+          <span>anticorruption</span><span>ip</span><span>advertising</span>
+        </div>
+        <p style="margin-top:10px;color:var(--ink-faint);font-size:12px">通用法律要点，不替代审计 / 认证机构结论；法条现行性由人工确认。</p>
+      </article>
+      <article class="card reveal">
+        <p class="card-kicker">Skills Builder · 6 templates</p>
+        <h3>Skills 模板与编辑</h3>
+        <p>从模板安装常用审查技能；owner 可编辑并持久化，把团队常用审查口径沉淀下来。</p>
+        <div class="pack-tags">
+          <span>template × 6</span><span>owner editable</span><span>幂等安装</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="delivery" aria-label="可交付物">
+  <div class="container">
+    <header class="sec-head reveal">
+      <p class="sec-num">04</p>
+      <div>
+        <h2 class="sec-title">交付不是一段聊天，是可直接带走的文件</h2>
+        <p class="sec-lead">文档处理走文件级通用方案：DOCX 按 OOXML 直接读写，不绑定 Word / WPS 加载项，任何编辑器可直接打开。</p>
+      </div>
+    </header>
+
+    <div class="deliver-grid reveal">
+      <div class="deliver-item"><b>审查报告</b><small>markdown / docx · 含审查表与风险提示</small></div>
+      <div class="deliver-item"><b>引证清单</b><small>csv · 逐条 verdict 与 provenance</small></div>
+      <div class="deliver-item"><b>Word 修订稿</b><small>docx · w:ins 修订 + 批注 + 引证核验表</small></div>
+      <div class="deliver-item"><b>批量审查结果</b><small>csv（带 BOM）· 多文件批量审查导出</small></div>
+      <div class="deliver-item"><b>单个导出</b><small>md / docx / csv · 无运行时如实说明原因</small></div>
+      <div class="deliver-item"><b>交付包</b><small>zip · manifest 带 size + sha256 与摘要计数</small></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="access" aria-label="接入方式">
+  <div class="container">
+    <header class="sec-head reveal">
+      <p class="sec-num">05</p>
+      <div>
+        <h2 class="sec-title">人和 agent 用同一套知验台</h2>
+        <p class="sec-lead">Web 工作台给律师与企业法务；MCP 与 REST API 让 agent、批量审查和内部系统接入同一份事项与运行记录。</p>
+      </div>
+    </header>
+
+    <div class="grid-3">
+      <article class="card access-card reveal">
+        <p class="card-kicker">Web workspace</p>
+        <h3>Web 工作台</h3>
+        <p>事项、材料、审查表、引证核验、行业包、合规自查与 Skills 都在同一工作区；登录由统一身份（OIDC）门禁保护。</p>
+        <div class="access-url">
+          <span>https://zhiyantai.finddatatech.cloud/workspace</span>
+          <button class="copy-btn" type="button" data-copy="https://zhiyantai.finddatatech.cloud/workspace">复制</button>
+        </div>
+      </article>
+      <article class="card access-card reveal">
+        <p class="card-kicker">MCP gateway</p>
+        <h3>MCP 接入</h3>
+        <p>经平台 MCP 网关调用知验台工具面，使用 Bearer token；适合 agent 在对话中发起审查、核引证和导出。</p>
+        <div class="access-url">
+          <span>https://mcp.finddatatech.cloud/zhiyantai/mcp</span>
+          <button class="copy-btn" type="button" data-copy="https://mcp.finddatatech.cloud/zhiyantai/mcp">复制</button>
+        </div>
+      </article>
+      <article class="card access-card reveal">
+        <p class="card-kicker">JSON API</p>
+        <h3>REST / JSON API</h3>
+        <p>事项、材料、运行、导出、行业包、合规与技能模板均有 JSON API；RBAC 服务标识为 <code>zhiyantai</code>，动作级接入统一权限。</p>
+        <div class="access-url">
+          <span>GET /api/workspace/... · 见源码与部署文档</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="start" aria-label="本地启动">
+  <div class="container">
+    <header class="sec-head reveal">
+      <p class="sec-num">06</p>
+      <div>
+        <h2 class="sec-title">五分钟，在本地跑起来</h2>
+        <p class="sec-lead">知验台源码开放；Web 工作台使用 Python 3.12+ / FastAPI 与 PostgreSQL，按 <code>.env.example</code> 配置模型、数据库与 OIDC 后即可启动。</p>
+      </div>
+    </header>
+
+    <div class="split">
+      <figure class="code-block reveal" aria-label="本地启动命令">
+        <div class="code-title"><i></i> quickstart · bash</div>
+        <pre><code><span class="c-faint"># 1. 获取源码</span>
+git clone https://github.com/FindDataTechnology/zhiyantai-internal.git
+cd zhiyantai-internal
+
+<span class="c-faint"># 2. 安装依赖并配置环境</span>
+uv sync
+cp .env.example .env
+
+<span class="c-faint"># 3. 启动 Web 工作台（需 PostgreSQL 与 OIDC 配置）</span>
+uv run uvicorn src.web.app:app --port 8010</code></pre>
+      </figure>
+      <div class="reveal">
+        <ul class="checklist">
+          <li><span class="tick">01</span><div><strong>源码与文档</strong>：<a href="https://github.com/FindDataTechnology/zhiyantai-internal" target="_blank" rel="noopener">github.com/FindDataTechnology/zhiyantai-internal</a>（MIT）。</div></li>
+          <li><span class="tick">02</span><div><strong>数据与模型</strong>：PostgreSQL 为必需；对象存储、Elasticsearch、Logto 按需配置，详见 README 与 <code>.env.example</code>。</div></li>
+          <li><span class="tick">03</span><div><strong>线上入口</strong>：工作台 <code>/workspace</code> 与 MCP <code>/zhiyantai/mcp</code> 共用同一套事项与运行记录。</div></li>
+        </ul>
+      </div>
+    </div>
+    <p class="note reveal"><strong>边界</strong>：知验台不出具正式法律意见或裁判预测；审查报告与修订稿标注「AI 辅助审查材料，不构成正式法律意见」，引用前须人工复核。</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">知验台 · Zhiyantai</div>
+      <div class="footer-links" style="margin-top:8px">
+        <a href="https://yongyi.finddatatech.cloud/" target="_blank" rel="noopener">永忆 · 记忆</a>
+        <a href="https://zhiyu.finddatatech.cloud/" target="_blank" rel="noopener">智语 · 协同</a>
+        <a href="https://knowledge.finddatatech.cloud/" target="_blank" rel="noopener">知库 · 知识</a>
+        <a href="https://lex.finddatatech.cloud/" target="_blank" rel="noopener">识律 · 法律文本</a>
+        <a href="https://github.com/FindDataTechnology/zhiyantai-internal" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+    <div class="footer-meta">
+      <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">粤ICP备2026118740号-1</a><br>
+      <a href="https://beian.mps.gov.cn/#/query/webSearch?code=44030002016558" target="_blank" rel="noopener">粤公网安备44030002016558号</a>
+    </div>
+  </div>
+</footer>
+
+<script src="/script.js" defer></script>
+</body>
+</html>
